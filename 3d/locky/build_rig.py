@@ -1,7 +1,7 @@
 """Locky rig builder.
 blender -b --factory-startup -P build_rig.py -- BaseLocky2026.fbx OUT_DIR
-Imports the base FBX, cleans the skeleton, skins the box body like a torso+head,
-adds the control rig (IK legs with foot roll, FK/IK arms, squash and stretch,
+Imports the base FBX, cleans the skeleton, skins the box body as one rigid piece,
+adds the control rig (IK legs with foot roll, FK/IK arms, rigid box body,
 shackle bone, face controls driving every shape key), a 24-frame walk cycle,
 and saves Locky_rig.blend, Locky_rig.glb and Locky_rig.fbx.
 """
@@ -49,7 +49,6 @@ new_bone("Shackle", (0, 0, sh_bot), (0, 0, sh_top), "Head", deform=True)
 new_bone("root", (0, 0, 0), (0, 0.35, 0))
 eb["Hips"].parent = eb["root"]
 new_bone("CTRL_Face", (0, -0.35, body_top + 0.05), (0, -0.35, body_top + 0.15), "Head")
-new_bone("CTRL_Torso_Squash", (0, 0, body_top + 0.40), (0, 0, body_top + 0.50), "root")
 for s, x in (("L", 1), ("R", -1)):
     ank = eb[f"Ankle_{s}"]
     new_bone(f"CTRL_Foot_IK_{s}", ank.head, ank.head + Vector((0, -0.12, 0)), "root")
@@ -63,20 +62,10 @@ for s, x in (("L", 1), ("R", -1)):
     new_bone(f"MCH_Foot_{s}", ank.head, ank.tail, f"CTRL_Foot_IK_{s}", roll=ank.roll)
 mode("OBJECT")
 
-# --- body topology ---------------------------------------------------------------
-# The flat sides of the box are 35/36-sided n-gons; they shade with streaks as soon as the
-# box bends. The body has no textures, so rebuild it as an even voxel mesh that deforms cleanly.
-bpy.ops.object.select_all(action="DESELECT")
-bpy.context.view_layer.objects.active = body; body.select_set(True)
-rm = body.modifiers.new("Remesh", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = 0.0045; rm.adaptivity = 0.0
-bpy.ops.object.modifier_move_to_index(modifier="Remesh", index=0)
-bpy.ops.object.modifier_apply(modifier="Remesh")
-bpy.ops.object.shade_smooth()
-if body.data.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
-
 # --- weights --------------------------------------------------------------------
-# The box is torso + head: a smooth vertical blend Hips -> Spine -> Chest -> Neck -> Head,
-# evaluated at the same height for the face meshes so they stay glued to the body.
+# The box is the body and stays rigid (a padlock does not bend): body, eyes and mouth are
+# 100% on Chest, so Hips/Spine/Chest move and tilt it as one solid piece.
+# torso_weights() is kept for a softer, cartoon variant: skin(o, lambda co: torso_weights(co.z)).
 B = arm.data.bones
 span = body_top - body_bot
 stops = [("Hips", body_bot + 0.10 * span), ("Spine", body_bot + 0.30 * span),
@@ -108,7 +97,7 @@ def skin(obj, fn):
         if m.type == "ARMATURE": m.object = arm; m.use_deform_preserve_volume = True
 
 for o in (body, eyes, mouth):
-    skin(o, lambda co: torso_weights(co.z))
+    skin(o, lambda co: {"Chest": 1.0})      # rigid: the padlock never bends
 skin(shackle, lambda co: {"Shackle": 1.0})
 # limbs keep the author's weights; clean them: max 4 influences, normalized
 bpy.context.view_layer.objects.active = limbs
@@ -172,13 +161,6 @@ for s in ("L", "R"):
     for n in (f"UpperArm_{s}", f"LowerArm_{s}", f"UpperLeg_{s}", f"LowerLeg_{s}"):
         P[n].ik_stretch = 0.1
 
-# squash and stretch: one control scales the whole torso with volume preserved
-sq = P["CTRL_Torso_Squash"]
-prop(sq, "squash", 1.0, 0.5, 1.5, "<1 squash, >1 stretch; volume is preserved")
-for n in ("Spine", "Chest"):
-    mv = P[n].constraints.new("MAINTAIN_VOLUME"); mv.mode = "UNIFORM"; mv.free_axis = "SAMEVOL_Y"
-    drive(P[n], "scale", sq.name, "squash", index=1)
-
 # face: one property per shape key on CTRL_Face, driving the shape key
 face = P["CTRL_Face"]
 for o in (eyes, mouth):
@@ -223,7 +205,6 @@ look("Chest", W_circle, (2.6, 2.6, 2.6), "THEME09")
 look("Head", W_circle, (7, 7, 7), "THEME09")
 look("Shackle", W_circle, (0.6, 0.6, 0.6), "THEME09")
 look("CTRL_Face", W_cube, (0.4, 0.4, 0.4), "THEME09")
-look("CTRL_Torso_Squash", W_diamond, (0.8, 0.8, 0.8), "THEME09")
 for s, pal in (("L", "THEME04"), ("R", "THEME01")):
     look(f"CTRL_Foot_IK_{s}", W_cube, (0.6, 0.8, 0.3), pal)
     look(f"CTRL_Hand_IK_{s}", W_cube, (0.6, 0.6, 0.6), pal)
@@ -308,10 +289,7 @@ for f in range(CYC + 1):
     hips.keyframe_insert("location"); hips.keyframe_insert("rotation_quaternion")
     P["Spine"].rotation_quaternion = local_rot("Spine", rx(4) @ rz(3 * math.cos(2 * math.pi * (p - 0.04))))
     P["Chest"].rotation_quaternion = local_rot("Chest", rz(4 * math.cos(2 * math.pi * (p - 0.08))) @ ry(-2.5 * math.sin(2 * math.pi * (p - 0.08))) @ rx(1.5 * math.cos(4 * math.pi * (p - 0.12))))
-    P["Head"].rotation_quaternion = local_rot("Head", ry(-2 * math.sin(2 * math.pi * (p - 0.14))) @ rx(-2 * math.cos(4 * math.pi * (p - 0.16))))
-    P["Shackle"].rotation_quaternion = local_rot("Shackle", rx(-4 * math.cos(4 * math.pi * (p - 0.2))) @ ry(-4 * math.sin(2 * math.pi * (p - 0.2))))
-    for n in ("Spine", "Chest", "Head", "Shackle"): P[n].keyframe_insert("rotation_quaternion")
-    sq["squash"] = 1.0 + 0.015 * math.cos(4 * math.pi * (p - 0.22)); sq.keyframe_insert('["squash"]')
+    for n in ("Spine", "Chest"): P[n].keyframe_insert("rotation_quaternion")
     face["Mouth_Joy"] = 0.7; face.keyframe_insert('["Mouth_Joy"]')
 
 def fcurves_of(action):
