@@ -81,8 +81,8 @@ def overlay(fr, t):
     elif 9.4 <= t < 12:
         caption(fr, "Set your own limit.", 284 / FPS, t, 330, size=96, step=step / 1.5, t_out=11.92, colors={0: CORAL, 1: CORAL, 2: CORAL, 3: CORAL})
     elif 12 <= t < 14:
-        caption(fr, "Warning label on autoplay:", 12.05, t, 300, size=66, step=0.12, t_out=13.92)
-        caption(fr, "yes or no?", 12.75, t, 430, size=118, step=0.25, t_out=13.92, colors={0: YEL, 1: YEL, 2: YEL})
+        caption(fr, "Warning label on autoplay:", 12.05, t, 290, size=56, step=0.12, t_out=13.92, maxw=1000)
+        caption(fr, "yes or no?", 12.75, t, 420, size=118, step=0.25, t_out=13.92, colors={0: YEL, 1: YEL, 2: YEL})
     elif t >= 14:
         place(fr, logo, W / 2, 560, 14.1, t)
         words_in(fr, "Build a better day.", 64, WHITE, W / 2, 720, 14.6, t, step=0.14)
