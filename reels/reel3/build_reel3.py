@@ -1,6 +1,7 @@
 """Reel 3 · Navidad en lo de Locky — papercraft diorama, stop-motion (12 fps).
 blender -b --factory-startup -P build_reel3.py -- LOCKY_RIG.blend ASSETS_DIR OUT.blend
-Builds the whole scene, the animation and the 9 camera shots. Text, snow and grain go in post.
+Builds the whole scene, the animation and 14 camera shots (v3: detailed house, apps that ARE the icons,
+inserts of Locky painting, more angles, sparks, chimney smoke). Text, snow and grain go in post.
 """
 import bpy, bmesh, sys, math, random, os
 from mathutils import Vector, Matrix, Euler
@@ -12,12 +13,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
 FPS = 12
 S.render.fps = FPS
-SHOTS = [  # (name, start_s, end_s)
-    ("01_hook", 0, 2.5), ("02_locky", 2.5, 5), ("03_window", 5, 7), ("04_chimney", 7, 9.5),
-    ("05_basement", 9.5, 12), ("06_confused", 12, 15), ("07_key", 15, 18.5), ("08_angels", 18.5, 22),
-    ("09_end", 22, 25.5)]
+SHOTS = [  # (name, start_s, end_s) — exterior attempts intercut with Locky painting, oblivious
+    ("01_hook", 0, 2.5), ("02_locky", 2.5, 4.5), ("03_brush", 4.5, 5.5), ("04_window", 5.5, 8.0),
+    ("05_focus", 8.0, 9.0), ("06_chute_low", 9.0, 10.25), ("07_chute_top", 10.25, 11.75), ("08_palette", 11.75, 12.75),
+    ("09_basement", 12.75, 15.25), ("10_confused", 15.25, 18.0), ("11_key", 18.0, 20.5), ("12_reveal", 20.5, 22.0),
+    ("13_angels", 22.0, 24.5), ("14_end", 24.5, 27.5)]
 F = lambda s: int(round(s * FPS))
-S.frame_start, S.frame_end = 0, F(25.5) - 1
+DUR = 27.5
+S.frame_start, S.frame_end = 0, F(DUR) - 1
 
 def srgb(h, a=1.0):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -96,6 +99,9 @@ M = dict(
     amber=emit("AmberGlow", AMBER, 6.0), window=emit("WindowGlow", "#FFC46B", 3.5), moon=emit("Moon", "#F4F1EA", 3.0),
     star=emit("StarGlow", "#FFE3A3", 12.0), fire=emit("Fire", "#FF8A3D", 8.0), dome=dome_mat(),
     pink=paper("AppPink", "#F96A78"), violet=paper("AppViolet", "#858EE5"), yellow=paper("AppYellow", "#FDD835"),
+    teal=paper("TealPaper", "#2E8C8C"), navy=paper("NavyPaper", "#2B3A67"), orange=paper("OrangePaper", "#F28C28"),
+    ice=paper("IcePaper", "#DDEBFF", rough=0.35, var=0.02), cotton=paper("Cotton", "#F7F5F0", rough=0.95, fiber=0.8, var=0.03, scale=2.0),
+    stone=paper("StonePaper", "#8D8A93", var=0.12), spark=emit("Spark", "#FFE08A", 18.0), ray=emit("Ray", "#FFC96B", 3.0),
 )
 
 # ---------------------------------------------------------------- geometry helpers
@@ -151,6 +157,33 @@ def boolean_cut(target, cutter):
     for mod in list(target.modifiers):
         if mod.name == "cut": bpy.ops.object.modifier_apply(modifier="cut")
     bpy.data.objects.remove(cutter)
+
+def rrect_pts(w, h, r, seg=12):
+    pts = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for i in range(seg + 1):
+            a = math.radians(a0 + 90 * i / seg); pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+def rrect(name, w, h, r, depth, mat, loc=(0, 0, 0), parent=None, bevel=0.0):
+    """Rounded rectangle in XZ, extruded along Y, planar UVs (front face at -Y)."""
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((x, -depth / 2, z)) for x, z in rrect_pts(w, h, r)])
+    if depth > 0:
+        ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+        bmesh.ops.translate(bm, verts=[e for e in ext["geom"] if isinstance(e, bmesh.types.BMVert)], vec=(0, depth, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    lay = bm.loops.layers.uv.new()
+    for face in bm.faces:
+        for lp in face.loops:
+            u = (lp.vert.co.x + w / 2) / w
+            if face.normal.y > 0.5: u = 1 - u
+            lp[lay].uv = (u, (lp.vert.co.z + h / 2) / h)
+    bm.to_mesh(me); bm.free(); o = link(bpy.data.objects.new(name, me)); o.location = loc; me.materials.append(mat)
+    for pl in me.polygons: pl.use_smooth = True
+    if bevel:
+        b = o.modifiers.new("Bevel", "BEVEL"); b.width = bevel; b.segments = 3; b.limit_method = "ANGLE"
+    if parent: o.parent = parent
+    return o
 
 def snow_slab(name, size, loc, amp=0.06, parent=None, res=60):
     """Lumpy snow sheet (subdivided box displaced by noise)."""
@@ -218,6 +251,64 @@ for side in (-1, 1):
         t = i / 13
         x = side * (HW + EAVE * 0.9) * (1 - t) ; z = CEIL + (RIDGE - CEIL) * t - 0.05
         b = sphere(f"Bulb{side}_{i}", 0.05, (x, -HD - 0.22, z), M["amber"], seg=10, parent=house); bulbs.append(b)
+# ---------------------------------------------------------------- papercraft details (v3)
+for side in (-1, 1):                                    # paper icicles under both eaves
+    for i in range(11):
+        t = (i + 0.5) / 11; x = side * (HW + EAVE * 0.85) * (1 - t); z = CEIL + (RIDGE - CEIL) * t - 0.14
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.035, depth=random.uniform(0.12, 0.26), location=(x, -HD - 0.16, z - 0.08), rotation=(math.pi, 0, 0))
+        ic = bpy.context.object; ic.data.materials.append(M["ice"]); ic.parent = house
+for side in (-1, 1):                                    # zig-zag gable trim (white paper)
+    pts = []
+    for i in range(23):
+        t = i / 22; x = side * (HW + EAVE) * (1 - t); z = CEIL + (RIDGE - CEIL) * t - (0.07 if i % 2 else 0.0)
+        pts.append((x, z))
+    for i in range(len(pts) - 1):
+        (x0, z0), (x1, z1) = pts[i], pts[i + 1]
+        seg = box(f"Trim{side}_{i}", (math.hypot(x1 - x0, z1 - z0), 0.02, 0.025), ((x0 + x1) / 2, -HD - 0.27, (z0 + z1) / 2), M["white"], bevel=0.003, parent=house)
+        seg.rotation_euler = (0, -math.atan2(z1 - z0, x1 - x0), 0)
+DOOR_Y = -0.95                                          # front door with wreath on the left wall
+box("Door", (0.05, 0.62, 1.25), (-HW - 0.02, DOOR_Y, 0.7), M["wood"], parent=house)
+box("DoorFrame", (0.04, 0.74, 1.33), (-HW - 0.005, DOOR_Y, 0.72), M["white"], parent=house)
+sphere("DoorKnob", 0.03, (-HW - 0.06, DOOR_Y + 0.22, 0.68), M["amber"], seg=10, parent=house)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.17, minor_radius=0.05, major_segments=16, minor_segments=6, location=(-HW - 0.07, DOOR_Y, 1.05), rotation=(0, math.pi / 2, 0))
+wr = bpy.context.object; wr.data.materials.append(M["green_dk"]); wr.parent = house
+for k in range(6):
+    a_ = k * math.pi / 3; sphere(f"WreathBerry{k}", 0.025, (-HW - 0.12, DOOR_Y + 0.17 * math.cos(a_), 1.05 + 0.17 * math.sin(a_)), M["red"], seg=8, parent=house)
+box("DoorStep", (0.35, 0.8, 0.08), (-HW - 0.2, DOOR_Y, 0.1), M["stone"], parent=house)
+box("Sconce", (0.08, 0.12, 0.18), (-HW - 0.06, DOOR_Y - 0.48, 1.35), M["amber"], bevel=0.01, parent=house)
+sm = bpy.data.objects.new("Snowman", None); link(sm); sm.location = (2.55, -2.55, 0.1); sm.rotation_euler = (0, 0, math.radians(-25))
+for r, z in ((0.42, 0.38), (0.31, 0.95), (0.23, 1.38)):
+    sphere(f"SnowBall{r}", r, (0, 0, z), M["cotton"], seg=20, parent=sm)
+for ex in (-0.08, 0.08): sphere("Coal", 0.028, (ex, -0.21, 1.45), M["black"], seg=8, parent=sm)
+nose = cone("Carrot", 0.035, 0.22, (0, -0.32, 1.38), M["orange"], verts=8, parent=sm); nose.rotation_euler = (math.radians(90), 0, 0)
+cyl("HatBrim", 0.22, 0.03, (0, 0, 1.58), M["black"], parent=sm); cyl("HatTop", 0.14, 0.24, (0, 0, 1.72), M["black"], parent=sm)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.25, minor_radius=0.05, major_segments=20, minor_segments=6, location=(0, 0, 1.18))
+scarf = bpy.context.object; scarf.data.materials.append(M["red"]); scarf.parent = sm
+box("ScarfTail", (0.08, 0.04, 0.3), (0.14, -0.22, 1.02), M["red"], parent=sm)
+lamp = bpy.data.objects.new("LampPost", None); link(lamp); lamp.location = (-2.75, -2.35, 0.1)
+cyl("LampPole", 0.04, 1.7, (0, 0, 0.85), M["black"], parent=lamp); box("LampHead", (0.22, 0.22, 0.28), (0, 0, 1.82), M["amber"], parent=lamp)
+box("LampCap", (0.3, 0.3, 0.06), (0, 0, 1.99), M["black"], parent=lamp)
+mb = bpy.data.objects.new("Mailbox", None); link(mb); mb.location = (-3.15, -1.55, 0.1)
+cyl("MailPost", 0.035, 0.8, (0, 0, 0.4), M["wood"], parent=mb); box("MailBox", (0.22, 0.38, 0.22), (0, 0, 0.88), M["red"], bevel=0.04, parent=mb)
+box("MailFlag", (0.02, 0.04, 0.16), (0.12, 0.1, 0.98), M["yellow"], parent=mb)
+for i in range(-7, 8):
+    if abs(i) < 2: continue
+    x = i * 0.36
+    box(f"Picket{i}", (0.09, 0.03, 0.5), (x, -3.55, 0.33), M["white"], bevel=0.008)
+    prism(f"PicketTip{i}", [(-0.045, 0), (0.045, 0), (0, 0.07)], 0.03, M["white"], loc=(x, -3.55, 0.58))
+for side in (-1, 1): box(f"FenceRail{side}", (1.95, 0.025, 0.05), (side * 1.62, -3.53, 0.42), M["white"], bevel=0.005)
+for k in range(5):
+    cyl(f"Stone{k}", 0.2, 0.04, (-0.9 + 0.08 * k, -1.95 - 0.33 * k, 0.12), M["stone"], verts=10).rotation_euler = (0, 0, k)
+smoke = []
+for k in range(6):
+    sp = sphere(f"Smoke{k}", 0.16, (CH.x, CH.y, RIDGE + 0.6), M["cotton"], seg=10); sp.visible_shadow = False; smoke.append(sp)
+SPARKS = []
+for hset in range(5):
+    group = []
+    for k in range(10):
+        sp = sphere(f"Spark{hset}_{k}", 0.035, (0, 0, -50), M["spark"], seg=6); sp.visible_shadow = False; group.append(sp)
+    SPARKS.append(group)
+
 # ---------------------------------------------------------------- interior
 tree = bpy.data.objects.new("Tree", None); link(tree); tree.location = (1.45, 0.85, 0.16)
 for i, (r, h, z) in enumerate(((0.55, 0.8, 0.45), (0.45, 0.7, 0.9), (0.32, 0.6, 1.3))):
@@ -248,13 +339,58 @@ box("EaselTray", (0.7, 0.1, 0.04), (0, -0.05, 0.62), M["wood"], parent=easel)
 canvas = box("Canvas", (0.75, 0.03, 0.62), (0, -0.07, 0.98), M["white"], bevel=0.005, parent=easel)
 for i, (x, z, c) in enumerate(((0.0, 0.95, "green"), (0.0, 1.13, "green_dk"), (0.0, 1.25, "yellow"), (-0.2, 0.8, "pink"), (0.22, 0.86, "violet"))):
     box(f"Paint{i}", (0.18 if i < 2 else 0.07, 0.005, 0.1 if i < 2 else 0.07), (x, -0.087, z), M[c], bevel=0.002, parent=easel)
+# the painting grows through the film: Locky paints his own house under the dome
+PAINT = []
+for i, (pts, c, loc) in enumerate((
+        ([(-0.32, 0), (0.32, 0), (0.32, 0.1), (-0.32, 0.1)], "white", (0, -0.088, 0.7)),
+        ([(-0.12, 0), (0.12, 0), (0.12, 0.17), (-0.12, 0.17)], "wood", (0, -0.089, 0.79)),
+        ([(-0.16, 0), (0.16, 0), (0, 0.12)], "red", (0, -0.09, 0.96)),
+        ([(0.22 * math.cos(a), 0.22 * math.sin(a)) for a in [math.pi * j / 16 for j in range(17)]] + [(0.2 * math.cos(a), 0.2 * math.sin(a)) for a in [math.pi * (16 - j) / 16 for j in range(17)]], "yellow", (0, -0.091, 0.8)),
+        ([(-0.03, 0), (0.03, 0), (0.03, 0.04), (-0.03, 0.04)], "yellow", (0, -0.092, 1.1)),
+        ([(-0.07, 0), (0.07, 0), (0, 0.2)], "green", (-0.22, -0.09, 0.79)),
+        ([(-0.06, 0), (0.06, 0), (0, 0.17)], "green_dk", (0.24, -0.09, 0.79)))):
+    pc = prism(f"Painting{i}", pts, 0.004, M[c], loc=loc, parent=easel, bevel=0); PAINT.append(pc)
+for o in [o for o in easel.children if o.name.startswith("Paint") and not o.name.startswith("Painting")]:
+    bpy.data.objects.remove(o)
+pal = cyl("Palette", 0.2, 0.02, (-0.55, -0.85, 0.2), M["wood"], verts=20); pal.scale = (1.3, 1, 1)
+for k, c in enumerate(("red", "yellow", "green", "violet", "white")):
+    sphere(f"Blob{k}", 0.035, (-0.72 + 0.08 * k, -0.85 + 0.05 * math.sin(k), 0.23), M[c], seg=8).scale = (1, 1, 0.5)
+for k, c in enumerate(("teal", "red")): cyl(f"Pot{k}", 0.06, 0.1, (-0.3 + 0.15 * k, -1.05, 0.22), M[c], verts=12)
+cyl("Mug", 0.05, 0.1, (0.55, -1.0, 0.22), M["white"], verts=14)
+sofa = bpy.data.objects.new("Sofa", None); link(sofa); sofa.location = (-1.85, 0.2, 0.16); sofa.rotation_euler = (0, 0, math.pi / 2)
+box("SofaSeat", (1.1, 0.5, 0.25), (0, 0, 0.15), M["teal"], bevel=0.05, parent=sofa)
+box("SofaBack", (1.1, 0.15, 0.45), (0, 0.22, 0.42), M["teal"], bevel=0.05, parent=sofa)
+for sx in (-0.58, 0.58): box(f"SofaArm{sx}", (0.12, 0.5, 0.36), (sx, 0, 0.25), M["teal"], bevel=0.04, parent=sofa)
+box("Cushion", (0.3, 0.1, 0.25), (-0.25, 0.1, 0.42), M["red"], bevel=0.04, parent=sofa)
+shelf = bpy.data.objects.new("Shelf", None); link(shelf); shelf.location = (0.15, HD - 0.3, 0.16)
+box("ShelfBody", (0.8, 0.28, 1.5), (0, 0, 0.75), M["wood"], parent=shelf)
+for r in range(3):
+    box(f"ShelfBoard{r}", (0.74, 0.26, 0.03), (0, -0.01, 0.35 + 0.45 * r), M["card_dark"], parent=shelf)
+    x = -0.33
+    for b_ in range(7):
+        w_ = random.uniform(0.05, 0.09); h_ = random.uniform(0.22, 0.32)
+        box(f"Book{r}{b_}", (w_, 0.18, h_), (x + w_ / 2, -0.03, 0.37 + 0.45 * r + h_ / 2), M[random.choice(("red", "navy", "teal", "yellow", "green_dk", "orange"))], bevel=0.004, parent=shelf)
+        x += w_ + 0.01
+        if x > 0.3: break
+for k, (y_, z_, c) in enumerate(((-0.6, 1.75, "navy"), (0.15, 1.95, "red"), (0.85, 1.7, "green_dk"))):
+    box(f"Frame{k}", (0.03, 0.42, 0.34), (-HW + T + 0.03, y_, z_), M["wood"], parent=house)
+    box(f"FrameArt{k}", (0.01, 0.34, 0.26), (-HW + T + 0.05, y_, z_), M[c], bevel=0, parent=house)
+fl = bpy.data.objects.new("FloorLamp", None); link(fl); fl.location = (-1.7, -0.75, 0.16)
+cyl("FLPole", 0.025, 1.4, (0, 0, 0.7), M["black"], parent=fl); cone("FLShade", 0.22, 0.28, (0, 0, 1.45), M["amber"], verts=12, parent=fl, r2=0.12)
+for k in range(13):
+    t = k / 12; x = -HW + 0.25 + t * (2 * HW - 0.5); z = WALL_H - 0.12 - 0.18 * math.sin(math.pi * t)
+    prism(f"Flag{k}", [(-0.08, 0), (0.08, 0), (0, -0.16)], 0.01, M[("red", "yellow", "green", "teal", "white")[k % 5]], loc=(x, -HD + 0.15, z), parent=house)
+
 # interior lights
 def point(name, loc, energy, color="#FFB547", radius=0.1, parent=None):
     L = bpy.data.lights.new(name, "POINT"); L.energy = energy; L.color = srgb(color)[:3]; L.shadow_soft_size = radius
     o = link(bpy.data.objects.new(name, L)); o.location = loc
     if parent: o.parent = parent
     return o
-point("RoomLight", (0.2, -0.3, 2.2), 90)
+point("RoomLight", (0.2, -0.3, 2.2), 110)
+point("FloorLampLight", (-1.7, -0.75, 1.3), 35)
+point("SconceLight", (-HW - 0.3, DOOR_Y - 0.48, 1.3), 25)
+point("LampPostLight", (-2.75, -2.35, 1.8), 45)
 fire_light = point("FireLight", (-1.25, HD - 0.7, 0.45), 30, "#FF8A3D")
 point("TreeLightP", (1.45, 0.55, 1.0), 25)
 point("AtticLight", (0, 0, CEIL + 0.6), 20)
@@ -296,6 +432,11 @@ for side, rotz in ((-1, 0), (1, math.pi)):
     p = bpy.context.object; p.name = "KeyFace"; p.scale = (kw - 0.02, kh - 0.02, 1); p.parent = key; p.data.materials.append(km)
 box("KeyStand", (0.06, 0.06, 0.5), (0, 0, -0.5), M["wood"], parent=key)
 key_light = point("KeyLight", (0, -0.4, 0), 60, AMBER, radius=0.3, parent=key)
+rays = bpy.data.objects.new("KeyRays", None); link(rays); rays.parent = key
+for k in range(10):
+    me = bpy.data.meshes.new(f"Ray{k}"); me.from_pydata([(0, 0, 0), (-0.05, 0, 1.6), (0.05, 0, 1.6)], [], [(0, 1, 2)])
+    r_ = link(bpy.data.objects.new(f"Ray{k}", me)); me.materials.append(M["ray"]); r_.parent = rays
+    r_.rotation_euler = (0, math.radians(36 * k), 0); r_.visible_shadow = False
 # ---------------------------------------------------------------- Locky (appended from the rig file)
 with bpy.data.libraries.load(LOCKY, link=False) as (src, dst):
     dst.objects = [n for n in src.objects]
@@ -343,42 +484,39 @@ def icon_mat(name, path):
     nt.links.new(mx.outputs[0], out.inputs[0]); return m
 
 def make_app(name, mat, icon):
-    """A paper app toy: the real app icon on a thick card, thief mask + beanie, 99+ badge, paper limbs."""
+    """The app IS its icon: a squircle tile with the real icon printed front and back (iOS corner radius),
+    a slim bandit mask above the glyph, the red 99+ notification badge, thin paper limbs."""
     root = bpy.data.objects.new(name, None); link(root)
-    body = box(name + "_Body", (0.7, 0.12, 0.7), (0, 0, 0.55), mat, bevel=0.12, parent=root)
-    body.modifiers["Bevel"].segments = 4
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -0.0625, 0.55), rotation=(math.pi / 2, 0, 0))
-    face = bpy.context.object; face.name = name + "_Icon"; face.scale = (0.7, 0.7, 1); face.parent = root
-    face.data.materials.append(icon_mat(name + "_IconArt", os.path.join(ASSETS, f"icon_{icon}.png")))
-    # thief mask band with eye holes + eyes (sits above the icon's glyph)
-    box(name + "_Mask", (0.74, 0.03, 0.13), (0, -0.078, 0.83), M["black"], bevel=0.01, parent=root)
-    for ex in (-0.15, 0.15):
-        cyl(name + "_Eye", 0.045, 0.02, (ex, -0.097, 0.83), M["white"], rot=(math.pi / 2, 0, 0), verts=16, parent=root)
-        pup = cyl(name + "_Pupil", 0.022, 0.02, (ex, -0.107, 0.825), M["black"], rot=(math.pi / 2, 0, 0), verts=12, parent=root)
-    # beanie
-    hat = sphere(name + "_Hat", 0.3, (0, 0, 0.93), M["black"], seg=16, parent=root); hat.scale = (1.05, 0.5, 0.5)
-    box(name + "_HatRim", (0.66, 0.2, 0.07), (0, 0, 0.95), M["black"], bevel=0.02, parent=root)
-    # 99+ badge
-    badge = cyl(name + "_Badge", 0.13, 0.04, (0.33, -0.08, 0.92), M["red"], rot=(math.pi / 2, 0, 0), verts=24, parent=root)
-    bpy.ops.object.text_add(location=(0.33, -0.105, 0.895), rotation=(math.pi / 2, 0, 0))
-    tx = bpy.context.object; tx.name = name + "_99"; tx.data.body = "99+"; tx.data.size = 0.1; tx.data.align_x = "CENTER"
+    TS, TT = 0.8, 0.1
+    rrect(name + "_Body", TS, TS, 0.2237 * TS, TT, mat, loc=(0, 0, 0.58), parent=root, bevel=0.012)
+    im = icon_mat(name + "_IconArt", os.path.join(ASSETS, f"icon_{icon}.png"))
+    rrect(name + "_Icon", TS - 0.004, TS - 0.004, 0.2237 * TS - 0.002, 0.0, im, loc=(0, -TT / 2 - 0.002, 0.58), parent=root)
+    rrect(name + "_IconBack", TS - 0.004, TS - 0.004, 0.2237 * TS - 0.002, 0.0, im, loc=(0, TT / 2 + 0.002, 0.58), parent=root).rotation_euler = (0, 0, math.pi)
+    rrect(name + "_Mask", TS * 0.86, 0.085, 0.04, 0.016, M["black"], loc=(0, -TT / 2 - 0.012, 0.9), parent=root)
+    for ex in (-0.14, 0.14):
+        cyl(name + "_Eye", 0.032, 0.012, (ex, -TT / 2 - 0.022, 0.9), M["white"], rot=(math.pi / 2, 0, 0), verts=16, parent=root)
+        cyl(name + "_Pupil", 0.016, 0.012, (ex + 0.006, -TT / 2 - 0.03, 0.895), M["black"], rot=(math.pi / 2, 0, 0), verts=12, parent=root)
+    for sx in (-1, 1):
+        box(name + f"_Tie{sx}", (0.1, 0.012, 0.03), (sx * (TS / 2 + 0.03), -TT / 2 - 0.01, 0.9 - 0.03 * sx), M["black"], bevel=0.004, rot=(0, math.radians(25 * sx), 0), parent=root)
+    cyl(name + "_Badge", 0.12, 0.035, (0.36, -TT / 2 - 0.01, 0.97), M["red"], rot=(math.pi / 2, 0, 0), verts=28, parent=root)
+    bpy.ops.object.text_add(location=(0.36, -TT / 2 - 0.03, 0.945), rotation=(math.pi / 2, 0, 0))
+    tx = bpy.context.object; tx.name = name + "_99"; tx.data.body = "99+"; tx.data.size = 0.095; tx.data.align_x = "CENTER"
     tx.data.extrude = 0.004; tx.data.materials.append(M["white"]); tx.parent = root
-    # limbs on pivots (paper strips)
     limbs = {}
-    for lname, pos, size, off in (("ArmL", (0.37, 0, 0.55), (0.24, 0.04, 0.07), (0.12, 0, 0)), ("ArmR", (-0.37, 0, 0.55), (0.24, 0.04, 0.07), (-0.12, 0, 0)),
-                                  ("LegL", (0.16, 0, 0.2), (0.07, 0.04, 0.22), (0, 0, -0.11)), ("LegR", (-0.16, 0, 0.2), (0.07, 0.04, 0.22), (0, 0, -0.11))):
+    for lname, pos, size, off in (("ArmL", (0.41, 0, 0.58), (0.24, 0.035, 0.06), (0.12, 0, 0)), ("ArmR", (-0.41, 0, 0.58), (0.24, 0.035, 0.06), (-0.12, 0, 0)),
+                                  ("LegL", (0.17, 0, 0.19), (0.065, 0.035, 0.2), (0, 0, -0.1)), ("LegR", (-0.17, 0, 0.19), (0.065, 0.035, 0.2), (0, 0, -0.1))):
         piv = bpy.data.objects.new(f"{name}_{lname}", None); link(piv); piv.parent = root; piv.location = pos
-        box(f"{name}_{lname}_strip", size, off, M["black"], bevel=0.015, parent=piv)
+        box(f"{name}_{lname}_strip", size, off, M["black"], bevel=0.014, parent=piv)
         limbs[lname] = piv
-    stars = bpy.data.objects.new(name + "_Dizzy", None); link(stars); stars.parent = root; stars.location = (0, 0, 1.2)
+    stars = bpy.data.objects.new(name + "_Dizzy", None); link(stars); stars.parent = root; stars.location = (0, 0, 1.25)
     for k in range(3):
         a = 2 * math.pi * k / 3
-        st = prism(name + f"_DStar{k}", [(0.07 * math.cos(math.pi / 2 + j * math.pi / 5) * (1 if j % 2 == 0 else 0.45), 0.07 * math.sin(math.pi / 2 + j * math.pi / 5) * (1 if j % 2 == 0 else 0.45)) for j in range(10)], 0.015, M["star"], loc=(0.35 * math.cos(a), 0.35 * math.sin(a), 0), parent=stars)
+        prism(name + f"_DStar{k}", [(0.07 * math.cos(math.pi / 2 + j * math.pi / 5) * (1 if j % 2 == 0 else 0.45), 0.07 * math.sin(math.pi / 2 + j * math.pi / 5) * (1 if j % 2 == 0 else 0.45)) for j in range(10)], 0.015, M["star"], loc=(0.35 * math.cos(a), 0.35 * math.sin(a), 0), parent=stars)
     stars.hide_render = True; [c.__setattr__("hide_render", True) for c in stars.children]
     return root, limbs, stars
 
 APPS = {}
-M["yt"] = paper("YouTubeCard", "#F4F4F4", var=0.03); M["ig"] = paper("InstagramCard", "#C13584", var=0.06); M["tt"] = paper("TikTokCard", "#111114", var=0.05)
+M["yt"] = paper("YouTubeCard", "#EDEDED", var=0.03); M["ig"] = paper("InstagramCard", "#B6347F", var=0.06); M["tt"] = paper("TikTokCard", "#16161A", var=0.05)
 for nm, mat, icon in (("AppVideo", M["yt"], "youtube"), ("AppSocial", M["ig"], "instagram"), ("AppChat", M["tt"], "tiktok")):
     APPS[nm] = make_app(nm, mat, icon)
 # parachute for the chimney plan
@@ -439,85 +577,173 @@ vis(chute, 0, False)
 vis(ripple, 0, True)
 S.frame_set(0)
 
-# ---------------------------------------------------------------- shots
+# ---------------------------------------------------------------- shots (v3)
 fr = {n: (F(a), F(b)) for n, a, b in SHOTS}
 VID, SOC, CHA = APPS["AppVideo"], APPS["AppSocial"], APPS["AppChat"]
-# 01 hook: AppVideo already flying into the dome (right side), bounces off on frame 3
+spark_i = [0]
+def sparks_at(f, point):
+    """A burst of light-confetti from the hit point, gone in 6 frames."""
+    grp = SPARKS[spark_i[0] % len(SPARKS)]; spark_i[0] += 1
+    n = (Vector(point) - DOME_C).normalized()
+    for k, sp in enumerate(grp):
+        d = (n + Vector((random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(-0.6, 0.9)))).normalized()
+        kf(sp, f - 1, loc=Vector((0, 0, -50)), scale=0.01); kf(sp, f, loc=Vector(point), scale=1.4)
+        kf(sp, f + 3, loc=Vector(point) + d * random.uniform(0.6, 1.0), scale=1.0)
+        kf(sp, f + 6, loc=Vector(point) + d * random.uniform(1.1, 1.6) + Vector((0, 0, -0.3)), scale=0.01)
+        kf(sp, f + 7, loc=Vector((0, 0, -50)), scale=0.01)
+def hit_fx(f, point):
+    ripple_at(f, on_dome(Vector(point) - DOME_C)); dome_pulse(f); sparks_at(f, point)
+def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360):
+    root = app[0]
+    kf(root, f0, loc=start, rot=(0, 0, 0)); kf(root, f_hit, loc=hit, rot=(0, 0, 0), scale=1)
+    kf(root, f_hit + 1, scale=(1.25, 1, 0.75)); kf(root, f_hit + 2, scale=(0.9, 1, 1.1))
+    kf(root, f1, loc=away, rot=(0, spin, 0), scale=1)
+    hit_fx(f_hit, hit)
+
+# 01 hook: YouTube already flying into the dome, bounces off on frame 3
 a, b = fr["01_hook"]
 vis(VID[0], a, True)
 hit = on_dome((0.38, -0.85, 0.38), 0.36)
-bounce(VID, a + 3, hit + Vector((0.9, -0.9, 0.5)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
-# 02 Locky paints (no apps)
+bounce_v3(VID, a + 3, hit + Vector((0.9, -0.9, 0.5)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
+# 02-03 Locky paints; 03 is an insert (brush on canvas)
 a, b = fr["02_locky"]; vis(VID[0], a, False)
-# 03 Plan A: window — AppVideo hops in from the right, jumps at the window, bounces
-a, b = fr["03_window"]; vis(VID[0], a, True)
-hop_walk(VID, a, a + 12, (8.2, WIN["y"] - 0.6, 0.12), (5.0, WIN["y"] - 0.3, 0.12), hops=3, face=90)
+# 04 Plan A: the window — YouTube hops in from the right (camera low, tracking), leaps at the window, bounces
+a, b = fr["04_window"]; vis(VID[0], a, True)
+hop_walk(VID, a, a + 14, (8.6, WIN["y"] - 0.7, 0.12), (5.0, WIN["y"] - 0.35, 0.12), hops=4, face=70)
 hitw = on_dome((1, -0.08, 0.2), 0.36)
-bounce(VID, a + 17, (5.0, WIN["y"] - 0.3, 0.12), hitw, (7.8, -1.0, 0.12), a + 12, b, spin=-360)
-# 04 Plan B: chimney by parachute — AppSocial floats down, hits the top of the dome, flips away
-a, b = fr["04_chimney"]; vis(VID[0], a, False); vis(SOC[0], a, True); vis(chute, a, True)
+kf(VID[0], a + 16, loc=(4.9, WIN["y"] - 0.3, 0.05), rot=(0, 0, 70), scale=(1.1, 1, 0.85))          # anticipation crouch
+bounce_v3(VID, a + 20, (4.9, WIN["y"] - 0.3, 0.05), hitw, (7.9, -1.3, 0.12), a + 17, b, spin=-400)
+# 05 focus: back inside (Locky concentrated) — apps hidden
+a, b = fr["05_focus"]; vis(VID[0], a, False)
+# 06-07 Plan B: Instagram parachutes down (seen from below), hits the top of the dome (seen from above)
+a, b = fr["06_chute_low"]; vis(SOC[0], a, True); vis(chute, a, True)
 top = on_dome((0.2, 0.08, 1), 0.36)
-kf(SOC[0], a, loc=top + Vector((0.3, 0, 3.2)), rot=(0, 6, 0))
-kf(SOC[0], a + 8, loc=top + Vector((0.1, 0, 1.4)), rot=(0, -6, 0))
-kf(SOC[0], a + 16, loc=top, rot=(0, 4, 0)); ripple_at(a + 16, on_dome(top - DOME_C)); dome_pulse(a + 16)
-kf(SOC[0], a + 17, scale=(1.2, 1, 0.8)); kf(SOC[0], b, loc=top + Vector((2.8, -0.5, 2.6)), rot=(0, 400, 30), scale=1)
-kf(chute, a + 16, rot=(0, 0, 0)); kf(chute, b, rot=(0, -40, 0))
-# 05 Plan C: cellar — AppChat sneaks along the snow from the left, dives for the cellar door, bounces, dizzy
-a, b = fr["05_basement"]; vis(SOC[0], a, False); vis(CHA[0], a, True)
-hop_walk(CHA, a, a + 13, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=4, height=0.12, face=-55)
+kf(SOC[0], a, loc=top + Vector((0.4, 0, 3.8)), rot=(0, 8, 0))
+kf(SOC[0], a + 7, loc=top + Vector((0.1, 0, 2.4)), rot=(0, -7, 0))
+kf(SOC[0], b, loc=top + Vector((0.2, 0, 1.3)), rot=(0, 5, 0))
+a, b = fr["07_chute_top"]
+kf(SOC[0], a, loc=top + Vector((0.2, 0, 1.3)), rot=(0, 5, 0))
+kf(SOC[0], a + 6, loc=top, rot=(0, 2, 0)); hit_fx(a + 6, top)
+kf(SOC[0], a + 7, scale=(1.2, 1, 0.8)); kf(SOC[0], b, loc=top + Vector((2.8, -0.6, 2.4)), rot=(0, 400, 30), scale=1)
+kf(chute, a + 6, rot=(0, 0, 0)); kf(chute, b, rot=(0, -50, 0))
+# 08 palette insert — apps hidden
+a, b = fr["08_palette"]; vis(SOC[0], a, False); vis(chute, a, False)
+# 09 Plan C: the basement — TikTok sneaks at snow level, dives at the cellar, bounces, dizzy
+a, b = fr["09_basement"]; vis(CHA[0], a, True)
+hop_walk(CHA, a, a + 15, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=5, height=0.1, face=-55)
 hitc = on_dome((-1, 0.02, -0.12), 0.38)
-kf(CHA[0], a + 17, loc=hitc, rot=(0, 0, -55)); ripple_at(a + 17, on_dome(hitc - DOME_C)); dome_pulse(a + 17)
-kf(CHA[0], a + 18, scale=(0.75, 1, 1.25)); kf(CHA[0], a + 20, scale=1)
-kf(CHA[0], a + 22, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -40))
-st = CHA[2]; vis(st, a + 22, True); kf(st, a + 22, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
+kf(CHA[0], a + 17, loc=(-5.0, 0.1, 0.05), rot=(-15, 0, -55), scale=(1.1, 1, 0.85))
+kf(CHA[0], a + 20, loc=hitc, rot=(0, 0, -55), scale=1); hit_fx(a + 20, hitc)
+kf(CHA[0], a + 21, scale=(0.75, 1, 1.25)); kf(CHA[0], a + 23, scale=1)
+kf(CHA[0], a + 25, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -40))
+st = CHA[2]; vis(st, a + 25, True); kf(st, a + 25, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
 kf(CHA[0], b, loc=(-6.0, 0.2, 0.12), rot=(0, -12, -35))
-# 06 confused: all three in front-left of the dome, look at each other, then look up
-a, b = fr["06_confused"]; vis(st, a, False)
-group = {"AppVideo": (-3.2, -4.35, 0.12), "AppSocial": (-2.3, -4.75, 0.12), "AppChat": (-4.1, -4.55, 0.12)}
+# 10 confused: the three regroup, look at each other, then up (camera tilts up with their gaze)
+a, b = fr["10_confused"]; vis(st, a, False)
+group = {"AppVideo": (-3.2, -4.35, 0.12), "AppSocial": (-2.25, -4.75, 0.12), "AppChat": (-4.15, -4.6, 0.12)}
 for nm, p in group.items():
     app = APPS[nm]; vis(app[0], a, True); vis(chute, a, False); vis(app[2], a, False)
     kf(app[0], a, loc=p, rot=(0, 0, 0), scale=1)
-    kf(app[0], a + 7, rot=(0, 0, 0)); kf(app[0], a + 10, rot=(0, 0, 35 if nm != "AppSocial" else -35))   # look at each other
-    kf(app[0], a + 20, rot=(0, 0, 35 if nm != "AppSocial" else -35)); kf(app[0], a + 24, rot=(-28, 0, 0))   # look up
-    kf(app[0], b, loc=p, rot=(-30, 0, 0))
+    kf(app[0], a + 6, rot=(0, 0, 0)); kf(app[0], a + 9, rot=(0, 0, 35 if nm != "AppSocial" else -35))
+    kf(app[0], a + 17, rot=(0, 0, 35 if nm != "AppSocial" else -35)); kf(app[0], a + 21, rot=(-30, 0, 0))
+    kf(app[0], b, loc=p, rot=(-32, 0, 0))
     for ln in ("ArmL", "ArmR"):
-        kf(app[1][ln], a + 10, rot=(0, 0, 0)); kf(app[1][ln], a + 13, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 20, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 24, rot=(0, 0, 0))
-# 07 key: spins like a tree-top star and feeds the dome (pulses)
-a, b = fr["07_key"]
+        kf(app[1][ln], a + 9, rot=(0, 0, 0)); kf(app[1][ln], a + 12, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 17, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 21, rot=(0, 0, 0))
+# 11 key: spins like a tree-top star, rays bloom, the dome pulses with it
+a, b = fr["11_key"]
 for n_ in APPS: vis(APPS[n_][0], a, False)
-for k_ in range(3): dome_pulse(a + 10 + 10 * k_, peak=1.6 + 0.6 * k_, hold=3)
-# key spins the whole film; faster in shot 7
+for k_ in range(3): dome_pulse(a + 8 + 8 * k_, peak=1.6 + 0.6 * k_, hold=3)
+vis(rays, 0, False); vis(rays, a, True); vis(rays, fr["12_reveal"][0], False)
+kf(rays, a, scale=0.2, rot=(0, 0, 0)); kf(rays, a + 10, scale=1.0, rot=(0, 30, 0)); kf(rays, b, scale=1.15, rot=(0, 90, 0))
 kf(key, 0, rot=(0, 0, 0)); kf(key, a, rot=(0, 0, 360)); kf(key, b, rot=(0, 0, 360 + 720)); kf(key, S.frame_end, rot=(0, 0, 360 + 720 + 200))
-# 08 angels: apps lie on their backs in the snow (top view) flapping arms and legs
-a, b = fr["08_angels"]
-for i, (nm, p) in enumerate((("AppVideo", (-0.85, -7.3, 0.22)), ("AppSocial", (0.45, -7.05, 0.22)), ("AppChat", (1.75, -7.35, 0.22)))):
+# 13 angels: the apps on their backs in the snow, flapping (top view)
+a, b = fr["13_angels"]
+for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.22)), ("AppSocial", (0.45, -7.05, 0.22)), ("AppChat", (1.8, -7.35, 0.22)))):
     app = APPS[nm]; vis(app[0], a, True)
     kf(app[0], a, loc=p, rot=(-90, 0, (i - 1) * 12), scale=1)
     vis(chute, a, False); vis(app[2], a, False)
-    for k_ in range(0, b - a + 1, 4):
+    for k_ in range(0, S.frame_end - a + 1, 4):
         up = (k_ // 4) % 2
         for ln, sg in (("ArmL", 1), ("ArmR", -1)): kf(app[1][ln], a + k_, rot=(0, 0, sg * (55 if up else 5)))
         for ln, sg in (("LegL", 1), ("LegR", -1)): kf(app[1][ln], a + k_, rot=(0, sg * (25 if up else 3), 0))
     kf(app[0], S.frame_end, loc=p, rot=(-90, 0, (i - 1) * 12))
-# Locky paints the whole film (seen in 02): brush strokes + happy face
+
+# Locky: paints the whole film; concentrated in 05; steps back proud in 12
+R0 = Vector(rig.location)
+reveal_a, reveal_b = fr["12_reveal"]
+focus_a, focus_b = fr["05_focus"]
 for f in range(0, S.frame_end + 1, 2):
     s = math.sin(f * 0.55)
-    P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", rz(78 + 7 * s) @ ry(-12 - 8 * math.cos(f * 0.55)))
-    P["LowerArm_R"].rotation_quaternion = lrot("LowerArm_R", rz(25 + 10 * s))
-    P["UpperArm_L"].rotation_quaternion = lrot("UpperArm_L", ry(68))
-    P["Chest"].rotation_quaternion = lrot("Chest", rx(2 + 1.5 * s) @ rz(3 * s))
-    P["Hips"].location = (0, 0.004 * abs(s), 0)
+    if reveal_a + 4 <= f < reveal_b + 40:
+        k = min(1.0, (f - reveal_a - 4) / 6)
+        P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", ry(-20 * k + 10 * (1 - k)) @ rz(40 * (1 - k)))
+        P["UpperArm_L"].rotation_quaternion = lrot("UpperArm_L", ry(-20 * k + 68 * (1 - k)))
+        P["LowerArm_R"].rotation_quaternion = lrot("LowerArm_R", rz(0))
+        P["Chest"].rotation_quaternion = lrot("Chest", rx(-6 * k))
+        rig.location = R0 + Vector((0.28, 0.18, 0.02 * abs(math.sin(f))) ) * k; rig.keyframe_insert("location", frame=f)
+        face["Mouth_Joy"] = 1.0; face["Eyes_Fun"] = 0.0; face["Eyes"] = 1.0 * k; face["Eyes_Close"] = 0.0; face["Eyes_Bored"] = 0.0; face["Mouth_I"] = 0.0
+    else:
+        P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", rz(78 + 7 * s) @ ry(-12 - 8 * math.cos(f * 0.55)))
+        P["LowerArm_R"].rotation_quaternion = lrot("LowerArm_R", rz(25 + 10 * s))
+        P["UpperArm_L"].rotation_quaternion = lrot("UpperArm_L", ry(68))
+        P["Chest"].rotation_quaternion = lrot("Chest", rx(2 + 1.5 * s) @ rz(3 * s))
+        rig.location = R0; rig.keyframe_insert("location", frame=f)
+        concentrated = focus_a - 4 <= f < focus_b + 4
+        blink = 1.0 if (f % 46 in (0, 2) and not concentrated) else 0.0
+        face["Mouth_Joy"] = 0.2 if concentrated else 0.8; face["Mouth_I"] = 0.5 if concentrated else 0.0
+        face["Eyes_Bored"] = 0.75 if concentrated else 0.0
+        face["Eyes_Fun"] = 0.0 if concentrated else 0.4 * (1 - blink); face["Eyes_Close"] = blink; face["Eyes"] = 0.0
     for n_ in ("UpperArm_R", "LowerArm_R", "UpperArm_L", "Chest"): P[n_].keyframe_insert("rotation_quaternion", frame=f)
-    P["Hips"].keyframe_insert("location", frame=f)
-    blink = 1.0 if f % 46 in (0, 2) else 0.0
-    face["Mouth_Joy"] = 0.8; face["Eyes_Fun"] = 0.4 * (1 - blink); face["Eyes_Close"] = blink
-    for k_ in ("Mouth_Joy", "Eyes_Fun", "Eyes_Close"): face.keyframe_insert(f'["{k_}"]', frame=f)
-# fire + string-light flicker (practical lights, stop-motion boil)
+    for k_ in ("Mouth_Joy", "Mouth_I", "Eyes_Fun", "Eyes_Close", "Eyes_Bored", "Eyes"): face.keyframe_insert(f'["{k_}"]', frame=f)
+# the painting appears stroke by stroke, finished just before the reveal
+for i, pc in enumerate(PAINT):
+    f_on = fr["02_locky"][0] + int(i * (reveal_a - 8 - fr["02_locky"][0]) / len(PAINT))
+    kf(pc, 0, scale=0.0); kf(pc, f_on - 1, scale=0.0); kf(pc, f_on + 2, scale=1.0)
+# fire + practical flicker, chimney smoke loop (stop-motion boil)
 for f in range(0, S.frame_end + 1, 1):
     fire_light.data.energy = 30 * random.uniform(0.7, 1.2); fire_light.data.keyframe_insert("energy", frame=f)
     fire.scale = (1, 1, random.uniform(0.8, 1.2)); fire.keyframe_insert("scale", frame=f)
+    for k, sp in enumerate(smoke):
+        ph = ((f / 30.0) + k / len(smoke)) % 1.0
+        sp.location = (CH.x + 0.25 * math.sin(ph * 5 + k), CH.y + 0.1 * math.cos(ph * 4 + k), RIDGE + 0.6 + 2.2 * ph)
+        sp.scale = (0.5 + 1.6 * ph,) * 3
+        sp.keyframe_insert("location", frame=f); sp.keyframe_insert("scale", frame=f)
 
-# ---------------------------------------------------------------- cameras
+# ---------------------------------------------------------------- insert set (stop-motion "B-unit"): brush + palette close-ups
+INS = Vector((40, 0, 0))
+ins = bpy.data.objects.new("InsertSet", None); link(ins); ins.location = INS
+box("InsWall", (4, 0.05, 3), (0, 1.0, 1.5), M["wall"], bevel=0, parent=ins)
+box("InsFloor", (4, 3, 0.05), (0, 0, 0), M["floor"], bevel=0, parent=ins)
+icanvas = box("InsCanvas", (1.6, 0.04, 1.3), (0, 0.4, 1.2), M["white"], bevel=0.006, parent=ins)
+ipaint = []
+for i, (pts, c, loc) in enumerate((
+        ([(-0.7, 0), (0.7, 0), (0.7, 0.22), (-0.7, 0.22)], "white", (0, 0.375, 0.6)),
+        ([(-0.26, 0), (0.26, 0), (0.26, 0.36), (-0.26, 0.36)], "wood", (0, 0.374, 0.8)),
+        ([(-0.34, 0), (0.34, 0), (0, 0.26)], "red", (0, 0.373, 1.16)))):
+    ipaint.append(prism(f"InsPaint{i}", pts, 0.004, M[c], loc=loc, parent=ins, bevel=0))
+stroke = box("InsStroke", (0.5, 0.004, 0.05), (-0.25, 0.372, 1.48), M["green"], bevel=0, parent=ins)   # grows left -> right
+ibrush = bpy.data.objects.new("InsBrushRig", None); link(ibrush); ibrush.parent = ins
+cyl("InsHandle", 0.035, 0.75, (0, 0, 0.38), M["wood"], parent=ibrush)
+cone("InsBristles", 0.05, 0.14, (0, 0, -0.04), M["green"], verts=10, parent=ibrush).rotation_euler = (math.pi, 0, 0)
+sphere("InsHand", 0.13, (0, 0, 0.62), M["white"], seg=16, parent=ibrush)
+cyl("InsArm", 0.035, 0.9, (0.35, 0, 0.95), M["white"], parent=ibrush).rotation_euler = (0, math.radians(-40), 0)
+ipal = cyl("InsPalette", 0.45, 0.03, (0.2, -0.6, 0.35), M["wood"], verts=24, parent=ins); ipal.scale = (1.3, 1, 1)
+for k, c in enumerate(("red", "yellow", "green", "violet", "white", "teal")):
+    sphere(f"InsBlob{k}", 0.07, (-0.2 + 0.16 * k, -0.6 + 0.12 * math.sin(k * 1.3), 0.39), M[c], seg=10, parent=ins).scale = (1, 1, 0.45)
+point("InsKey", (INS.x - 1.2, INS.y - 2.2, 2.4), 260, "#FFC46B", radius=0.6)
+point("InsFill", (INS.x + 1.5, INS.y - 1.5, 1.2), 70, "#FFD9A0", radius=0.8)
+# brush strokes on the canvas (03) and a dip in the palette (08), in insert-set space
+a, b = fr["03_brush"]
+for j, f in enumerate(range(a, b + 1, 2)):
+    t = j / max(1, (b - a) // 2)
+    kf(ibrush, f, loc=(-0.45 + 0.8 * t, 0.3, 1.5 + 0.03 * math.sin(j * 2.1)), rot=(-20, 25 - 15 * t, 0))
+    kf(stroke, f, loc=(-0.45 + 0.4 * t, 0.372, 1.48), scale=(max(0.02, t), 1, 1))
+a, b = fr["08_palette"]
+for j, f in enumerate(range(a, b + 1, 2)):
+    t = j / max(1, (b - a) // 2); dip = math.sin(math.pi * t)
+    kf(ibrush, f, loc=(0.3 - 0.1 * t, -0.62, 0.95 - 0.45 * dip), rot=(-10, 10 + 20 * t, 0))
+
+# ---------------------------------------------------------------- cameras (more angles, each with a small move)
 def camera(name, loc, target, lens=50, fstop=2.8, focus=None):
     c = bpy.data.cameras.new(name); c.lens = lens; c.sensor_width = 36
     c.dof.use_dof = True; c.dof.aperture_fstop = fstop
@@ -525,27 +751,50 @@ def camera(name, loc, target, lens=50, fstop=2.8, focus=None):
     tgt = bpy.data.objects.new(name + "_T", None); link(tgt); tgt.location = target
     tc = o.constraints.new("TRACK_TO"); tc.target = tgt
     c.dof.focus_object = focus or tgt
-    # stop-motion boil: tiny per-frame jitter of the camera
-    o.keyframe_insert("location", frame=0)
-    for fc in o.animation_data.action.layers[0].strips[0].channelbag(o.animation_data.action.slots[0]).fcurves if hasattr(o.animation_data.action, "layers") else o.animation_data.action.fcurves:
+    o.keyframe_insert("location", frame=0)   # stop-motion boil: tiny per-frame camera jitter
+    act = o.animation_data.action
+    fcs = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves if hasattr(act, "layers") else act.fcurves
+    for fc in fcs:
         n = fc.modifiers.new("NOISE"); n.scale = 1.0; n.strength = 0.004; n.phase = random.uniform(0, 100)
     return o, tgt
+def move(cam, a, b, loc_a, loc_b, tgt_a=None, tgt_b=None):
+    c, t = cam; kf(c, a, loc=loc_a); kf(c, b, loc=loc_b)
+    if tgt_a is not None: kf(t, a, loc=tgt_a); kf(t, b, loc=tgt_b)
 cams = {}
+LK = Vector(rig.location)
 cams["01_hook"] = camera("Cam01", (1.8, -16.5, 4.2), (0.4, 0, 2.2), lens=55, fstop=4.0)
+move(cams["01_hook"], *fr["01_hook"], (1.8, -16.5, 4.2), (1.5, -15.2, 3.9))
 cams["02_locky"] = camera("Cam02", (0.9, -5.2, 1.5), (-0.35, 0, 1.05), lens=50, fstop=2.0)
-cams["03_window"] = camera("Cam03", (7.6, -7.4, 1.9), (4.0, -0.3, 1.2), lens=40, fstop=3.5)
-cams["04_chimney"] = camera("Cam04", (2.5, -14.0, 6.0), (0.6, 0, 4.6), lens=45, fstop=4.0)
-cams["05_basement"] = camera("Cam05", (-6.6, -5.6, 1.3), (-4.6, 0.0, 0.6), lens=36, fstop=3.5)
-cams["06_confused"] = camera("Cam06", (-2.6, -12.0, 1.3), (-3.15, -4.55, 0.75), lens=50, fstop=2.8)
-cams["07_key"] = camera("Cam07", (1.6, -5.8, RIDGE + 1.2), (0, 0, RIDGE + 0.8), lens=50, fstop=2.2, focus=key)
-cams["08_angels"] = camera("Cam08", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=44, fstop=4.0)
-cams["09_end"] = cams["08_angels"]
-# camera moves
-c, t = cams["02_locky"]; a, b = fr["02_locky"]; kf(c, a, loc=(0.9, -5.2, 1.5)); kf(c, b, loc=(0.55, -3.9, 1.35))
-c, t = cams["06_confused"]; a, b = fr["06_confused"]; kf(c, a, loc=(-2.6, -12.0, 1.3)); kf(c, b, loc=(-2.9, -10.3, 1.1))
-c, t = cams["07_key"]; a, b = fr["07_key"]; kf(c, a, loc=(1.2, -7.5, 1.6)); kf(c, a + 14, loc=(1.6, -5.8, RIDGE + 1.0)); kf(c, b, loc=(1.0, -3.9, RIDGE + 0.95))
-kf(t, a, loc=(0, 0, 1.8)); kf(t, a + 14, loc=(0, 0, RIDGE + 0.75))
-c, t = cams["08_angels"]; a, _ = fr["08_angels"]; kf(c, a, loc=(0.45, -7.25, 9.0)); kf(c, S.frame_end, loc=(0.45, -7.25, 7.6))
+move(cams["02_locky"], *fr["02_locky"], (0.9, -5.2, 1.5), (0.6, -4.1, 1.35))
+cams["03_brush"] = camera("Cam03", INS + Vector((0.5, -1.25, 1.65)), INS + Vector((-0.05, 0.38, 1.45)), lens=60, fstop=2.0)
+move(cams["03_brush"], *fr["03_brush"], INS + Vector((0.5, -1.25, 1.65)), INS + Vector((0.25, -1.05, 1.6)))
+cams["04_window"] = camera("Cam04", (9.4, -3.4, 0.55), (7.6, -0.6, 0.5), lens=32, fstop=3.0)
+a, b = fr["04_window"]
+move(cams["04_window"], a, a + 14, (9.4, -3.4, 0.55), (7.4, -4.6, 0.8), (7.6, -0.6, 0.5), (5.2, -0.4, 0.7))      # low tracking
+move(cams["04_window"], a + 14, b, (7.4, -4.6, 0.8), (7.0, -6.0, 1.7), (5.2, -0.4, 0.7), (4.1, -0.2, 1.3))      # rise to the window + hit
+cams["05_focus"] = camera("Cam05", LK + Vector((-1.25, -1.65, 0.85)), LK + Vector((-0.1, 0, 0.62)), lens=60, fstop=2.0)
+move(cams["05_focus"], *fr["05_focus"], LK + Vector((-1.25, -1.65, 0.85)), LK + Vector((-1.05, -1.4, 0.82)))
+cams["06_chute_low"] = camera("Cam06", (2.4, -3.2, 3.0), (0.6, 0.1, 7.5), lens=26, fstop=5.6, focus=SOC[0])
+move(cams["06_chute_low"], *fr["06_chute_low"], (2.4, -3.2, 3.0), (2.2, -3.0, 3.3), (0.6, 0.1, 8.0), (0.5, 0.1, 6.6))
+cams["07_chute_top"] = camera("Cam07", (3.6, -6.8, 8.8), (0.8, 0.1, 5.0), lens=40, fstop=4.0)
+move(cams["07_chute_top"], *fr["07_chute_top"], (3.6, -6.8, 8.8), (3.9, -7.4, 8.2))
+cams["08_palette"] = camera("Cam08", INS + Vector((-0.9, -1.6, 1.4)), INS + Vector((0.15, -0.6, 0.45)), lens=55, fstop=2.0)
+move(cams["08_palette"], *fr["08_palette"], INS + Vector((-0.9, -1.6, 1.4)), INS + Vector((-0.75, -1.4, 1.25)))
+cams["09_basement"] = camera("Cam09", (-7.8, -2.6, 0.32), (-6.6, 0.2, 0.42), lens=28, fstop=3.0)
+a, b = fr["09_basement"]
+move(cams["09_basement"], a, a + 15, (-7.8, -2.6, 0.32), (-6.9, -2.9, 0.35), (-7.6, 0.3, 0.42), (-5.3, 0.1, 0.45))  # snow-level track
+move(cams["09_basement"], a + 15, b, (-6.9, -2.9, 0.35), (-7.3, -3.6, 0.7), (-5.3, 0.1, 0.45), (-5.4, 0.1, 0.6))
+cams["10_confused"] = camera("Cam10", (-2.6, -11.6, 1.2), (-3.15, -4.55, 0.75), lens=50, fstop=2.8)
+a, b = fr["10_confused"]
+move(cams["10_confused"], a, a + 20, (-2.6, -11.6, 1.2), (-2.9, -10.0, 1.05), (-3.15, -4.55, 0.75), (-3.15, -4.55, 0.8))
+move(cams["10_confused"], a + 20, b, (-2.9, -10.0, 1.05), (-2.8, -10.4, 0.6), (-3.15, -4.55, 0.8), (-0.6, 0, RIDGE))   # tilt up with their gaze
+cams["11_key"] = camera("Cam11", (1.2, -2.4, RIDGE + 0.15), (0, 0, RIDGE + 0.8), lens=32, fstop=2.8, focus=key)
+move(cams["11_key"], *fr["11_key"], (1.2, -2.4, RIDGE + 0.15), (-0.5, -2.2, RIDGE + 0.35))                         # slow orbit, low hero angle
+cams["12_reveal"] = camera("Cam12", (1.05, -2.6, 1.2), (-0.3, -0.25, 0.85), lens=36, fstop=2.8)
+move(cams["12_reveal"], *fr["12_reveal"], (1.05, -2.6, 1.2), (1.25, -2.9, 1.25))
+cams["13_angels"] = camera("Cam13", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=44, fstop=4.0)
+move(cams["13_angels"], fr["13_angels"][0], S.frame_end, (0.45, -7.25, 9.0), (0.45, -7.25, 7.4))
+cams["14_end"] = cams["13_angels"]
 for n_, (a, b) in fr.items():
     m = S.timeline_markers.new(n_, frame=a); m.camera = cams[n_][0]
 S.camera = cams["01_hook"][0]
