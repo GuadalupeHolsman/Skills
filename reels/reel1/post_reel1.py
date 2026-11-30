@@ -20,17 +20,20 @@ NOMUSIC = "--no-music" in sys.argv
 if not NOMUSIC: mx.add(load(song, st, 15.5), 0.0, gain_db=-6, fade_out=1.2)
 mx.duck(7.45, 9.42, gain_db=-14, ramp=0.1)                    # the break before the drop
 mx.duck(12.0, 14.0, gain_db=-5, ramp=0.3)                     # the groove drops for the question
-mx.add(load(SFX(2902)), 4 / FPS - 0.02, gain_db=0, max_len=3.0, fade_out=1.0)   # Movie impact intro presentation: the slam
-mx.add(load(SFX(1530)), 4 / FPS - 0.05, gain_db=-6)                              # Paper slide: label hits the glass
-mx.add(load(SFX(1492)), 1.42, gain_db=-6)                                        # Cinematic whoosh fast transition: pull-back
-mx.add(load(SFX(1490)), 7.5, gain_db=-6)                                         # Fast whoosh transition: the key comes in
-mx.add(load(SFX(566)), 7.55, gain_db=-4, max_len=1.85, fade_out=0.1)            # Drum Roll: the break
-mx.add(load(SFX(772)), 284 / FPS - 0.02, gain_db=0)                              # Quick zoom impact: the drop / scan
-mx.add(load(SFX(3102)), 284 / FPS, gain_db=-4)                                   # Duct tape bandage: the label rips off
-mx.add(load(SFX(2344)), 285 / FPS, gain_db=-5)                                   # Magic notification ring: the little bell
-mx.add(load(SFX(1492)), 287 / FPS, gain_db=-8)                                   # whoosh: the label flies away
-mx.add(load(SFX(2633)), 14.0, gain_db=-5)                                        # Sweeping sparkle presentation intro: logo
-mx.add(load(SFX(2364)), 446 / FPS, gain_db=-6)                                   # Hard pop click: the key lands
+mx.add(load(SFX(2902)), 3 / FPS - 0.02, gain_db=0, max_len=3.0, fade_out=1.0)   # Movie impact intro presentation: the label slams (frame 3)
+mx.add(load(SFX(1530)), 3 / FPS - 0.05, gain_db=-6)                              # Paper slide: label hits the glass
+mx.add(load(SFX(1492)), 0.2, gain_db=-9)                                         # Cinematic whoosh: the camera pulls back
+mx.add(load(SFX(1492)), 218 / FPS, gain_db=-8)                                   # whoosh: the phone turns to show its back
+mx.add(load(SFX(1490)), 230 / FPS, gain_db=-7)                                   # Fast whoosh transition: the key comes in
+mx.add(load(SFX(566)), 7.75, gain_db=-5, max_len=1.6, fade_out=0.1)             # Drum Roll: the build before the drop
+mx.add(load(SFX(772)), 282 / FPS - 0.02, gain_db=0)                              # Quick zoom impact: THE DROP, the key scans
+mx.add(load(SFX(2344)), 283 / FPS, gain_db=-5)                                   # Magic notification ring: the little bell
+mx.add(load(SFX(1492)), 286 / FPS, gain_db=-7)                                   # whoosh: the phone whips back to the front
+mx.add(load(SFX(3102)), 297 / FPS, gain_db=-4)                                   # Duct tape bandage: the label rips off
+mx.add(load(SFX(1490)), 301 / FPS, gain_db=-9)                                   # the label flies away
+mx.add(load(SFX(1489)), 420 / FPS, gain_db=-9)                                   # Air woosh: the phone drops out
+mx.add(load(SFX(2633)), 14.0, gain_db=-6)                                        # Sweeping sparkle presentation intro: end card
+mx.add(load(SFX(2364)), 446 / FPS, gain_db=-7)                                   # Hard pop click: the key settles
 wav = os.path.join(OUT, "reel1_audio" + ("_sfx" if NOMUSIC else "") + ".wav"); mx.write(wav)
 
 # ---------------------------------------------------------------- text on the beat grid

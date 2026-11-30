@@ -145,7 +145,7 @@ SOFTWARE.
 
 ## github.com/calesthio/generative-media-skills (8c85352)
 
-Used in: title-kinetic-typography
+Used in: title-kinetic-typography, motion-graphics-direction
 
 ```
 MIT License
@@ -173,7 +173,7 @@ SOFTWARE.
 
 ## github.com/iart-ai/motion-design-skills (b85e50c)
 
-Used in: animation-principles, beat-sync-editing
+Used in: animation-principles, beat-sync-editing, motion-art-direction, shot-composition, logo-animation, motion-background
 
 ```
 MIT License
