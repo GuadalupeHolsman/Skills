@@ -268,14 +268,18 @@ for i, (x, y, s) in enumerate(((-5.2, 3.6, 1.2), (-4.4, 4.2, 0.9), (5.0, 3.8, 1.
 moon = cyl("Moon", 1.4, 0.05, (-9, 26, 15), M["moon"], rot=(math.pi / 2, 0, 0), verts=48)
 w = bpy.data.worlds.new("Night"); S.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs["Color"].default_value = srgb(NIGHT)
-w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
+w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7
+# cool "moon" key from the front so the paper apps read against the night (stop-motion sets light the puppets, not the dark)
+for nm, loc, rot, en in (("MoonKeyL", (-9, -10, 7), (55, 0, -40), 420), ("MoonKeyR", (9, -10, 7), (55, 0, 40), 320)):
+    Lk = bpy.data.lights.new(nm, "AREA"); Lk.energy = en; Lk.size = 6; Lk.color = (0.78, 0.84, 1.0)
+    ok = link(bpy.data.objects.new(nm, Lk)); ok.location = loc; ok.rotation_euler = [math.radians(r) for r in rot]
 backdrop = box("Backdrop", (80, 0.1, 50), (0, 30, 10), M["black"], bevel=0)
 bd = bpy.data.materials.new("NightPaper"); backdrop.data.materials[0] = paper("NightPaper", "#1D1A33", var=0.15, fiber=0.4)
 for i in range(70):  # paper star dots on the backdrop
     sphere(f"SkyStar{i}", random.uniform(0.04, 0.1), (random.uniform(-25, 25), 29.9, random.uniform(4, 28)), M["star"], seg=6)
-sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 0.6; sun.color = (0.7, 0.78, 1.0); sun.angle = math.radians(8)
+sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 1.0; sun.color = (0.7, 0.78, 1.0); sun.angle = math.radians(8)
 so = link(bpy.data.objects.new("MoonLight", sun)); so.rotation_euler = (math.radians(55), math.radians(-25), math.radians(200))
-fill = bpy.data.lights.new("SkyFill", "AREA"); fill.energy = 250; fill.size = 12; fill.color = (0.55, 0.6, 1.0)
+fill = bpy.data.lights.new("SkyFill", "AREA"); fill.energy = 450; fill.size = 14; fill.color = (0.55, 0.6, 1.0)
 fo = link(bpy.data.objects.new("SkyFill", fill)); fo.location = (0, -12, 10); fo.rotation_euler = (math.radians(50), 0, 0)
 # ---------------------------------------------------------------- dome + key
 DOME_C = Vector((0, 0, 0.6)); DOME_R = 4.3
@@ -460,13 +464,13 @@ kf(SOC[0], a + 17, scale=(1.2, 1, 0.8)); kf(SOC[0], b, loc=top + Vector((2.8, -0
 kf(chute, a + 16, rot=(0, 0, 0)); kf(chute, b, rot=(0, -40, 0))
 # 05 Plan C: cellar — AppChat sneaks along the snow from the left, dives for the cellar door, bounces, dizzy
 a, b = fr["05_basement"]; vis(SOC[0], a, False); vis(CHA[0], a, True)
-hop_walk(CHA, a, a + 13, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=4, height=0.12, face=-90)
+hop_walk(CHA, a, a + 13, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=4, height=0.12, face=-55)
 hitc = on_dome((-1, 0.02, -0.12), 0.38)
-kf(CHA[0], a + 17, loc=hitc, rot=(0, 0, -90)); ripple_at(a + 17, on_dome(hitc - DOME_C)); dome_pulse(a + 17)
+kf(CHA[0], a + 17, loc=hitc, rot=(0, 0, -55)); ripple_at(a + 17, on_dome(hitc - DOME_C)); dome_pulse(a + 17)
 kf(CHA[0], a + 18, scale=(0.75, 1, 1.25)); kf(CHA[0], a + 20, scale=1)
-kf(CHA[0], a + 22, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -90))
+kf(CHA[0], a + 22, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -40))
 st = CHA[2]; vis(st, a + 22, True); kf(st, a + 22, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
-kf(CHA[0], b, loc=(-6.0, 0.2, 0.12), rot=(0, -12, -90))
+kf(CHA[0], b, loc=(-6.0, 0.2, 0.12), rot=(0, -12, -35))
 # 06 confused: all three in front-left of the dome, look at each other, then look up
 a, b = fr["06_confused"]; vis(st, a, False)
 group = {"AppVideo": (-3.2, -4.35, 0.12), "AppSocial": (-2.3, -4.75, 0.12), "AppChat": (-4.1, -4.55, 0.12)}
@@ -529,9 +533,9 @@ def camera(name, loc, target, lens=50, fstop=2.8, focus=None):
 cams = {}
 cams["01_hook"] = camera("Cam01", (1.8, -16.5, 4.2), (0.4, 0, 2.2), lens=55, fstop=4.0)
 cams["02_locky"] = camera("Cam02", (0.9, -5.2, 1.5), (-0.35, 0, 1.05), lens=50, fstop=2.0)
-cams["03_window"] = camera("Cam03", (9.5, -11.5, 2.6), (3.6, 0, 1.4), lens=45, fstop=3.5)
+cams["03_window"] = camera("Cam03", (7.6, -7.4, 1.9), (4.0, -0.3, 1.2), lens=40, fstop=3.5)
 cams["04_chimney"] = camera("Cam04", (2.5, -14.0, 6.0), (0.6, 0, 4.6), lens=45, fstop=4.0)
-cams["05_basement"] = camera("Cam05", (-5.2, -9.2, 1.8), (-4.7, -0.1, 0.7), lens=45, fstop=3.5)
+cams["05_basement"] = camera("Cam05", (-6.6, -5.6, 1.3), (-4.6, 0.0, 0.6), lens=36, fstop=3.5)
 cams["06_confused"] = camera("Cam06", (-2.6, -12.0, 1.3), (-3.15, -4.55, 0.75), lens=50, fstop=2.8)
 cams["07_key"] = camera("Cam07", (1.6, -5.8, RIDGE + 1.2), (0, 0, RIDGE + 0.8), lens=50, fstop=2.2, focus=key)
 cams["08_angels"] = camera("Cam08", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=44, fstop=4.0)

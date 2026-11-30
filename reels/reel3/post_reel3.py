@@ -41,6 +41,7 @@ cards = {
     "B": paper_card("Plan B: the chimney.", 62, seed=2, tilt=2.5),
     "C": paper_card("Plan C: the basement.", 62, seed=3, tilt=-2),
     "dnd": paper_card("Do not disturb.", 54, fg=CORAL, seed=4, tilt=4),
+    "off": paper_card("Even the apps took the night off.", 56, seed=5, tilt=-2.5),
 }
 b1 = bubble("What's going on here?", 54, tail="left"); b2 = bubble("We have 99+ notifications to deliver!", 50, tail="right")
 logo = Image.open(os.path.join(assets, "logo_white.png")).convert("RGBA"); logo.thumbnail((620, 400))
@@ -61,7 +62,7 @@ def overlay(fr, t):
         place(fr, b1, 420, 380, 12.2, t, t_out=14.85)
         place(fr, b2, 640, 640, 13.4, t, t_out=14.85)
     elif t < 18.5: words_in(fr, "Oh. That's why.", 96, CREAM, W / 2, 360, 16.0, t, step=0.25, t_out=18.35)
-    elif t < 22: words_in(fr, "Even the apps took the night off.", 72, NIGHT, W / 2, 330, 18.8, t, step=0.11, t_out=21.85)
+    elif t < 22: place(fr, cards["off"], W / 2, 340, 18.8, t, t_out=21.85, mode="drop")
     else:
         words_in(fr, "This Christmas,", 84, CREAM, W / 2, 620, 22.15, t, step=0.14)
         words_in(fr, "be present.", 104, AMBER, W / 2, 735, 22.5, t, step=0.18)
