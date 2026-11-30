@@ -229,7 +229,7 @@ for fc in fcurves(sweep):
     for k in fc.keyframe_points: k.interpolation = "SINE"; k.easing = "EASE_IN_OUT"
 
 # ---------------------------------------------------------------- choreography (frames on the beat grid)
-F_SLAM = 3                     # the hook: label hits on frame 3 (beat 0 + a hair)
+F_SLAM = 48                    # "...putting WARNINGS on phones": the label slams on the word (1.6 s)
 F_PULL_END = bf(5)             # 73  camera settles at medium
 F_ARC = bf(7)                  # 102 camera starts its arc toward the label (text 2 has had its time)
 F_READ = bf(10)                # 145 holding on the label
@@ -243,8 +243,10 @@ F_END = 420                    # 14.0 s: phone exits, key becomes the end card
 LABEL_POS = Vector((0, -PT / 2 - 0.009, -0.16))
 # label: falls from the camera, hits the glass, settles with a tiny overshoot (secondary motion)
 label.parent = phone
-kf(label, 0, loc=LABEL_POS + Vector((0.03, -1.2, 0.05)), rot=(0, 14, 0), scale=1.6)
-kf(label, F_SLAM, loc=LABEL_POS, rot=(0, -3.5, 0), scale=1.0); ease(label, 0, "EASE_IN", "QUAD")
+kf(label, 0, loc=LABEL_POS + Vector((0, -9.0, 0)), rot=(0, 14, 0), scale=1.6)                    # out of shot during the hook
+kf(label, F_SLAM - 5, loc=LABEL_POS + Vector((0, -9.0, 0)), rot=(0, 14, 0), scale=1.6); ease(label, 0, "EASE_IN_OUT", "CONSTANT")
+kf(label, F_SLAM - 4, loc=LABEL_POS + Vector((0.03, -1.0, 0.05)), rot=(0, 14, 0), scale=1.6)
+kf(label, F_SLAM, loc=LABEL_POS, rot=(0, -3.5, 0), scale=1.0); ease(label, F_SLAM - 4, "EASE_IN", "QUAD")
 kf(label, F_SLAM + 2, scale=(1.035, 1, 0.965)); kf(label, F_SLAM + 7, scale=1.0); ease(label, F_SLAM + 2, "EASE_OUT", back=1.6)
 kf(label, F_PEEL - 1, loc=LABEL_POS, rot=(0, -3.5, 0), scale=1.0)
 kf(label, F_PEEL + 3, loc=LABEL_POS + Vector((-0.05, -0.08, 0.02)), rot=(-12, -8, 6))          # corner lifts (anticipation)
@@ -305,11 +307,21 @@ def camkey(f, loc, aim_at, foc=None, lens=None, interp=("EASE_IN_OUT", "SINE")):
     if lens: cam_d.lens = lens; cam_d.keyframe_insert("lens", frame=f)
     for o in (cam, aim, focus): ease(o, f, interp[0], interp[1])
 # 0: tight on the label as it slams, then one smooth pull-back to medium (ease-out = arrival)
-camkey(0, (0.02, -1.15, -0.1), (0, 0, -0.11), (0, -0.05, -0.11), lens=50, interp=("EASE_OUT", "EXPO"))
-camkey(F_PULL_END, MED, MED_AIM, (0, 0, 0))
-camkey(F_ARC, MED + Vector((0.08, 0.1, 0)), MED_AIM, (0, 0, 0))                                   # breathing hold while text 2 reads
-camkey(F_READ, (-0.55, -1.75, 0.05), (0, 0, -0.1), (0, -0.05, -0.11))                            # arc + push to the label
-camkey(F_BACK - 8, (-0.45, -1.55, 0.04), (0, 0, -0.1), (0, -0.05, -0.11))                         # slow drift while reading
+# HOOK (0-1.6 s): close and moving on the phone while the feed autoplays ("Did you know...")
+camkey(0, (0.62, -1.6, 0.42), (0, 0, 0.02), (0, -0.04, 0.0), lens=40)
+camkey(F_SLAM - 1, (0.3, -1.32, 0.18), (0, 0, -0.03), (0, -0.04, -0.03), lens=40, interp=("EASE_IN_OUT", "CONSTANT"))   # hard cut next frame
+# SMASH: hard cut on the impact frame to a tight shot of the label
+camkey(F_SLAM, (0.02, -1.42, -0.12), (0, 0, -0.16), (0, -0.05, -0.16), lens=50)
+camkey(100, (0.0, -1.58, -0.12), (0, 0, -0.16), (0, -0.05, -0.16))
+# "Oh my god." — punch-in on the headline (fast, decelerating)
+camkey(103, (0.0, -0.98, 0.02), (0, 0, 0.0), (0, -0.05, 0.0), interp=("EASE_OUT", "EXPO"))
+camkey(124, (0.0, -0.93, 0.02), (0, 0, 0.0), (0, -0.05, 0.0))
+# "Good news." — whip back out to the full phone
+camkey(136, MED, MED_AIM, (0, 0, 0), interp=("EASE_OUT", "EXPO"))
+camkey(160, MED + Vector((0.06, 0.08, 0)), MED_AIM, (0, 0, 0))
+# read the label (photo + source), arcing in
+camkey(196, (-0.5, -1.72, 0.0), (0, 0, -0.16), (0, -0.05, -0.16))
+camkey(F_BACK - 8, (-0.42, -1.55, -0.02), (0, 0, -0.16), (0, -0.05, -0.16))
 camkey(F_BACK + 28, (0.3, -3.3, 0.5), (0, 0, 0.35), (0, 0, 0.3))                                # pull back as the phone turns
 camkey(F_DROP - 6, (0.2, -3.0, 0.58), (0, 0, 0.45), (0, 0, 0.5))                                 # creep in toward the scan point
 camkey(F_SETTLE, (0.0, -3.45, 0.38), MED_AIM, (0, 0, 0))
@@ -329,7 +341,7 @@ S.frame_set(0)
 S.render.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = 10
 S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = 0.02; S.cycles.use_denoising = True
 S.cycles.max_bounces = 6; S.cycles.diffuse_bounces = 2; S.cycles.glossy_bounces = 3; S.cycles.transparent_max_bounces = 6
-S.render.use_motion_blur = True; S.render.motion_blur_shutter = 0.35
+S.render.use_motion_blur = True; S.render.motion_blur_shutter = 0.35; S.render.motion_blur_position = "START"   # blur trails forward, so the hard cut frame stays clean
 S.render.use_persistent_data = True
 S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"
 S.render.resolution_x, S.render.resolution_y = 1080, 1920; S.render.image_settings.file_format = "PNG"
