@@ -39,6 +39,6 @@ Cambios a la malla:
 
 ## Caminata
 
-Ciclo de 24 cuadros (1 s a 24 fps), dos pasos, avanza 16 cm por ciclo. Los pies quedan fijos en el piso
+Ciclo de 24 cuadros (1 s a 24 fps), dos pasos, avanza 16 cm por ciclo. Sigue la mecánica de una caminata real: contacto → bajada (absorbe el peso) → paso → subida (empuja con la punta). Los pies quedan fijos en el piso
 (el talón apoya primero y el pie despega desde la punta). Además: rebote y balanceo de cadera, torso que gira al contrario,
 y brazos que se balancean con retraso. La caja no se deforma.

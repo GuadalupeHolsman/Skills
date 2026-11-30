@@ -271,24 +271,30 @@ for f in range(CYC + 1):
         pb.keyframe_insert("location"); pb.keyframe_insert("rotation_euler")
         toe = P[f"Toes_{s}"]; toe.rotation_quaternion = local_rot(toe.name, rx(-0.6 * max(th, 0)))
         toe.keyframe_insert("rotation_quaternion")
-        # arms hang and swing opposite the legs (left arm forward when right foot is forward)
+        # arms hang close to the body and swing opposite the legs, a few frames behind them;
+        # the elbow bends more on the forward swing and the hand drags behind
         side = 1 if s == "L" else -1
-        sw = 22 * math.cos(2 * math.pi * (ph - 0.06))
-        hang = ry(60 * side)
+        sw = 16 * math.cos(2 * math.pi * (ph - 0.10))
+        hang = ry(72 * side)
         ua = P[f"UpperArm_{s}"]; ua.rotation_quaternion = local_rot(ua.name, rx(sw) @ hang)
-        la = P[f"LowerArm_{s}"]; la.rotation_quaternion = local_rot(la.name, rx(-12 - 10 * max(0, -math.cos(2 * math.pi * (ph - 0.12)))))
-        hd = P[f"Hand_{s}"]; hd.rotation_quaternion = local_rot(hd.name, rx(8 * math.cos(2 * math.pi * (ph - 0.2))))
+        la = P[f"LowerArm_{s}"]; la.rotation_quaternion = local_rot(la.name, rx(-8 - 14 * max(0, -math.cos(2 * math.pi * (ph - 0.16)))))
+        hd = P[f"Hand_{s}"]; hd.rotation_quaternion = local_rot(hd.name, rx(10 * math.cos(2 * math.pi * (ph - 0.25))))
         sh = P[f"{'Left' if s == 'L' else 'Right'} Shoulder"]
-        sh.rotation_quaternion = local_rot(sh.name, ry(-4 * side * math.cos(2 * math.pi * (ph - 0.05))))
+        sh.rotation_quaternion = local_rot(sh.name, ry(-3 * side * math.cos(2 * math.pi * (ph - 0.08))))
         for n in (ua.name, la.name, hd.name, sh.name): P[n].keyframe_insert("rotation_quaternion")
-    # body
+    # body: contact (0) -> down (3, lowest, absorbing the weight) -> passing (6) -> up (9, highest, push-off)
     hips = P["Hips"]
-    bob = 0.0 - 0.004 * math.cos(4 * math.pi * (p - 0.06))
-    hips.location = local_loc("Hips", Vector((0.011 * math.sin(2 * math.pi * p), 0, bob)))
-    hips.rotation_quaternion = local_rot("Hips", rz(-6 * math.cos(2 * math.pi * p)) @ ry(3 * math.sin(2 * math.pi * p)))
+    bob = -0.011 - 0.005 * math.cos(4 * math.pi * (p - 0.125))
+    shift = 0.018 * math.sin(2 * math.pi * (p - 0.03))          # weight moves over the planted foot
+    hips.location = local_loc("Hips", Vector((shift, 0, bob)))
+    hips.rotation_quaternion = local_rot("Hips", rz(-7 * math.cos(2 * math.pi * p)) @ ry(-2 * math.sin(2 * math.pi * (p - 0.05))))
     hips.keyframe_insert("location"); hips.keyframe_insert("rotation_quaternion")
-    P["Spine"].rotation_quaternion = local_rot("Spine", rx(4) @ rz(3 * math.cos(2 * math.pi * (p - 0.04))))
-    P["Chest"].rotation_quaternion = local_rot("Chest", rz(4 * math.cos(2 * math.pi * (p - 0.08))) @ ry(-2.5 * math.sin(2 * math.pi * (p - 0.08))) @ rx(1.5 * math.cos(4 * math.pi * (p - 0.12))))
+    # the rigid box = shoulders: counter-twists against the pelvis, leans over the stance leg,
+    # pitches forward a touch after each contact (momentum) and carries a constant forward lean
+    P["Spine"].rotation_quaternion = local_rot("Spine", rx(3) @ rz(4 * math.cos(2 * math.pi * (p - 0.03))))
+    P["Chest"].rotation_quaternion = local_rot("Chest", rz(6 * math.cos(2 * math.pi * (p - 0.06)))
+                                               @ ry(4.5 * math.sin(2 * math.pi * (p - 0.10)))
+                                               @ rx(1.2 * math.cos(4 * math.pi * (p - 0.17))))
     for n in ("Spine", "Chest"): P[n].keyframe_insert("rotation_quaternion")
     face["Mouth_Joy"] = 0.7; face.keyframe_insert('["Mouth_Joy"]')
 
