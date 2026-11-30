@@ -22,9 +22,10 @@ if want blender; then
     $SUDO tar -xJf "$tmp/$tarball" -C "$PREFIX"
     $SUDO ln -sf "$PREFIX/blender-${BLENDER_VERSION}-linux-x64/blender" /usr/local/bin/blender
     rm -rf "$tmp"
-    # runtime libs headless Blender needs on minimal images
+    # runtime libs headless Blender needs on minimal images (+ Mesa so EEVEE/Workbench run without a GPU)
     if command -v apt-get >/dev/null; then
-      $SUDO apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 >/dev/null 2>&1 || true
+      $SUDO apt-get update -qq >/dev/null 2>&1 || true
+      $SUDO apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 libegl-mesa0 libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 >/dev/null 2>&1 || true
     fi
     blender --version | head -1
   fi
