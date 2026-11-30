@@ -12,33 +12,29 @@ BPM = 124; BEAT = 60 / BPM; bt = lambda b: b * BEAT
 WHITE, CORAL, LAV, YEL = "#FFFFFF", "#F96A78", "#C9CDF5", "#FDEE21"
 
 # ---------------------------------------------------------------- sound (Mixkit library, see reels/SONIDO.md)
-from sound import Mix, load, SFX, MUSIC, best_window
+from sound import Mix, load, SFX, MUSIC
 mx = Mix(DUR)
-song = MUSIC(130)                                             # "Tech House vibes" (~124 BPM)
-st = best_window(song, 15.5, bpm=124)
 NOMUSIC = "--no-music" in sys.argv
-if not NOMUSIC: mx.add(load(song, st, 15.5), 0.0, gain_db=-6, fade_out=1.2)
-F_SLAM = 48
-mx.duck(F_SLAM / FPS - 0.35, F_SLAM / FPS, gain_db=-12, ramp=0.05)                # a breath before the slam
-mx.duck(7.45, 9.42, gain_db=-14, ramp=0.1)                                         # the break before the drop
-mx.duck(12.0, 14.0, gain_db=-5, ramp=0.3)
-mx.add(load(SFX(1492)), F_SLAM / FPS - 0.55, gain_db=-8)                           # whoosh: the label comes at the lens
-mx.add(load(SFX(2902)), F_SLAM / FPS - 0.02, gain_db=0, max_len=3.0, fade_out=1.0) # Movie impact intro presentation: SLAM on "WARNINGS"
-mx.add(load(SFX(1530)), F_SLAM / FPS - 0.04, gain_db=-6)                           # Paper slide
-mx.add(load(SFX(772)), 103 / FPS - 0.02, gain_db=-5)                               # Quick zoom impact: "Oh my god." punch-in
-mx.add(load(SFX(1490)), 126 / FPS, gain_db=-6)                                     # Fast whoosh transition: "Good news." whip
-mx.add(load(SFX(2344)), 4.25, gain_db=-7)                                          # Magic notification ring: good news ding
-mx.add(load(SFX(1492)), 218 / FPS, gain_db=-8)                                     # whoosh: the phone turns
-mx.add(load(SFX(1490)), 230 / FPS, gain_db=-7)                                     # the key comes in
-mx.add(load(SFX(566)), 7.75, gain_db=-5, max_len=1.6, fade_out=0.1)               # Drum Roll: the build
-mx.add(load(SFX(772)), 282 / FPS - 0.02, gain_db=0)                                # THE DROP: the key scans
-mx.add(load(SFX(2344)), 283 / FPS, gain_db=-5)
-mx.add(load(SFX(1492)), 286 / FPS, gain_db=-7)                                     # the phone whips back
-mx.add(load(SFX(3102)), 297 / FPS, gain_db=-4)                                     # Duct tape bandage: the label rips off
-mx.add(load(SFX(1490)), 301 / FPS, gain_db=-9)
-mx.add(load(SFX(1489)), 420 / FPS, gain_db=-9)                                     # the phone drops out
-mx.add(load(SFX(2633)), 14.0, gain_db=-6)                                          # end card
-mx.add(load(SFX(2364)), 446 / FPS, gain_db=-7)                                     # the key settles
+F_SLAM, F_OMG, F_GOOD, F_DROP = 48, 103, 126, 282
+# "Take this Higher" (Mixkit 1012, ~123 BPM pop): its drop (29.0 s in the track) lands exactly on the scan (9.4 s)
+SONG, SONG_DROP = MUSIC(1012), 29.0
+if not NOMUSIC:
+    mx.add(load(SONG, SONG_DROP - F_DROP / FPS, DUR + 0.5), 0.0, gain_db=-4, fade_out=1.5)
+    mx.duck(F_OMG / FPS - 0.22, F_OMG / FPS + 0.05, gain_db=-22, ramp=0.03)       # record-stop beat before "Oh my god."
+    for f in (F_SLAM, F_DROP): mx.duck(f / FPS, f / FPS + 0.35, gain_db=-5, ramp=0.08)   # make room for the hits
+mx.add(load(SFX(1492)), F_SLAM / FPS - 0.45, gain_db=-12)                          # whoosh: the label flies at the lens
+mx.add(load(SFX(772)), F_SLAM / FPS - 0.02, gain_db=-3)                            # Quick zoom impact: SLAM on "WARNINGS"
+mx.add(load(SFX(1530)), F_SLAM / FPS - 0.02, gain_db=-10)                          # Paper slide: it sticks to the glass
+mx.add(load(SFX(2364)), F_OMG / FPS, gain_db=-9)                                   # Hard pop click: the punch-in on "Oh my god."
+mx.add(load(SFX(1490)), F_GOOD / FPS - 0.05, gain_db=-11)                          # Fast whoosh: the whip out
+mx.add(load(SFX(600)), F_GOOD / FPS + 0.05, gain_db=-8)                            # Happy bells notification: "Good news."
+mx.add(load(SFX(1490)), 230 / FPS, gain_db=-13)                                    # the key slides in
+mx.add(load(SFX(790)), F_DROP / FPS - 2.0, gain_db=-10, fade_out=0.05)            # Cinematic trailer riser into the drop
+mx.add(load(SFX(772)), F_DROP / FPS - 0.02, gain_db=-3)                            # THE DROP: the key scans
+mx.add(load(SFX(2344)), F_DROP / FPS + 0.03, gain_db=-9)                           # Magic notification ring: apps off
+mx.add(load(SFX(3102)), 297 / FPS, gain_db=-10)                                    # the label rips off
+mx.add(load(SFX(2633)), 14.0, gain_db=-10)                                         # end card sparkle
+mx.add(load(SFX(2364)), 446 / FPS, gain_db=-12)                                    # the key settles
 wav = os.path.join(OUT, "reel1_audio" + ("_sfx" if NOMUSIC else "") + ".wav"); mx.write(wav)
 
 # ---------------------------------------------------------------- text on the beat grid

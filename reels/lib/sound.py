@@ -39,11 +39,15 @@ class Mix:
         lo = db(gain_db); g[i0:i1] = lo
         g[max(0, i0 - r):i0] = np.linspace(1, lo, i0 - max(0, i0 - r)); g[i1:i1 + r] = np.linspace(lo, 1, len(g[i1:i1 + r]))
         self.y *= g[:, None]
-    def write(self, path, peak_db=-1.0):
-        y = self.y; f = int(0.4 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None]
-        y = np.tanh(y / max(1e-6, np.abs(y).max()) * 1.2) / np.tanh(1.2) * db(peak_db)
-        with wave.open(path, "wb") as w:
+    def write(self, path, peak_db=-1.0, lufs=-14.0):
+        y = self.y.copy(); f = int(0.4 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None]
+        y = y / max(1e-6, np.abs(y).max()) * db(peak_db)                 # clean peak normalise, no saturation
+        tmp = path + ".raw.wav"
+        with wave.open(tmp, "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype(np.int16).tobytes())
+        # broadcast-style loudness normalisation (Instagram plays around -14 LUFS), true peak under -1.5 dBTP
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-af", f"loudnorm=I={lufs}:TP=-1.5:LRA=11", "-ar", str(SR), path], check=True)
+        os.remove(tmp)
 
 def best_window(url, dur, search=(4, 50), bpm=124):
     """Start time (on a beat onset) of the loudest stretch of `dur` seconds — skips quiet intros."""
