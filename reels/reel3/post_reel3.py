@@ -13,38 +13,27 @@ SRC_FPS, FPS, DUR = 12, 30, 25.5
 CREAM, NIGHT, AMBER, CORAL = "#F4F1EA", "#14121F", "#FFB547", "#F96A78"
 assets = os.path.join(os.path.dirname(FR.rstrip("/")), "assets")
 
-# ---------------------------------------------------------------- score (original, 124 BPM)
-BPM = 124; BEAT = 60 / BPM; n = int((DUR + 1.5) * SR); mus = np.zeros(n); sfx = np.zeros(n)
-chords = [("C4", "E4", "G4"), ("A3", "C4", "E4"), ("F3", "A3", "C4"), ("G3", "B3", "D4")]
-melody = ["E5", "G5", "A5", "G5", "E5", "D5", "C5", "D5", "E5", "G5", "C6", "A5", "G5", "E5", "D5", "G4"]
-beats = int(DUR / BEAT)
-for b in range(beats):
-    t = b * BEAT; ch = chords[(b // 4) % 4]
-    if t < 22:
-        mix(mus, tone(NOTE[ch[0]] / 2, 0.5, "pluck", 0.35), t)                       # pizzicato bass
-        if b % 2: mix(mus, tone(NOTE[ch[1]], 0.4, "pluck", 0.18), t)
-        for e in (0, 0.5): mix(mus, shaker(0.05, 0.05 if e else 0.08), t + e * BEAT)  # sleigh-bell shaker
-    if t < 12 or 18.5 <= t < 22:
-        for e in (0, 0.5):
-            note = melody[(b * 2 + int(e * 2)) % 16]
-            kind = "bell" if t < 12 else "marimba"
-            if (b * 2 + int(e * 2)) % 8 != 7: mix(mus, tone(NOTE[note], 0.6, kind, 0.22), t + e * BEAT)
-    if 15 <= t < 18.5:                                                                # magic: bell arpeggio
-        for k, nn in enumerate(("C5", "E5", "G5", "C6")): mix(mus, tone(NOTE[nn], 1.0, "bell", 0.16), t + k * BEAT / 4)
-for nn in ("C4", "E4", "G4", "C5"): mix(mus, tone(NOTE[nn], 3.5, "pad", 0.18), 22.0)    # final chord
-for nn in ("C5", "E5", "G5", "C6", "E6"): mix(mus, tone(NOTE[nn], 2.5, "bell", 0.14), 22.0 + 0.06 * "C5 E5 G5 C6 E6".split().index(nn))
-mix(mus, tone(NOTE["C3"], 3.0, "pad", 0.12), 12.0)                                  # swell under the confusion
-# SFX on the animation's frames (12 fps source)
+# ---------------------------------------------------------------- sound (Mixkit library, see reels/SONIDO.md)
+from sound import Mix, load, SFX, MUSIC, best_window
 f2t = lambda f: f / SRC_FPS
-for t in (f2t(3), 5 + f2t(17), 7 + f2t(16), 9.5 + f2t(17)): mix(sfx, boing(), t); mix(sfx, thump(0.35), t)
-mix(sfx, whoosh(1.1), 7.0)
-for k in range(3): mix(sfx, pop(0.45), 12.0 + f2t(10) + k * 0.08)
-for k in range(3): mix(sfx, pop(0.35), 14.0 + k * 0.07)
-for k in range(6): mix(sfx, tone(NOTE["E6"] * (1 + 0.12 * k), 0.4, "bell", 0.12), 9.5 + f2t(22) + 0.09 * k)   # dizzy twinkle
-for k in range(3): mix(sfx, tone(NOTE["G6"], 0.8, "bell", 0.2), 15 + f2t(10 + 10 * k))                        # key pulses
-audio = 0.8 * mus + sfx
-fade = int(0.6 * SR); audio[int(DUR * SR) - fade:int(DUR * SR)] *= np.linspace(1, 0, fade); audio = audio[:int(DUR * SR)]
-wav = os.path.join(OUT, "reel3_audio.wav"); write_wav(wav, audio)
+mx = Mix(DUR)
+song = MUSIC(1021)                                            # "Christmas Jokes" (~124 BPM, playful)
+st = best_window(song, 22.5, bpm=124)
+NOMUSIC = "--no-music" in sys.argv
+if not NOMUSIC: mx.add(load(song, st, 22.6), 0.0, gain_db=-1, fade_out=0.8)
+for t in (f2t(3), 5 + f2t(17), 7 + f2t(16), 9.5 + f2t(17)):   # the four bounces off the dome
+    mx.add(load(SFX(2894)), t - 0.03, gain_db=-6)                 # Boing hit sound
+    mx.add(load(SFX(871)), t, gain_db=-11)                        # Fairy magic sparkle (the dome shimmers)
+mx.add(load(SFX(1489)), 7.0, gain_db=-7)                          # Air woosh: parachute drop
+mx.add(load(SFX(746)), 9.5 + f2t(21), gain_db=-4)                 # Cartoon dazzle hit and birds: dizzy
+mx.add(load(SFX(2359)), 12.0 + f2t(9), gain_db=-6)                # Silly pop cluster: they look at each other
+mx.add(load(SFX(2358)), 14.0, gain_db=-6)                         # Long pop: they look up
+mx.add(load(SFX(2350)), 15.0, gain_db=-5)                         # Magic sparkle whoosh: up to the roof
+for k in (0, 2): mx.add(load(SFX(939)), 15 + f2t(10 + 10 * k), gain_db=-7, max_len=2.5, fade_out=0.6)   # Christmas magic bell hit
+mx.add(load(SFX(2256)), 18.6, gain_db=-6)                         # Kids cartoon close bells: snow angels
+mx.duck(21.8, DUR, gain_db=-10, ramp=0.4)
+mx.add(load(SFX(2988)), 22.0, gain_db=-2)                         # Christmas reveal tones: the message and logo
+wav = os.path.join(OUT, "reel3_audio" + ("_sfx" if NOMUSIC else "") + ".wav"); mx.write(wav)
 
 # ---------------------------------------------------------------- text plan
 cards = {
@@ -88,7 +77,7 @@ if "--preview" in sys.argv:                                   # stills at given 
         if t >= 22: im = scrim(im, NIGHT, 0.62)
         fr = im.convert("RGBA"); overlay(fr, t); fr.convert("RGB").save(os.path.join(OUT, f"preview_{t:05.2f}.png"))
     sys.exit(0)
-out = os.path.join(OUT, "reel3_navidad_clean.mp4" if CLEAN else "reel3_navidad.mp4")
+out = os.path.join(OUT, ("reel3_navidad_clean.mp4" if CLEAN else "reel3_navidad.mp4").replace('.mp4', '_sin_musica.mp4' if NOMUSIC else '.mp4'))
 enc = encoder(out, FPS, wav)
 cache = {}
 for k in range(int(DUR * FPS)):

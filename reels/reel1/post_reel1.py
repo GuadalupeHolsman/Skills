@@ -11,42 +11,27 @@ FPS, N = 30, 538; DUR = N / FPS
 BPM = 124; BEAT = 60 / BPM; bt = lambda b: b * BEAT
 WHITE, CORAL, LAV, YEL = "#FFFFFF", "#F96A78", "#C9CDF5", "#FDEE21"
 
-# ---------------------------------------------------------------- music (original)
-n = int((DUR + 1) * SR); mus = np.zeros(n); sfx = np.zeros(n)
-def crash(vol=0.35, dur=1.6):
-    m = int(dur * SR); x = np.random.default_rng(9).normal(0, 1, m); x = x - np.convolve(x, np.ones(6) / 6, "same")
-    return vol * x * env_exp(m, 0.45)
-def clap(vol=0.3):
-    m = int(0.15 * SR); x = np.random.default_rng(3).normal(0, 1, m); return vol * x * env_exp(m, 0.03)
-def bass(freq, dur, vol=0.35):
-    m = int(dur * SR); t = np.arange(m) / SR
-    y = np.sign(np.sin(2 * np.pi * freq * t)) * 0.5 + np.sin(2 * np.pi * freq * t)
-    y = np.convolve(y, np.ones(30) / 30, "same"); return vol * y * env_exp(m, 0.25)
-roots = ["A3", "A3", "F3", "G3"]
-for b in range(int(DUR / BEAT) + 1):
-    t = bt(b); bar = b // 4
-    if t < 7.5 or 9.4 <= t < 14:
-        quiet = 0.55 if 12 <= t < 14 else 1.0
-        mix(mus, thump(0.8 * quiet), t)
-        if b % 2: mix(mus, clap(0.32 * quiet), t)
-        for e in (0.5,): mix(mus, shaker(0.04, 0.14 * quiet), t + e * BEAT)
-        mix(mus, bass(NOTE[roots[bar % 4]] / 2, BEAT * 0.9, 0.3 * quiet), t)
-        if b % 4 == 3: mix(mus, tone(NOTE["E5"], 0.4, "bell", 0.12 * quiet), t + 0.5 * BEAT)
-    elif 7.5 <= t < 9.4:                                               # break: tom roll building to the drop
-        for k in range(4): mix(mus, thump(0.35 + 0.1 * k) * 1, t + k * BEAT / 4)
-for nn in ("A3", "C4", "E4", "A4"): mix(mus, tone(NOTE[nn], 3.6, "pad", 0.2), 14.0)
-mix(mus, tone(NOTE["A5"], 2.0, "bell", 0.2), 14.0); mix(mus, tone(NOTE["E6"], 2.0, "bell", 0.12), 14.12)
-# hits
-mix(sfx, thump(1.0), 4 / FPS); mix(sfx, crash(0.4), 4 / FPS); mix(sfx, clap(0.4), 4 / FPS)    # the slam on frame 4
-mix(sfx, whoosh(0.4, 0.3), 1.45)                                                         # pull-back
-mix(sfx, whoosh(0.5, 0.25), 7.55)                                                        # key enters
-mix(sfx, thump(1.0), 284 / FPS); mix(sfx, crash(0.45), 284 / FPS)                         # the drop / scan
-mix(sfx, tone(NOTE["E6"], 1.2, "bell", 0.3), 285 / FPS); mix(sfx, tone(NOTE["B6"], 1.0, "bell", 0.18), 287 / FPS)
-mix(sfx, whoosh(0.6, 0.3), 286 / FPS)                                                    # label flies away
-mix(sfx, thump(0.5), 440 / FPS); mix(sfx, pop(0.3), 446 / FPS)                            # key lands
-audio = 0.75 * mus + sfx; audio = audio[:int(DUR * SR)]
-f = int(0.5 * SR); audio[-f:] *= np.linspace(1, 0, f)
-wav = os.path.join(OUT, "reel1_audio.wav"); write_wav(wav, audio)
+# ---------------------------------------------------------------- sound (Mixkit library, see reels/SONIDO.md)
+from sound import Mix, load, SFX, MUSIC, best_window
+mx = Mix(DUR)
+song = MUSIC(130)                                             # "Tech House vibes" (~124 BPM)
+st = best_window(song, 15.5, bpm=124)
+NOMUSIC = "--no-music" in sys.argv
+if not NOMUSIC: mx.add(load(song, st, 15.5), 0.0, gain_db=-6, fade_out=1.2)
+mx.duck(7.45, 9.42, gain_db=-14, ramp=0.1)                    # the break before the drop
+mx.duck(12.0, 14.0, gain_db=-5, ramp=0.3)                     # the groove drops for the question
+mx.add(load(SFX(2902)), 4 / FPS - 0.02, gain_db=0, max_len=3.0, fade_out=1.0)   # Movie impact intro presentation: the slam
+mx.add(load(SFX(1530)), 4 / FPS - 0.05, gain_db=-6)                              # Paper slide: label hits the glass
+mx.add(load(SFX(1492)), 1.42, gain_db=-6)                                        # Cinematic whoosh fast transition: pull-back
+mx.add(load(SFX(1490)), 7.5, gain_db=-6)                                         # Fast whoosh transition: the key comes in
+mx.add(load(SFX(566)), 7.55, gain_db=-4, max_len=1.85, fade_out=0.1)            # Drum Roll: the break
+mx.add(load(SFX(772)), 284 / FPS - 0.02, gain_db=0)                              # Quick zoom impact: the drop / scan
+mx.add(load(SFX(3102)), 284 / FPS, gain_db=-4)                                   # Duct tape bandage: the label rips off
+mx.add(load(SFX(2344)), 285 / FPS, gain_db=-5)                                   # Magic notification ring: the little bell
+mx.add(load(SFX(1492)), 287 / FPS, gain_db=-8)                                   # whoosh: the label flies away
+mx.add(load(SFX(2633)), 14.0, gain_db=-5)                                        # Sweeping sparkle presentation intro: logo
+mx.add(load(SFX(2364)), 446 / FPS, gain_db=-6)                                   # Hard pop click: the key lands
+wav = os.path.join(OUT, "reel1_audio" + ("_sfx" if NOMUSIC else "") + ".wav"); mx.write(wav)
 
 # ---------------------------------------------------------------- text on the beat grid
 logo = Image.open(os.path.join(ASSETS, "logo_white.png")).convert("RGBA"); logo.thumbnail((640, 400))
@@ -74,7 +59,7 @@ if "--preview" in sys.argv:
         im = Image.open(bg).convert("RGB").resize((W, H), Image.LANCZOS); fr = im.convert("RGBA"); overlay(fr, t)
         fr.convert("RGB").save(os.path.join(OUT, f"preview_{t:05.2f}.png"))
     sys.exit(0)
-out = os.path.join(OUT, "reel1_autoplay_clean.mp4" if CLEAN else "reel1_autoplay.mp4")
+out = os.path.join(OUT, ("reel1_autoplay_clean.mp4" if CLEAN else "reel1_autoplay.mp4").replace('.mp4', '_sin_musica.mp4' if NOMUSIC else '.mp4'))
 enc = encoder(out, FPS, wav)
 for k in range(N):
     t = k / FPS

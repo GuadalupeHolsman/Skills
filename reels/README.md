@@ -34,7 +34,7 @@ python3 reels/reel1/post_reel1.py FRAMES/ ASSETS/ OUT/
 - **Reel 3:** se anima y renderiza a 12 fps (stop-motion "en dos") y se entrega a 30 fps repitiendo cuadros.
   Nieve, grano y textos van en post, como pide el storyboard.
 - **Textos en post** y versión `--clean` sin textos, para corregirlos en After Effects sin volver a renderizar.
-- **Música y efectos** originales, sintetizados (sin derechos de terceros), a 124 BPM. Se pueden cambiar por un tema en tendencia al publicar.
+- **Sonido:** música y efectos de la biblioteca de Mixkit (licencia gratis para uso comercial en video). Detalle de cada sonido en `SONIDO.md`. Con `--no-music` sale una versión solo con efectos, para poner un audio en tendencia en Instagram.
 - **Apps ladronas (Reel 3):** los íconos reales de YouTube (ventana), Instagram (chimenea) y TikTok (sótano), impresos como papel. Glifos de *simple-icons* (CC0) con los colores de cada marca, generados con `reel3/make_icons.js`. Son marcas de sus dueños.
 - **Feed del Reel 1:** genérico, sin logos reales.
 - **Pantalla "Apps off" del Reel 1:** armada sobre la pantalla real *You're Experience Ready!* porque no hay captura

@@ -1,0 +1,37 @@
+# Sonido de los reels
+
+Todo el sonido sale de **Mixkit** (mixkit.co): música y efectos gratis para uso comercial en videos, incluidas
+redes sociales, sin atribución obligatoria
+([licencia de efectos](https://mixkit.co/license/#sfxFree), [licencia de música](https://mixkit.co/license/#musicFree)).
+Los archivos no se suben al repo (la licencia no permite redistribuirlos sueltos): `lib/sound.py` los descarga al hacer la post.
+
+El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe, para saltar intros tranquilas.
+
+## Reel 3 · Navidad en lo de Locky
+
+| Momento | Sonido | Mixkit |
+|---|---|---|
+| Fondo, 0–22 s | *Christmas Jokes* (~124 BPM) | [música 1021](https://assets.mixkit.co/music/1021/1021.mp3) |
+| Los 4 rebotes en la cúpula | *Boing hit sound* + *Fairy magic sparkle* | [2894](https://assets.mixkit.co/active_storage/sfx/2894/2894-preview.mp3), [871](https://assets.mixkit.co/active_storage/sfx/871/871-preview.mp3) |
+| Paracaídas (Plan B) | *Air woosh* | [1489](https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3) |
+| TikTok mareado (Plan C) | *Cartoon dazzle hit and birds* | [746](https://assets.mixkit.co/active_storage/sfx/746/746-preview.mp3) |
+| Se miran / miran arriba | *Silly pop cluster*, *Long pop* | [2359](https://assets.mixkit.co/active_storage/sfx/2359/2359-preview.mp3), [2358](https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3) |
+| Sube al techo | *Magic sparkle whoosh* | [2350](https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3) |
+| La llave alimenta la cúpula | *Christmas magic bell hit* | [939](https://assets.mixkit.co/active_storage/sfx/939/939-preview.mp3) |
+| Ángeles en la nieve | *Kids cartoon close bells* | [2256](https://assets.mixkit.co/active_storage/sfx/2256/2256-preview.mp3) |
+| Mensaje y logo | *Christmas reveal tones* | [2988](https://assets.mixkit.co/active_storage/sfx/2988/2988-preview.mp3) |
+
+## Reel 1 · Autoplay con advertencia
+
+| Momento | Sonido | Mixkit |
+|---|---|---|
+| Fondo | *Tech House vibes* (~124 BPM) | [música 130](https://assets.mixkit.co/music/130/130.mp3) |
+| La etiqueta se estampa | *Movie impact intro presentation* + *Paper slide* | [2902](https://assets.mixkit.co/active_storage/sfx/2902/2902-preview.mp3), [1530](https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3) |
+| Pull-back / la etiqueta vuela | *Cinematic whoosh fast transition* | [1492](https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3) |
+| Entra la llave | *Fast whoosh transition* | [1490](https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3) |
+| Break | *Drum Roll* | [566](https://assets.mixkit.co/active_storage/sfx/566/566-preview.mp3) |
+| Drop / escaneo | *Quick zoom impact* + *Duct tape bandage* (se arranca la etiqueta) + *Magic notification ring* (campanita) | [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3), [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3), [2344](https://assets.mixkit.co/active_storage/sfx/2344/2344-preview.mp3) |
+| Logo | *Sweeping sparkle presentation intro* | [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3) |
+| La llave cae | *Hard pop click* | [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
+
+Para usar un tema en tendencia de Instagram: subir la versión `_sin_musica` (solo efectos) y elegir el audio en la app.
