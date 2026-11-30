@@ -35,7 +35,8 @@ python3 reels/reel1/post_reel1.py FRAMES/ ASSETS/ OUT/
   Nieve, grano y textos van en post, como pide el storyboard.
 - **Textos en post** y versión `--clean` sin textos, para corregirlos en After Effects sin volver a renderizar.
 - **Música y efectos** originales, sintetizados (sin derechos de terceros), a 124 BPM. Se pueden cambiar por un tema en tendencia al publicar.
-- **Apps ladronas y feed:** genéricas, sin logos reales.
+- **Apps ladronas (Reel 3):** los íconos reales de YouTube (ventana), Instagram (chimenea) y TikTok (sótano), impresos como papel. Glifos de *simple-icons* (CC0) con los colores de cada marca, generados con `reel3/make_icons.js`. Son marcas de sus dueños.
+- **Feed del Reel 1:** genérico, sin logos reales.
 - **Pantalla "Apps off" del Reel 1:** armada sobre la pantalla real *You're Experience Ready!* porque no hay captura
   del estado bloqueado. Cambiarla por la captura real si existe.
 - Render en CPU (sin GPU): 720×1280 escalado a 1080×1920.

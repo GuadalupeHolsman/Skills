@@ -325,22 +325,38 @@ GLYPHS = {
     "heart": heart(0.16),
     "bubble": [(0.17 * math.cos(2 * math.pi * i / 20), 0.12 * math.sin(2 * math.pi * i / 20) + 0.03) for i in range(20) if not (13 <= i <= 15)] [:13] + [(-0.12, -0.15)] + [(0.17 * math.cos(2 * math.pi * i / 20), 0.12 * math.sin(2 * math.pi * i / 20) + 0.03) for i in range(16, 20)],
 }
-def make_app(name, mat, glyph):
+def icon_mat(name, path):
+    """The real app icon printed on paper: image colour, alpha-cut rounded corners, paper fibre bump."""
+    m, nt, out = nodes_mat(name)
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled"); bs.inputs["Roughness"].default_value = 0.7
+    tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = bpy.data.images.load(path); tex.extension = "CLIP"
+    nt.links.new(tex.outputs["Color"], bs.inputs["Base Color"])
+    fib = nt.nodes.new("ShaderNodeTexNoise"); fib.inputs["Scale"].default_value = 220; fib.inputs["Detail"].default_value = 10
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.2; bump.inputs["Distance"].default_value = 0.01
+    nt.links.new(fib.outputs["Fac"], bump.inputs["Height"]); nt.links.new(bump.outputs["Normal"], bs.inputs["Normal"])
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tex.outputs["Alpha"], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(bs.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs[0]); return m
+
+def make_app(name, mat, icon):
+    """A paper app toy: the real app icon on a thick card, thief mask + beanie, 99+ badge, paper limbs."""
     root = bpy.data.objects.new(name, None); link(root)
     body = box(name + "_Body", (0.7, 0.12, 0.7), (0, 0, 0.55), mat, bevel=0.12, parent=root)
     body.modifiers["Bevel"].segments = 4
-    prism(name + "_Glyph", GLYPHS[glyph], 0.02, M["white"], loc=(0, -0.07, 0.5), parent=root)
-    # thief mask band with eye holes + eyes
-    box(name + "_Mask", (0.74, 0.03, 0.15), (0, -0.075, 0.76), M["black"], bevel=0.01, parent=root)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -0.0625, 0.55), rotation=(math.pi / 2, 0, 0))
+    face = bpy.context.object; face.name = name + "_Icon"; face.scale = (0.7, 0.7, 1); face.parent = root
+    face.data.materials.append(icon_mat(name + "_IconArt", os.path.join(ASSETS, f"icon_{icon}.png")))
+    # thief mask band with eye holes + eyes (sits above the icon's glyph)
+    box(name + "_Mask", (0.74, 0.03, 0.13), (0, -0.078, 0.83), M["black"], bevel=0.01, parent=root)
     for ex in (-0.15, 0.15):
-        cyl(name + "_Eye", 0.05, 0.02, (ex, -0.095, 0.76), M["white"], rot=(math.pi / 2, 0, 0), verts=16, parent=root)
-        pup = cyl(name + "_Pupil", 0.025, 0.02, (ex, -0.105, 0.755), M["black"], rot=(math.pi / 2, 0, 0), verts=12, parent=root)
+        cyl(name + "_Eye", 0.045, 0.02, (ex, -0.097, 0.83), M["white"], rot=(math.pi / 2, 0, 0), verts=16, parent=root)
+        pup = cyl(name + "_Pupil", 0.022, 0.02, (ex, -0.107, 0.825), M["black"], rot=(math.pi / 2, 0, 0), verts=12, parent=root)
     # beanie
-    hat = sphere(name + "_Hat", 0.3, (0, 0, 0.88), M["black"], seg=16, parent=root); hat.scale = (1.05, 0.5, 0.55)
-    box(name + "_HatRim", (0.66, 0.2, 0.07), (0, 0, 0.9), M["black"], bevel=0.02, parent=root)
+    hat = sphere(name + "_Hat", 0.3, (0, 0, 0.93), M["black"], seg=16, parent=root); hat.scale = (1.05, 0.5, 0.5)
+    box(name + "_HatRim", (0.66, 0.2, 0.07), (0, 0, 0.95), M["black"], bevel=0.02, parent=root)
     # 99+ badge
-    badge = cyl(name + "_Badge", 0.13, 0.04, (0.32, -0.08, 0.86), M["red"], rot=(math.pi / 2, 0, 0), verts=24, parent=root)
-    bpy.ops.object.text_add(location=(0.32, -0.105, 0.835), rotation=(math.pi / 2, 0, 0))
+    badge = cyl(name + "_Badge", 0.13, 0.04, (0.33, -0.08, 0.92), M["red"], rot=(math.pi / 2, 0, 0), verts=24, parent=root)
+    bpy.ops.object.text_add(location=(0.33, -0.105, 0.895), rotation=(math.pi / 2, 0, 0))
     tx = bpy.context.object; tx.name = name + "_99"; tx.data.body = "99+"; tx.data.size = 0.1; tx.data.align_x = "CENTER"
     tx.data.extrude = 0.004; tx.data.materials.append(M["white"]); tx.parent = root
     # limbs on pivots (paper strips)
@@ -358,8 +374,9 @@ def make_app(name, mat, glyph):
     return root, limbs, stars
 
 APPS = {}
-for nm, mat, gl in (("AppVideo", M["pink"], "play"), ("AppSocial", M["violet"], "heart"), ("AppChat", M["yellow"], "bubble")):
-    APPS[nm] = make_app(nm, mat, gl)
+M["yt"] = paper("YouTubeCard", "#F4F4F4", var=0.03); M["ig"] = paper("InstagramCard", "#C13584", var=0.06); M["tt"] = paper("TikTokCard", "#111114", var=0.05)
+for nm, mat, icon in (("AppVideo", M["yt"], "youtube"), ("AppSocial", M["ig"], "instagram"), ("AppChat", M["tt"], "tiktok")):
+    APPS[nm] = make_app(nm, mat, icon)
 # parachute for the chimney plan
 chute = bpy.data.objects.new("Parachute", None); link(chute); chute.parent = APPS["AppSocial"][0]; chute.location = (0, 0, 1.9)
 can = sphere("Canopy", 0.75, (0, 0, 0), M["red"], seg=12, parent=chute); can.scale = (1, 1, 0.45)
@@ -517,7 +534,7 @@ cams["04_chimney"] = camera("Cam04", (2.5, -14.0, 6.0), (0.6, 0, 4.6), lens=45, 
 cams["05_basement"] = camera("Cam05", (-5.2, -9.2, 1.8), (-4.7, -0.1, 0.7), lens=45, fstop=3.5)
 cams["06_confused"] = camera("Cam06", (-2.6, -12.0, 1.3), (-3.15, -4.55, 0.75), lens=50, fstop=2.8)
 cams["07_key"] = camera("Cam07", (1.6, -5.8, RIDGE + 1.2), (0, 0, RIDGE + 0.8), lens=50, fstop=2.2, focus=key)
-cams["08_angels"] = camera("Cam08", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=60, fstop=4.0)
+cams["08_angels"] = camera("Cam08", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=44, fstop=4.0)
 cams["09_end"] = cams["08_angels"]
 # camera moves
 c, t = cams["02_locky"]; a, b = fr["02_locky"]; kf(c, a, loc=(0.9, -5.2, 1.5)); kf(c, b, loc=(0.55, -3.9, 1.35))
