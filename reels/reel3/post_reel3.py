@@ -9,7 +9,7 @@ from post import *
 
 FR, OUT = sys.argv[1], sys.argv[2]; CLEAN = "--clean" in sys.argv
 os.makedirs(OUT, exist_ok=True)
-SRC_FPS, FPS, DUR = 12, 30, 27.5
+SRC_FPS, FPS, DUR = 24, 24, 27.5   # v4: smooth 24 fps animation, delivered at 24 fps
 CREAM, NIGHT, AMBER, CORAL = "#F4F1EA", "#14121F", "#FFB547", "#F96A78"
 assets = os.path.join(os.path.dirname(FR.rstrip("/")), "assets")
 

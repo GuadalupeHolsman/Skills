@@ -1,7 +1,8 @@
 """Reel 3 · Navidad en lo de Locky — papercraft diorama, stop-motion (12 fps).
 blender -b --factory-startup -P build_reel3.py -- LOCKY_RIG.blend ASSETS_DIR OUT.blend
-Builds the whole scene, the animation and 14 camera shots (v3: detailed house, apps that ARE the icons,
-inserts of Locky painting, more angles, sparks, chimney smoke). Text, snow and grain go in post.
+Builds the whole scene, the animation and 14 camera shots. v4 = feature-animation look: real snow
+(textured, subsurface, glints), photoscanned fir trees (Poly Haven, CC0), textured wood house, night HDRI,
+smooth 24 fps animation with motion blur. Text, falling snow and grade go in post.
 """
 import bpy, bmesh, sys, math, random, os
 from mathutils import Vector, Matrix, Euler
@@ -11,7 +12,10 @@ LOCKY, ASSETS, OUT = A[0], A[1], A[2]
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
-FPS = 12
+FPS = 24
+K = FPS / 12                         # the choreography was written in 12 fps frames; scale offsets by K
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import polyhaven as PH
 S.render.fps = FPS
 SHOTS = [  # (name, start_s, end_s) — exterior attempts intercut with Locky painting, oblivious
     ("01_hook", 0, 2.5), ("02_locky", 2.5, 4.5), ("03_brush", 4.5, 5.5), ("04_window", 5.5, 8.0),
@@ -33,8 +37,9 @@ def nodes_mat(name):
     nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial"); return m, nt, out
 
-def paper(name, color, rough=0.85, fiber=0.25, var=0.08, corrugated=False, scale=1.0):
-    """Matte paper/cardboard: colour variation, fibre bump, optional corrugation ridges."""
+def paper(name, color, rough=0.6, fiber=0.03, var=0.04, corrugated=False, scale=1.0):
+    """Painted-model material (v4): soft colour variation and a whisper of surface bump."""
+    corrugated = False
     m, nt, out = nodes_mat(name)
     bs = nt.nodes.new("ShaderNodeBsdfPrincipled"); bs.inputs["Roughness"].default_value = rough
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -90,6 +95,71 @@ def image_mat(name, path, rough=0.5, emit_strength=0.0):
         nt.links.new(tex.outputs["Color"], bs.inputs["Emission Color"]); bs.inputs["Emission Strength"].default_value = emit_strength
     nt.links.new(bs.outputs[0], out.inputs[0]); return m
 
+def pbr(name, asset, tint=None, scale=1.0, rough=1.0, bump=0.4):
+    """Poly Haven texture set, box-projected in object space (our meshes have no UVs)."""
+    tx = PH.texture(asset)
+    m, nt, out = nodes_mat(name)
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    def img(path, color=True):
+        t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(path); t.projection = "BOX"; t.projection_blend = 0.25
+        if not color: t.image.colorspace_settings.name = "Non-Color"
+        nt.links.new(mp.outputs["Vector"], t.inputs["Vector"]); return t
+    d = img(tx["Diffuse"])
+    if tint:
+        mixc = nt.nodes.new("ShaderNodeMix"); mixc.data_type = "RGBA"; mixc.blend_type = "MULTIPLY"; mixc.inputs[0].default_value = 1.0
+        nt.links.new(d.outputs["Color"], mixc.inputs[6]); mixc.inputs[7].default_value = srgb(tint)
+        nt.links.new(mixc.outputs[2], bs.inputs["Base Color"])
+    else:
+        nt.links.new(d.outputs["Color"], bs.inputs["Base Color"])
+    r = img(tx["Rough"], False); rm = nt.nodes.new("ShaderNodeMath"); rm.operation = "MULTIPLY"; rm.inputs[1].default_value = rough
+    nt.links.new(r.outputs["Color"], rm.inputs[0]); nt.links.new(rm.outputs[0], bs.inputs["Roughness"])
+    dp = img(tx["Displacement"], False); bm_ = nt.nodes.new("ShaderNodeBump"); bm_.inputs["Strength"].default_value = bump; bm_.inputs["Distance"].default_value = 0.02
+    nt.links.new(dp.outputs["Color"], bm_.inputs["Height"]); nt.links.new(bm_.outputs["Normal"], bs.inputs["Normal"])
+    nt.links.new(bs.outputs[0], out.inputs[0]); return m
+
+def snow_mat(name, scale=0.5):
+    """Feature-animation snow: textured, soft subsurface, cold sheen, tiny glints that catch the light."""
+    tx = PH.texture("snow_02")
+    m, nt, out = nodes_mat(name)
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bs.inputs["Base Color"].default_value = (0.92, 0.95, 1.0, 1); bs.inputs["Roughness"].default_value = 0.42
+    bs.inputs["Subsurface Weight"].default_value = 0.35; bs.inputs["Subsurface Radius"].default_value = (0.6, 0.8, 1.0)
+    bs.inputs["Subsurface Scale"].default_value = 0.08
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    d = nt.nodes.new("ShaderNodeTexImage"); d.image = bpy.data.images.load(tx["Diffuse"]); d.projection = "BOX"; d.projection_blend = 0.3
+    nt.links.new(mp.outputs["Vector"], d.inputs["Vector"])
+    tint = nt.nodes.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MIX"; tint.inputs[0].default_value = 0.55
+    nt.links.new(d.outputs["Color"], tint.inputs[6]); tint.inputs[7].default_value = (0.93, 0.96, 1.0, 1)
+    nt.links.new(tint.outputs[2], bs.inputs["Base Color"])
+    dp = nt.nodes.new("ShaderNodeTexImage"); dp.image = bpy.data.images.load(tx["Displacement"]); dp.image.colorspace_settings.name = "Non-Color"; dp.projection = "BOX"
+    nt.links.new(mp.outputs["Vector"], dp.inputs["Vector"])
+    bm_ = nt.nodes.new("ShaderNodeBump"); bm_.inputs["Strength"].default_value = 0.5; bm_.inputs["Distance"].default_value = 0.03
+    nt.links.new(dp.outputs["Color"], bm_.inputs["Height"]); nt.links.new(bm_.outputs["Normal"], bs.inputs["Normal"])
+    # glints: sparse voronoi cells become tiny bright speculars
+    vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 260
+    nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+    th = nt.nodes.new("ShaderNodeMath"); th.operation = "LESS_THAN"; th.inputs[1].default_value = 0.045
+    nt.links.new(vo.outputs["Distance"], th.inputs[0])
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 90
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"; gt.inputs[1].default_value = 0.62
+    nt.links.new(nz.outputs["Fac"], gt.inputs[0])
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; nt.links.new(th.outputs[0], mul.inputs[0]); nt.links.new(gt.outputs[0], mul.inputs[1])
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.85, 0.92, 1.0, 1)
+    ms = nt.nodes.new("ShaderNodeMath"); ms.operation = "MULTIPLY"; ms.inputs[1].default_value = 6.0
+    nt.links.new(mul.outputs[0], ms.inputs[0]); nt.links.new(ms.outputs[0], em.inputs["Strength"])
+    add = nt.nodes.new("ShaderNodeAddShader"); nt.links.new(bs.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs[0]); return m
+
+def puff_mat(name):
+    m, nt, out = nodes_mat(name)
+    bs = nt.nodes.new("ShaderNodeBsdfPrincipled"); bs.inputs["Base Color"].default_value = (0.85, 0.86, 0.9, 1)
+    bs.inputs["Roughness"].default_value = 1.0; bs.inputs["Alpha"].default_value = 0.55
+    nt.links.new(bs.outputs[0], out.inputs[0]); return m
+
 M = dict(
     card=paper("Cardboard", CARD, corrugated=True), card_dark=paper("CardboardDark", "#A9845C", corrugated=True),
     wall=paper("Wallpaper", "#E9D9BD", var=0.05), floor=paper("FloorPaper", "#9C6B43", var=0.12),
@@ -103,6 +173,14 @@ M = dict(
     ice=paper("IcePaper", "#DDEBFF", rough=0.35, var=0.02), cotton=paper("Cotton", "#F7F5F0", rough=0.95, fiber=0.8, var=0.03, scale=2.0),
     stone=paper("StonePaper", "#8D8A93", var=0.12), spark=emit("Spark", "#FFE08A", 18.0), ray=emit("Ray", "#FFC96B", 3.0),
 )
+# v4: real textures where the eye lands
+M["card"] = pbr("RedWoodSiding", "white_planks_clean", tint="#A3343A", scale=0.9)       # cosy red cottage walls
+M["card_dark"] = pbr("RoofTiles", "grey_roof_tiles", tint="#6E6A78", scale=0.8)
+M["wall"] = pbr("Plaster", "clay_plaster", tint="#FFF3DC", scale=0.7, bump=0.15)
+M["floor"] = pbr("OakFloor", "oak_wood_planks", scale=0.6)
+M["rug"] = pbr("WoolRug", "wool_boucle", tint="#B83A45", scale=1.6, bump=0.6)
+M["brick"] = pbr("Brick", "brick_wall_02", scale=1.4)
+M["snow"] = snow_mat("Snow"); M["cotton"] = snow_mat("SnowmanSnow", scale=1.2); M["puff"] = puff_mat("SmokePuff")
 
 # ---------------------------------------------------------------- geometry helpers
 def link(o, coll=None):
@@ -194,10 +272,35 @@ def snow_slab(name, size, loc, amp=0.06, parent=None, res=60):
     sm = o.modifiers.new("smooth", "SUBSURF"); sm.levels = 1; sm.render_levels = 2
     return o
 
+def import_mesh(asset, obj_name):
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=PH.model(asset))
+    new = [o for o in bpy.data.objects if o not in before]; keep = None
+    for o in new:
+        if o.name.startswith(obj_name): keep = o
+    for o in new:
+        if o is not keep: bpy.data.objects.remove(o)
+    keep.parent = None; keep.location = (0, 0, -100); keep.rotation_euler = (0, 0, 0)
+    return keep
+def dust_with_snow(obj):
+    """Snow settles on every upward-facing surface: mix each material with snow by world normal Z."""
+    for i, slot in enumerate(obj.material_slots):
+        m = slot.material.copy(); m.name = slot.material.name + "_snowy"; slot.material = m
+        nt = m.node_tree; out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); src = out.inputs[0].links[0].from_socket
+        geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(geo.outputs["Normal"], sep.inputs[0])
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6
+        ad = nt.nodes.new("ShaderNodeMath"); ad.operation = "ADD"; nt.links.new(sep.outputs["Z"], ad.inputs[0])
+        mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY_ADD"; mu.inputs[1].default_value = 0.4; mu.inputs[2].default_value = -0.2
+        nt.links.new(nz.outputs["Fac"], mu.inputs[0]); nt.links.new(mu.outputs[0], ad.inputs[1])
+        rg = nt.nodes.new("ShaderNodeMapRange"); rg.inputs["From Min"].default_value = 0.35; rg.inputs["From Max"].default_value = 0.6
+        nt.links.new(ad.outputs[0], rg.inputs["Value"])
+        sb = nt.nodes.new("ShaderNodeBsdfPrincipled"); sb.inputs["Base Color"].default_value = (0.93, 0.96, 1.0, 1); sb.inputs["Roughness"].default_value = 0.5
+        sb.inputs["Subsurface Weight"].default_value = 0.3; sb.inputs["Subsurface Scale"].default_value = 0.05
+        mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(rg.outputs[0], mx.inputs[0]); nt.links.new(src, mx.inputs[1]); nt.links.new(sb.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs[0])
+
 # ---------------------------------------------------------------- diorama base + house
 HW, HD, WALL_H, T = 2.2, 1.6, 2.6, 0.1          # half width, half depth, wall height, cardboard thickness
-base = box("Base", (19.0, 17.0, 0.6), (0, -3.0, -0.3), M["card"], bevel=0.03)
-ground = snow_slab("SnowGround", (18.8, 16.8, 0.16), (0, -3.0, 0.02), amp=0.10)
+ground = snow_slab("SnowGround", (60.0, 60.0, 0.16), (0, 4.0, 0.02), amp=0.14)
 # house shell
 house = bpy.data.objects.new("House", None); link(house)
 box("Floor", (2 * HW, 2 * HD, T), (0, 0, T / 2 + 0.06), M["floor"], parent=house)
@@ -235,9 +338,7 @@ for side in (-1, 1):
     snow_slab(f"RoofSnow{'L' if side < 0 else 'R'}", (L - 0.1, 2 * HD + 0.45, 0.1), (cx - side * 0.01, 0, cz + 0.16), amp=0.05, parent=house).rotation_euler = (0, side * ang, 0)
 # chimney (Plan B)
 CH = Vector((1.15, 0.55, 0))
-box("Chimney", (0.55, 0.55, 1.6), (CH.x, CH.y, RIDGE - 0.35), M["red"], bevel=0.02, parent=house)
-for i in range(6):  # paper bricks
-    box(f"Brick{i}", (0.2, 0.02, 0.09), (CH.x - 0.12 + 0.24 * (i % 2), CH.y - 0.285, RIDGE - 0.9 + 0.2 * i), M["white"], bevel=0.004, parent=house)
+box("Chimney", (0.55, 0.55, 1.6), (CH.x, CH.y, RIDGE - 0.35), M["brick"], bevel=0.02, parent=house)
 snow_slab("ChimneySnow", (0.62, 0.62, 0.1), (CH.x, CH.y, RIDGE + 0.47), amp=0.04, parent=house)
 CH_TOP = Vector((CH.x, CH.y, RIDGE + 0.5))
 # cellar doors (Plan C), leaning on the left wall
@@ -301,7 +402,7 @@ for k in range(5):
     cyl(f"Stone{k}", 0.2, 0.04, (-0.9 + 0.08 * k, -1.95 - 0.33 * k, 0.12), M["stone"], verts=10).rotation_euler = (0, 0, k)
 smoke = []
 for k in range(6):
-    sp = sphere(f"Smoke{k}", 0.16, (CH.x, CH.y, RIDGE + 0.6), M["cotton"], seg=10); sp.visible_shadow = False; smoke.append(sp)
+    sp = sphere(f"Smoke{k}", 0.16, (CH.x, CH.y, RIDGE + 0.6), M["puff"], seg=12); sp.visible_shadow = False; smoke.append(sp)
 SPARKS = []
 for hset in range(5):
     group = []
@@ -311,14 +412,17 @@ for hset in range(5):
 
 # ---------------------------------------------------------------- interior
 tree = bpy.data.objects.new("Tree", None); link(tree); tree.location = (1.45, 0.85, 0.16)
-for i, (r, h, z) in enumerate(((0.55, 0.8, 0.45), (0.45, 0.7, 0.9), (0.32, 0.6, 1.3))):
-    cone(f"TreeCone{i}", r, h, (0, 0, z), M["green"] if i % 2 == 0 else M["green_dk"], verts=8, parent=tree)
+XT = import_mesh("fir_sapling_medium", "fir_sapling_medium_c")
+xt = link(bpy.data.objects.new("XmasTree", XT.data)); xt.parent = tree; xt.location = (0, 0, 0.1); xt.scale = (1.7 / XT.dimensions.z,) * 3
+for i in range(14):                                   # glass baubles
+    a = i * 2.1; zz = 0.35 + i * 0.09; rr = 0.42 - i * 0.022
+    sphere(f"Bauble{i}", 0.05, (rr * math.cos(a), rr * math.sin(a), zz), M[("red", "yellow", "violet")[i % 3]], seg=12, parent=tree)
 cyl("TreeTrunk", 0.07, 0.2, (0, 0, 0.08), M["wood"], parent=tree)
 for i in range(16):
     a = i * 2.4; zz = 0.25 + i * 0.075; rr = 0.5 - i * 0.026
     sphere(f"TreeLight{i}", 0.035, (rr * math.cos(a), rr * math.sin(a), zz), M["amber"] if i % 3 else M["red"], seg=8, parent=tree)
 star_pts = [(0.14 * math.cos(math.pi / 2 + k * math.pi / 5) * (1 if k % 2 == 0 else 0.45), 0.14 * math.sin(math.pi / 2 + k * math.pi / 5) * (1 if k % 2 == 0 else 0.45)) for k in range(10)]
-prism("TreeStar", star_pts, 0.03, M["star"], loc=(0, 0, 1.68), parent=tree)
+prism("TreeStar", star_pts, 0.03, M["star"], loc=(0, 0, 1.86), parent=tree)
 for i, (x, c) in enumerate(((-0.35, "red"), (0.3, "violet"), (0.05, "yellow"))):  # gifts
     g = box(f"Gift{i}", (0.28, 0.28, 0.22), (x, -0.4, 0.11), M[c], parent=tree)
     box(f"Ribbon{i}", (0.05, 0.29, 0.23), (x, -0.4, 0.11), M["white"], bevel=0.004, parent=tree)
@@ -358,10 +462,9 @@ for k, c in enumerate(("red", "yellow", "green", "violet", "white")):
 for k, c in enumerate(("teal", "red")): cyl(f"Pot{k}", 0.06, 0.1, (-0.3 + 0.15 * k, -1.05, 0.22), M[c], verts=12)
 cyl("Mug", 0.05, 0.1, (0.55, -1.0, 0.22), M["white"], verts=14)
 sofa = bpy.data.objects.new("Sofa", None); link(sofa); sofa.location = (-1.85, 0.2, 0.16); sofa.rotation_euler = (0, 0, math.pi / 2)
-box("SofaSeat", (1.1, 0.5, 0.25), (0, 0, 0.15), M["teal"], bevel=0.05, parent=sofa)
-box("SofaBack", (1.1, 0.15, 0.45), (0, 0.22, 0.42), M["teal"], bevel=0.05, parent=sofa)
-for sx in (-0.58, 0.58): box(f"SofaArm{sx}", (0.12, 0.5, 0.36), (sx, 0, 0.25), M["teal"], bevel=0.04, parent=sofa)
-box("Cushion", (0.3, 0.1, 0.25), (-0.25, 0.1, 0.42), M["red"], bevel=0.04, parent=sofa)
+SF = import_mesh("Sofa_01", "Sofa_01")
+sf = link(bpy.data.objects.new("SofaReal", SF.data)); sf.parent = sofa; sf.rotation_euler = (0, 0, math.pi); sf.scale = (1.15 / SF.dimensions.x,) * 3
+box("Cushion", (0.3, 0.1, 0.25), (-0.25, -0.05, 0.42), M["red"], bevel=0.04, parent=sofa)
 shelf = bpy.data.objects.new("Shelf", None); link(shelf); shelf.location = (0.15, HD - 0.3, 0.16)
 box("ShelfBody", (0.8, 0.28, 1.5), (0, 0, 0.75), M["wood"], parent=shelf)
 for r in range(3):
@@ -396,23 +499,40 @@ point("TreeLightP", (1.45, 0.55, 1.0), 25)
 point("AtticLight", (0, 0, CEIL + 0.6), 20)
 point("WindowSpill", (HW + 0.4, WIN["y"], WIN["z"]), 25, "#FFC46B", radius=0.4)
 # ---------------------------------------------------------------- outside: trees, moon, sky
-for i, (x, y, s) in enumerate(((-5.2, 3.6, 1.2), (-4.4, 4.2, 0.9), (5.0, 3.8, 1.3), (5.8, 2.6, 0.8), (-5.9, 1.5, 0.7), (4.3, 4.4, 0.8))):
-    t = bpy.data.objects.new(f"Pine{i}", None); link(t); t.location = (x, y, 0.1)
-    for j in range(3):
-        cone(f"PineC{i}{j}", 0.7 * s * (1 - j * 0.25), 1.0 * s, (0, 0, s * (0.55 + j * 0.5)), M["green_dk"], verts=7, parent=t)
-        cone(f"PineS{i}{j}", 0.5 * s * (1 - j * 0.25), 0.35 * s, (0, 0, s * (0.85 + j * 0.5)), M["snow"], verts=7, parent=t)
+FIR = import_mesh("fir_sapling_medium", "fir_sapling_medium_a"); dust_with_snow(FIR)
+FIR_H = FIR.dimensions.z
+for i, (x, y, h, rz) in enumerate(((-5.2, 3.6, 3.4, 0), (-4.2, 4.6, 2.6, 70), (5.0, 3.8, 3.6, 140), (5.9, 2.4, 2.4, 200), (-6.1, 1.2, 2.2, 260),
+                                   (4.2, 4.8, 2.5, 310), (-8.5, 6.5, 4.2, 30), (8.8, 7.0, 4.5, 100), (0.5, 9.5, 5.0, 170), (-3.0, 10.5, 4.6, 230),
+                                   (4.0, 11.0, 4.8, 290), (-11.0, 3.0, 4.0, 15), (11.5, 2.5, 3.8, 80), (-9.5, -3.5, 3.0, 120), (9.8, -4.0, 3.2, 250))):
+    t = link(bpy.data.objects.new(f"Pine{i}", FIR.data)); t.location = (x, y, 0.05); t.rotation_euler = (0, 0, math.radians(rz)); t.scale = (h / FIR_H,) * 3
+for i in range(40):                                   # distant forest ring
+    a_ = random.uniform(0, 2 * math.pi); r_ = random.uniform(16, 26); h_ = random.uniform(4.5, 8.0)
+    x_, y_ = r_ * math.cos(a_), 4.0 + r_ * math.sin(a_)
+    t = link(bpy.data.objects.new(f"FarPine{i}", FIR.data)); t.location = (x_, y_, 0.0); t.rotation_euler = (0, 0, a_ * 3); t.scale = (h_ / FIR_H,) * 3
 moon = cyl("Moon", 1.4, 0.05, (-9, 26, 15), M["moon"], rot=(math.pi / 2, 0, 0), verts=48)
 w = bpy.data.worlds.new("Night"); S.world = w; w.use_nodes = True
-w.node_tree.nodes["Background"].inputs["Color"].default_value = srgb(NIGHT)
-w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.7
+wn = w.node_tree; bg_light = wn.nodes["Background"]
+envt = wn.nodes.new("ShaderNodeTexEnvironment"); envt.image = bpy.data.images.load(PH.hdri("kloppenheim_02_puresky"))
+wn.links.new(envt.outputs["Color"], bg_light.inputs["Color"]); bg_light.inputs["Strength"].default_value = 0.3
+# what the camera sees: a deep-blue night sky with stars (the HDRI only lights the scene)
+tcw = wn.nodes.new("ShaderNodeTexCoord"); sepw = wn.nodes.new("ShaderNodeSeparateXYZ"); wn.links.new(tcw.outputs["Generated"], sepw.inputs[0])
+ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.48; ramp.color_ramp.elements[0].color = srgb("#2A3566")
+ramp.color_ramp.elements[1].position = 0.75; ramp.color_ramp.elements[1].color = srgb("#090B1E"); wn.links.new(sepw.outputs["Z"], ramp.inputs["Fac"])
+vo = wn.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 420; wn.links.new(tcw.outputs["Generated"], vo.inputs["Vector"])
+lt = wn.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.035; wn.links.new(vo.outputs["Distance"], lt.inputs[0])
+abv = wn.nodes.new("ShaderNodeMath"); abv.operation = "GREATER_THAN"; abv.inputs[1].default_value = 0.53; wn.links.new(sepw.outputs["Z"], abv.inputs[0])
+st_ = wn.nodes.new("ShaderNodeMath"); st_.operation = "MULTIPLY"; wn.links.new(lt.outputs[0], st_.inputs[0]); wn.links.new(abv.outputs[0], st_.inputs[1])
+addc = wn.nodes.new("ShaderNodeMix"); addc.data_type = "RGBA"; addc.blend_type = "ADD"; wn.links.new(st_.outputs[0], addc.inputs[0])
+wn.links.new(ramp.outputs["Color"], addc.inputs[6]); addc.inputs[7].default_value = (0.9, 0.9, 1.0, 1)
+bg_cam = wn.nodes.new("ShaderNodeBackground"); wn.links.new(addc.outputs[2], bg_cam.inputs["Color"]); bg_cam.inputs["Strength"].default_value = 1.0
+lpw = wn.nodes.new("ShaderNodeLightPath"); mxw = wn.nodes.new("ShaderNodeMixShader")
+wn.links.new(lpw.outputs["Is Camera Ray"], mxw.inputs[0]); wn.links.new(bg_light.outputs[0], mxw.inputs[1]); wn.links.new(bg_cam.outputs[0], mxw.inputs[2])
+wn.links.new(mxw.outputs[0], wn.nodes["World Output"].inputs[0])
 # cool "moon" key from the front so the paper apps read against the night (stop-motion sets light the puppets, not the dark)
 for nm, loc, rot, en in (("MoonKeyL", (-9, -10, 7), (55, 0, -40), 420), ("MoonKeyR", (9, -10, 7), (55, 0, 40), 320)):
     Lk = bpy.data.lights.new(nm, "AREA"); Lk.energy = en; Lk.size = 6; Lk.color = (0.78, 0.84, 1.0)
     ok = link(bpy.data.objects.new(nm, Lk)); ok.location = loc; ok.rotation_euler = [math.radians(r) for r in rot]
-backdrop = box("Backdrop", (80, 0.1, 50), (0, 30, 10), M["black"], bevel=0)
-bd = bpy.data.materials.new("NightPaper"); backdrop.data.materials[0] = paper("NightPaper", "#1D1A33", var=0.15, fiber=0.4)
-for i in range(70):  # paper star dots on the backdrop
-    sphere(f"SkyStar{i}", random.uniform(0.04, 0.1), (random.uniform(-25, 25), 29.9, random.uniform(4, 28)), M["star"], seg=6)
+moon.location = (-14, 60, 26); moon.scale = (2.2, 2.2, 1)
 sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 1.0; sun.color = (0.7, 0.78, 1.0); sun.angle = math.radians(8)
 so = link(bpy.data.objects.new("MoonLight", sun)); so.rotation_euler = (math.radians(55), math.radians(-25), math.radians(200))
 fill = bpy.data.lights.new("SkyFill", "AREA"); fill.energy = 450; fill.size = 14; fill.color = (0.55, 0.6, 1.0)
@@ -550,16 +670,16 @@ def ripple_at(f, point):
     n = (Vector(point) - DOME_C).normalized()
     ripple.location = point; ripple.rotation_euler = n.to_track_quat("Y", "Z").to_euler()
     for x in ("location", "rotation_euler"): ripple.keyframe_insert(x, frame=f)
-    kf(ripple, f - 1, scale=0.01); kf(ripple, f, scale=0.3); kf(ripple, f + 3, scale=1.6); kf(ripple, f + 5, scale=0.01)
+    kf(ripple, f - 2, scale=0.01); kf(ripple, f, scale=0.3); kf(ripple, f + 6, scale=1.6); kf(ripple, f + 10, scale=0.01)
 BASE_PULSE = 0.5
 def dome_pulse(f, peak=2.5, hold=2):
-    pulse.outputs[0].default_value = BASE_PULSE; pulse.outputs[0].keyframe_insert("default_value", frame=f - 1)
+    pulse.outputs[0].default_value = BASE_PULSE; pulse.outputs[0].keyframe_insert("default_value", frame=f - 2)
     pulse.outputs[0].default_value = peak; pulse.outputs[0].keyframe_insert("default_value", frame=f)
     pulse.outputs[0].default_value = BASE_PULSE; pulse.outputs[0].keyframe_insert("default_value", frame=f + hold + 3)
 def bounce(app, f_hit, start, hit, away, f0, f1, spin=360):
     root = app[0]
     kf(root, f0, loc=start, rot=(0, 0, 0)); kf(root, f_hit, loc=hit, rot=(0, 0, 0), scale=1)
-    kf(root, f_hit + 1, scale=(1.25, 1, 0.75))
+    kf(root, f_hit + 2, scale=(1.25, 1, 0.75))
     kf(root, f1, loc=away, rot=(0, spin, 0), scale=1)
     ripple_at(f_hit, on_dome(Vector(hit) - DOME_C)); dome_pulse(f_hit)
 def hop_walk(app, f0, f1, p0, p1, hops=4, height=0.25, face=0):
@@ -587,16 +707,16 @@ def sparks_at(f, point):
     n = (Vector(point) - DOME_C).normalized()
     for k, sp in enumerate(grp):
         d = (n + Vector((random.uniform(-0.9, 0.9), random.uniform(-0.9, 0.9), random.uniform(-0.6, 0.9)))).normalized()
-        kf(sp, f - 1, loc=Vector((0, 0, -50)), scale=0.01); kf(sp, f, loc=Vector(point), scale=1.4)
-        kf(sp, f + 3, loc=Vector(point) + d * random.uniform(0.6, 1.0), scale=1.0)
-        kf(sp, f + 6, loc=Vector(point) + d * random.uniform(1.1, 1.6) + Vector((0, 0, -0.3)), scale=0.01)
-        kf(sp, f + 7, loc=Vector((0, 0, -50)), scale=0.01)
+        kf(sp, f - 2, loc=Vector((0, 0, -50)), scale=0.01); kf(sp, f, loc=Vector(point), scale=1.4)
+        kf(sp, f + 6, loc=Vector(point) + d * random.uniform(0.6, 1.0), scale=1.0)
+        kf(sp, f + 12, loc=Vector(point) + d * random.uniform(1.1, 1.6) + Vector((0, 0, -0.3)), scale=0.01)
+        kf(sp, f + 14, loc=Vector((0, 0, -50)), scale=0.01)
 def hit_fx(f, point):
     ripple_at(f, on_dome(Vector(point) - DOME_C)); dome_pulse(f); sparks_at(f, point)
 def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360):
     root = app[0]
     kf(root, f0, loc=start, rot=(0, 0, 0)); kf(root, f_hit, loc=hit, rot=(0, 0, 0), scale=1)
-    kf(root, f_hit + 1, scale=(1.25, 1, 0.75)); kf(root, f_hit + 2, scale=(0.9, 1, 1.1))
+    kf(root, f_hit + 2, scale=(1.25, 1, 0.75)); kf(root, f_hit + 4, scale=(0.9, 1, 1.1))
     kf(root, f1, loc=away, rot=(0, spin, 0), scale=1)
     hit_fx(f_hit, hit)
 
@@ -604,39 +724,39 @@ def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360):
 a, b = fr["01_hook"]
 vis(VID[0], a, True)
 hit = on_dome((0.38, -0.85, 0.38), 0.36)
-bounce_v3(VID, a + 3, hit + Vector((0.9, -0.9, 0.5)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
+bounce_v3(VID, a + 6, hit + Vector((0.9, -0.9, 0.5)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
 # 02-03 Locky paints; 03 is an insert (brush on canvas)
 a, b = fr["02_locky"]; vis(VID[0], a, False)
 # 04 Plan A: the window — YouTube hops in from the right (camera low, tracking), leaps at the window, bounces
 a, b = fr["04_window"]; vis(VID[0], a, True)
-hop_walk(VID, a, a + 14, (8.6, WIN["y"] - 0.7, 0.12), (5.0, WIN["y"] - 0.35, 0.12), hops=4, face=70)
+hop_walk(VID, a, a + 28, (8.6, WIN["y"] - 0.7, 0.12), (5.0, WIN["y"] - 0.35, 0.12), hops=4, face=70)
 hitw = on_dome((1, -0.08, 0.2), 0.36)
-kf(VID[0], a + 16, loc=(4.9, WIN["y"] - 0.3, 0.05), rot=(0, 0, 70), scale=(1.1, 1, 0.85))          # anticipation crouch
-bounce_v3(VID, a + 20, (4.9, WIN["y"] - 0.3, 0.05), hitw, (7.9, -1.3, 0.12), a + 17, b, spin=-400)
+kf(VID[0], a + 32, loc=(4.9, WIN["y"] - 0.3, 0.05), rot=(0, 0, 70), scale=(1.1, 1, 0.85))          # anticipation crouch
+bounce_v3(VID, a + 40, (4.9, WIN["y"] - 0.3, 0.05), hitw, (7.9, -1.3, 0.12), a + 34, b, spin=-400)
 # 05 focus: back inside (Locky concentrated) — apps hidden
 a, b = fr["05_focus"]; vis(VID[0], a, False)
 # 06-07 Plan B: Instagram parachutes down (seen from below), hits the top of the dome (seen from above)
 a, b = fr["06_chute_low"]; vis(SOC[0], a, True); vis(chute, a, True)
 top = on_dome((0.2, 0.08, 1), 0.36)
 kf(SOC[0], a, loc=top + Vector((0.4, 0, 3.8)), rot=(0, 8, 0))
-kf(SOC[0], a + 7, loc=top + Vector((0.1, 0, 2.4)), rot=(0, -7, 0))
+kf(SOC[0], a + 14, loc=top + Vector((0.1, 0, 2.4)), rot=(0, -7, 0))
 kf(SOC[0], b, loc=top + Vector((0.2, 0, 1.3)), rot=(0, 5, 0))
 a, b = fr["07_chute_top"]
 kf(SOC[0], a, loc=top + Vector((0.2, 0, 1.3)), rot=(0, 5, 0))
-kf(SOC[0], a + 6, loc=top, rot=(0, 2, 0)); hit_fx(a + 6, top)
-kf(SOC[0], a + 7, scale=(1.2, 1, 0.8)); kf(SOC[0], b, loc=top + Vector((2.8, -0.6, 2.4)), rot=(0, 400, 30), scale=1)
-kf(chute, a + 6, rot=(0, 0, 0)); kf(chute, b, rot=(0, -50, 0))
+kf(SOC[0], a + 12, loc=top, rot=(0, 2, 0)); hit_fx(a + 12, top)
+kf(SOC[0], a + 14, scale=(1.2, 1, 0.8)); kf(SOC[0], b, loc=top + Vector((2.8, -0.6, 2.4)), rot=(0, 400, 30), scale=1)
+kf(chute, a + 12, rot=(0, 0, 0)); kf(chute, b, rot=(0, -50, 0))
 # 08 palette insert — apps hidden
 a, b = fr["08_palette"]; vis(SOC[0], a, False); vis(chute, a, False)
 # 09 Plan C: the basement — TikTok sneaks at snow level, dives at the cellar, bounces, dizzy
 a, b = fr["09_basement"]; vis(CHA[0], a, True)
-hop_walk(CHA, a, a + 15, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=5, height=0.1, face=-55)
+hop_walk(CHA, a, a + 30, (-8.3, 0.4, 0.12), (-5.1, 0.1, 0.12), hops=5, height=0.1, face=-55)
 hitc = on_dome((-1, 0.02, -0.12), 0.38)
-kf(CHA[0], a + 17, loc=(-5.0, 0.1, 0.05), rot=(-15, 0, -55), scale=(1.1, 1, 0.85))
-kf(CHA[0], a + 20, loc=hitc, rot=(0, 0, -55), scale=1); hit_fx(a + 20, hitc)
-kf(CHA[0], a + 21, scale=(0.75, 1, 1.25)); kf(CHA[0], a + 23, scale=1)
-kf(CHA[0], a + 25, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -40))
-st = CHA[2]; vis(st, a + 25, True); kf(st, a + 25, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
+kf(CHA[0], a + 34, loc=(-5.0, 0.1, 0.05), rot=(-15, 0, -55), scale=(1.1, 1, 0.85))
+kf(CHA[0], a + 40, loc=hitc, rot=(0, 0, -55), scale=1); hit_fx(a + 40, hitc)
+kf(CHA[0], a + 42, scale=(0.75, 1, 1.25)); kf(CHA[0], a + 46, scale=1)
+kf(CHA[0], a + 50, loc=(-6.0, 0.2, 0.12), rot=(0, 0, -40))
+st = CHA[2]; vis(st, a + 50, True); kf(st, a + 50, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
 kf(CHA[0], b, loc=(-6.0, 0.2, 0.12), rot=(0, -12, -35))
 # 10 confused: the three regroup, look at each other, then up (camera tilts up with their gaze)
 a, b = fr["10_confused"]; vis(st, a, False)
@@ -644,17 +764,17 @@ group = {"AppVideo": (-3.2, -4.35, 0.12), "AppSocial": (-2.25, -4.75, 0.12), "Ap
 for nm, p in group.items():
     app = APPS[nm]; vis(app[0], a, True); vis(chute, a, False); vis(app[2], a, False)
     kf(app[0], a, loc=p, rot=(0, 0, 0), scale=1)
-    kf(app[0], a + 6, rot=(0, 0, 0)); kf(app[0], a + 9, rot=(0, 0, 35 if nm != "AppSocial" else -35))
-    kf(app[0], a + 17, rot=(0, 0, 35 if nm != "AppSocial" else -35)); kf(app[0], a + 21, rot=(-30, 0, 0))
+    kf(app[0], a + 12, rot=(0, 0, 0)); kf(app[0], a + 18, rot=(0, 0, 35 if nm != "AppSocial" else -35))
+    kf(app[0], a + 34, rot=(0, 0, 35 if nm != "AppSocial" else -35)); kf(app[0], a + 42, rot=(-30, 0, 0))
     kf(app[0], b, loc=p, rot=(-32, 0, 0))
     for ln in ("ArmL", "ArmR"):
-        kf(app[1][ln], a + 9, rot=(0, 0, 0)); kf(app[1][ln], a + 12, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 17, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 21, rot=(0, 0, 0))
+        kf(app[1][ln], a + 18, rot=(0, 0, 0)); kf(app[1][ln], a + 24, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 34, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 42, rot=(0, 0, 0))
 # 11 key: spins like a tree-top star, rays bloom, the dome pulses with it
 a, b = fr["11_key"]
 for n_ in APPS: vis(APPS[n_][0], a, False)
-for k_ in range(3): dome_pulse(a + 8 + 8 * k_, peak=1.6 + 0.6 * k_, hold=3)
+for k_ in range(3): dome_pulse(a + 16 + 16 * k_, peak=1.6 + 0.6 * k_, hold=3)
 vis(rays, 0, False); vis(rays, a, True); vis(rays, fr["12_reveal"][0], False)
-kf(rays, a, scale=0.2, rot=(0, 0, 0)); kf(rays, a + 10, scale=1.0, rot=(0, 30, 0)); kf(rays, b, scale=1.15, rot=(0, 90, 0))
+kf(rays, a, scale=0.2, rot=(0, 0, 0)); kf(rays, a + 20, scale=1.0, rot=(0, 30, 0)); kf(rays, b, scale=1.15, rot=(0, 90, 0))
 kf(key, 0, rot=(0, 0, 0)); kf(key, a, rot=(0, 0, 360)); kf(key, b, rot=(0, 0, 360 + 720)); kf(key, S.frame_end, rot=(0, 0, 360 + 720 + 200))
 # 13 angels: the apps on their backs in the snow, flapping (top view)
 a, b = fr["13_angels"]
@@ -662,8 +782,8 @@ for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.22)), ("AppSocial", (0.
     app = APPS[nm]; vis(app[0], a, True)
     kf(app[0], a, loc=p, rot=(-90, 0, (i - 1) * 12), scale=1)
     vis(chute, a, False); vis(app[2], a, False)
-    for k_ in range(0, S.frame_end - a + 1, 4):
-        up = (k_ // 4) % 2
+    for k_ in range(0, S.frame_end - a + 2, 4):
+        up = (k_ // 8) % 2
         for ln, sg in (("ArmL", 1), ("ArmR", -1)): kf(app[1][ln], a + k_, rot=(0, 0, sg * (55 if up else 5)))
         for ln, sg in (("LegL", 1), ("LegR", -1)): kf(app[1][ln], a + k_, rot=(0, sg * (25 if up else 3), 0))
     kf(app[0], S.frame_end, loc=p, rot=(-90, 0, (i - 1) * 12))
@@ -673,9 +793,9 @@ R0 = Vector(rig.location)
 reveal_a, reveal_b = fr["12_reveal"]
 focus_a, focus_b = fr["05_focus"]
 for f in range(0, S.frame_end + 1, 2):
-    s = math.sin(f * 0.55)
-    if reveal_a + 4 <= f < reveal_b + 40:
-        k = min(1.0, (f - reveal_a - 4) / 6)
+    s = math.sin(f * 0.275)
+    if reveal_a + 8 <= f < reveal_b + 80:
+        k = min(1.0, (f - reveal_a - 8) / 12)
         P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", ry(-20 * k + 10 * (1 - k)) @ rz(40 * (1 - k)))
         P["UpperArm_L"].rotation_quaternion = lrot("UpperArm_L", ry(-20 * k + 68 * (1 - k)))
         P["LowerArm_R"].rotation_quaternion = lrot("LowerArm_R", rz(0))
@@ -683,13 +803,13 @@ for f in range(0, S.frame_end + 1, 2):
         rig.location = R0 + Vector((0.28, 0.18, 0.02 * abs(math.sin(f))) ) * k; rig.keyframe_insert("location", frame=f)
         face["Mouth_Joy"] = 1.0; face["Eyes_Fun"] = 0.0; face["Eyes"] = 1.0 * k; face["Eyes_Close"] = 0.0; face["Eyes_Bored"] = 0.0; face["Mouth_I"] = 0.0
     else:
-        P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", rz(78 + 7 * s) @ ry(-12 - 8 * math.cos(f * 0.55)))
+        P["UpperArm_R"].rotation_quaternion = lrot("UpperArm_R", rz(78 + 7 * s) @ ry(-12 - 8 * math.cos(f * 0.275)))
         P["LowerArm_R"].rotation_quaternion = lrot("LowerArm_R", rz(25 + 10 * s))
         P["UpperArm_L"].rotation_quaternion = lrot("UpperArm_L", ry(68))
         P["Chest"].rotation_quaternion = lrot("Chest", rx(2 + 1.5 * s) @ rz(3 * s))
         rig.location = R0; rig.keyframe_insert("location", frame=f)
-        concentrated = focus_a - 4 <= f < focus_b + 4
-        blink = 1.0 if (f % 46 in (0, 2) and not concentrated) else 0.0
+        concentrated = focus_a - 8 <= f < focus_b + 8
+        blink = 1.0 if (f % 92 in (0, 2, 4) and not concentrated) else 0.0
         face["Mouth_Joy"] = 0.2 if concentrated else 0.8; face["Mouth_I"] = 0.5 if concentrated else 0.0
         face["Eyes_Bored"] = 0.75 if concentrated else 0.0
         face["Eyes_Fun"] = 0.0 if concentrated else 0.4 * (1 - blink); face["Eyes_Close"] = blink; face["Eyes"] = 0.0
@@ -697,14 +817,14 @@ for f in range(0, S.frame_end + 1, 2):
     for k_ in ("Mouth_Joy", "Mouth_I", "Eyes_Fun", "Eyes_Close", "Eyes_Bored", "Eyes"): face.keyframe_insert(f'["{k_}"]', frame=f)
 # the painting appears stroke by stroke, finished just before the reveal
 for i, pc in enumerate(PAINT):
-    f_on = fr["02_locky"][0] + int(i * (reveal_a - 8 - fr["02_locky"][0]) / len(PAINT))
+    f_on = fr["02_locky"][0] + int(i * (reveal_a - 16 - fr["02_locky"][0]) / len(PAINT))
     kf(pc, 0, scale=0.0); kf(pc, f_on - 1, scale=0.0); kf(pc, f_on + 2, scale=1.0)
 # fire + practical flicker, chimney smoke loop (stop-motion boil)
 for f in range(0, S.frame_end + 1, 1):
     fire_light.data.energy = 30 * random.uniform(0.7, 1.2); fire_light.data.keyframe_insert("energy", frame=f)
     fire.scale = (1, 1, random.uniform(0.8, 1.2)); fire.keyframe_insert("scale", frame=f)
     for k, sp in enumerate(smoke):
-        ph = ((f / 30.0) + k / len(smoke)) % 1.0
+        ph = ((f / 60.0) + k / len(smoke)) % 1.0
         sp.location = (CH.x + 0.25 * math.sin(ph * 5 + k), CH.y + 0.1 * math.cos(ph * 4 + k), RIDGE + 0.6 + 2.2 * ph)
         sp.scale = (0.5 + 1.6 * ph,) * 3
         sp.keyframe_insert("location", frame=f); sp.keyframe_insert("scale", frame=f)
@@ -734,12 +854,12 @@ point("InsKey", (INS.x - 1.2, INS.y - 2.2, 2.4), 260, "#FFC46B", radius=0.6)
 point("InsFill", (INS.x + 1.5, INS.y - 1.5, 1.2), 70, "#FFD9A0", radius=0.8)
 # brush strokes on the canvas (03) and a dip in the palette (08), in insert-set space
 a, b = fr["03_brush"]
-for j, f in enumerate(range(a, b + 1, 2)):
+for j, f in enumerate(range(a, b + 2, 2)):
     t = j / max(1, (b - a) // 2)
     kf(ibrush, f, loc=(-0.45 + 0.8 * t, 0.3, 1.5 + 0.03 * math.sin(j * 2.1)), rot=(-20, 25 - 15 * t, 0))
     kf(stroke, f, loc=(-0.45 + 0.4 * t, 0.372, 1.48), scale=(max(0.02, t), 1, 1))
 a, b = fr["08_palette"]
-for j, f in enumerate(range(a, b + 1, 2)):
+for j, f in enumerate(range(a, b + 2, 2)):
     t = j / max(1, (b - a) // 2); dip = math.sin(math.pi * t)
     kf(ibrush, f, loc=(0.3 - 0.1 * t, -0.62, 0.95 - 0.45 * dip), rot=(-10, 10 + 20 * t, 0))
 
@@ -755,7 +875,7 @@ def camera(name, loc, target, lens=50, fstop=2.8, focus=None):
     act = o.animation_data.action
     fcs = act.layers[0].strips[0].channelbag(act.slots[0]).fcurves if hasattr(act, "layers") else act.fcurves
     for fc in fcs:
-        n = fc.modifiers.new("NOISE"); n.scale = 1.0; n.strength = 0.004; n.phase = random.uniform(0, 100)
+        pass   # v4: smooth camera, no stop-motion boil
     return o, tgt
 def move(cam, a, b, loc_a, loc_b, tgt_a=None, tgt_b=None):
     c, t = cam; kf(c, a, loc=loc_a); kf(c, b, loc=loc_b)
@@ -770,8 +890,8 @@ cams["03_brush"] = camera("Cam03", INS + Vector((0.5, -1.25, 1.65)), INS + Vecto
 move(cams["03_brush"], *fr["03_brush"], INS + Vector((0.5, -1.25, 1.65)), INS + Vector((0.25, -1.05, 1.6)))
 cams["04_window"] = camera("Cam04", (9.4, -3.4, 0.55), (7.6, -0.6, 0.5), lens=32, fstop=3.0)
 a, b = fr["04_window"]
-move(cams["04_window"], a, a + 14, (9.4, -3.4, 0.55), (7.4, -4.6, 0.8), (7.6, -0.6, 0.5), (5.2, -0.4, 0.7))      # low tracking
-move(cams["04_window"], a + 14, b, (7.4, -4.6, 0.8), (7.0, -6.0, 1.7), (5.2, -0.4, 0.7), (4.1, -0.2, 1.3))      # rise to the window + hit
+move(cams["04_window"], a, a + 28, (9.4, -3.4, 0.55), (7.4, -4.6, 0.8), (7.6, -0.6, 0.5), (5.2, -0.4, 0.7))      # low tracking
+move(cams["04_window"], a + 28, b, (7.4, -4.6, 0.8), (7.0, -6.0, 1.7), (5.2, -0.4, 0.7), (4.1, -0.2, 1.3))      # rise to the window + hit
 cams["05_focus"] = camera("Cam05", LK + Vector((-1.25, -1.65, 0.85)), LK + Vector((-0.1, 0, 0.62)), lens=60, fstop=2.0)
 move(cams["05_focus"], *fr["05_focus"], LK + Vector((-1.25, -1.65, 0.85)), LK + Vector((-1.05, -1.4, 0.82)))
 cams["06_chute_low"] = camera("Cam06", (2.4, -3.2, 3.0), (0.6, 0.1, 7.5), lens=26, fstop=5.6, focus=SOC[0])
@@ -782,12 +902,12 @@ cams["08_palette"] = camera("Cam08", INS + Vector((-0.9, -1.6, 1.4)), INS + Vect
 move(cams["08_palette"], *fr["08_palette"], INS + Vector((-0.9, -1.6, 1.4)), INS + Vector((-0.75, -1.4, 1.25)))
 cams["09_basement"] = camera("Cam09", (-7.8, -2.6, 0.32), (-6.6, 0.2, 0.42), lens=28, fstop=3.0)
 a, b = fr["09_basement"]
-move(cams["09_basement"], a, a + 15, (-7.8, -2.6, 0.32), (-6.9, -2.9, 0.35), (-7.6, 0.3, 0.42), (-5.3, 0.1, 0.45))  # snow-level track
-move(cams["09_basement"], a + 15, b, (-6.9, -2.9, 0.35), (-7.3, -3.6, 0.7), (-5.3, 0.1, 0.45), (-5.4, 0.1, 0.6))
+move(cams["09_basement"], a, a + 30, (-7.8, -2.6, 0.32), (-6.9, -2.9, 0.35), (-7.6, 0.3, 0.42), (-5.3, 0.1, 0.45))  # snow-level track
+move(cams["09_basement"], a + 30, b, (-6.9, -2.9, 0.35), (-7.3, -3.6, 0.7), (-5.3, 0.1, 0.45), (-5.4, 0.1, 0.6))
 cams["10_confused"] = camera("Cam10", (-2.6, -11.6, 1.2), (-3.15, -4.55, 0.75), lens=50, fstop=2.8)
 a, b = fr["10_confused"]
-move(cams["10_confused"], a, a + 20, (-2.6, -11.6, 1.2), (-2.9, -10.0, 1.05), (-3.15, -4.55, 0.75), (-3.15, -4.55, 0.8))
-move(cams["10_confused"], a + 20, b, (-2.9, -10.0, 1.05), (-2.8, -10.4, 0.6), (-3.15, -4.55, 0.8), (-0.6, 0, RIDGE))   # tilt up with their gaze
+move(cams["10_confused"], a, a + 40, (-2.6, -11.6, 1.2), (-2.9, -10.0, 1.05), (-3.15, -4.55, 0.75), (-3.15, -4.55, 0.8))
+move(cams["10_confused"], a + 40, b, (-2.9, -10.0, 1.05), (-2.8, -10.4, 0.6), (-3.15, -4.55, 0.8), (-0.6, 0, RIDGE))   # tilt up with their gaze
 cams["11_key"] = camera("Cam11", (1.2, -2.4, RIDGE + 0.15), (0, 0, RIDGE + 0.8), lens=32, fstop=2.8, focus=key)
 move(cams["11_key"], *fr["11_key"], (1.2, -2.4, RIDGE + 0.15), (-0.5, -2.2, RIDGE + 0.35))                         # slow orbit, low hero angle
 cams["12_reveal"] = camera("Cam12", (1.05, -2.6, 1.2), (-0.3, -0.25, 0.85), lens=36, fstop=2.8)
@@ -802,10 +922,11 @@ S.camera = cams["01_hook"][0]
 # ---------------------------------------------------------------- render settings
 S.render.engine = "CYCLES"; S.cycles.device = "CPU"
 # tuned on a 4-core CPU: ~15 s per 720x1280 frame, visually the same as 12 spp with full bounces
-S.cycles.samples = 8; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = 0.03
+S.cycles.samples = 10; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = 0.03
 S.cycles.use_denoising = True; S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 1; S.cycles.glossy_bounces = 1
 S.cycles.transparent_max_bounces = 4; S.cycles.transmission_bounces = 1; S.cycles.use_fast_gi = True
 S.render.use_persistent_data = True
+S.render.use_motion_blur = True; S.render.motion_blur_shutter = 0.5
 S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"
 S.render.resolution_x, S.render.resolution_y = 1080, 1920
 S.render.image_settings.file_format = "PNG"
