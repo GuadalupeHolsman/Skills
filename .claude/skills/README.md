@@ -15,13 +15,14 @@ blender -b --factory-startup -P .claude/skills/3d-toolchain-setup/scripts/smoke_
 |---|---|
 | Instalación y elección de render | `3d-toolchain-setup` (Cycles / EEVEE / Workbench, ajustes rápidos, GPU, servidores sin GPU) |
 | Blender: modelado | `blender-create-model`, `blender-create-greybox`, `blender-create-environment`, `blender-character-artist`, `blender-procedural-geometry`, `blender-convert-2d-3d`, `blender-convert-3d-2d`, `blender-create-visual-target-2d` |
-| Blender: materiales, luz, cámara, render | `blender-materials`, `blender-lookdev`, `blender-lighting`, `blender-light-camera`, `blender-render`, `blender-uv-bake` |
+| Blender: materiales, luz, cámara, render | `blender-materials`, `blender-lookdev`, `blender-lighting`, `blender-light-camera`, `blender-cameras`, `blender-render`, `blender-uv-bake` |
 | Blender: rig y animación | `blender-rigging`, `blender-rig-animate`, `blender-animation`, `blender-cloth-sim`, `blender-motion-state-inspection` |
 | Blender: optimización y exportación | `blender-review-optimize`, `blender-game-export`, `blender-setup` |
 | Optimización 3D (glTF) | `gltf-optimize`, `threejs-model-optimizer`, `threejs-asset-pipeline` |
 | three.js (web 3D) | `threejs-fundamentals`, `threejs-geometry`, `threejs-materials`, `threejs-textures`, `threejs-lighting`, `threejs-shaders`, `threejs-loaders`, `threejs-animation`, `threejs-interaction`, `threejs-react-three-fiber`, `threejs-webgpu` |
 | three.js: rendimiento y efectos | `threejs-performance`, `threejs-performance-debugging`, `threejs-postprocessing`, `threejs-post-processing-advanced` |
 | Video | `video-ffmpeg`, `video-editing`, `video-manim`, `video-playwright-recording` |
+| Video: post para Reels | `ffmpeg-kinetic-captions`, `title-kinetic-typography`, `ffmpeg-color-grading-chromakey`, `viral-video-platform-specs`, `animation-principles`, `beat-sync-editing` |
 
 ## Probado en este repo (servidor de 4 CPU, sin GPU)
 
