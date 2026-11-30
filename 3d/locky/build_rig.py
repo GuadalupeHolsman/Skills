@@ -243,25 +243,26 @@ def foot_pose(p):
     y0 = -STRIDE * STANCE / 2
     def planted(pp):
         anchor = Vector((0, y0 + STRIDE * pp, 0))
-        if pp < 0.10:   th = lerp(-10, 0, smooth(pp / 0.10)); piv = HEEL
+        if pp < 0.10:   th = lerp(-16, 0, smooth(pp / 0.10)); piv = HEEL
         elif pp < 0.36: th = 0; piv = HEEL
-        else:           th = lerp(0, 20, smooth((pp - 0.36) / (STANCE - 0.36))); piv = BALL
+        else:           th = lerp(0, 30, smooth((pp - 0.36) / (STANCE - 0.36))); piv = BALL
         R = rx(th)
         return anchor + piv + R @ (-piv), th
     if p < STANCE:
         return planted(p)
     s = (p - STANCE) / (1 - STANCE)
     a, tha = planted(STANCE); b, thb = planted(0.0)
-    pos = Vector((0, lerp(a.y, b.y, smooth(s)), lerp(a.z, b.z, s) + 0.03 * math.sin(math.pi * s ** 0.8)))
-    th = lerp(tha, thb, smooth(s)) if s > 0.5 else lerp(tha, -6, smooth(s * 2))
-    if s > 0.5: th = lerp(-6, thb, smooth((s - 0.5) * 2))
+    pos = Vector((0, lerp(a.y, b.y, smooth(s)), lerp(a.z, b.z, s) + 0.05 * math.sin(math.pi * s ** 0.7)))
+    th = lerp(tha, thb, smooth(s)) if s > 0.5 else lerp(tha, 18, smooth(s * 2))
+    if s > 0.5: th = lerp(18, thb, smooth((s - 0.5) * 2))
     return pos, th
 
 arm.animation_data_create()
 act = bpy.data.actions.new("Locky_Walk"); arm.animation_data.action = act
-for f in range(CYC + 1):
+LEN = 2 * CYC                 # action length: two walk cycles, so the face acts over 2 s
+for f in range(LEN + 1):
     scene.frame_set(f)
-    p = f / CYC
+    p = (f % CYC) / CYC
     for s, off in (("L", 0.0), ("R", 0.5)):
         ph = (p + off) % 1.0
         pos, th = foot_pose(ph)
@@ -271,32 +272,43 @@ for f in range(CYC + 1):
         pb.keyframe_insert("location"); pb.keyframe_insert("rotation_euler")
         toe = P[f"Toes_{s}"]; toe.rotation_quaternion = local_rot(toe.name, rx(-0.6 * max(th, 0)))
         toe.keyframe_insert("rotation_quaternion")
-        # arms hang close to the body and swing opposite the legs, a few frames behind them;
-        # the elbow bends more on the forward swing and the hand drags behind
+        # Disney arms: big arcs, the hand drags behind (follow-through), arms flare out on the forward swing
         side = 1 if s == "L" else -1
-        sw = 16 * math.cos(2 * math.pi * (ph - 0.10))
-        hang = ry(72 * side)
+        sw = 30 * math.cos(2 * math.pi * (ph - 0.10))
+        flare = 8 * max(0.0, -math.cos(2 * math.pi * (ph - 0.10)))
+        hang = ry((66 - flare) * side)
         ua = P[f"UpperArm_{s}"]; ua.rotation_quaternion = local_rot(ua.name, rx(sw) @ hang)
-        la = P[f"LowerArm_{s}"]; la.rotation_quaternion = local_rot(la.name, rx(-8 - 14 * max(0, -math.cos(2 * math.pi * (ph - 0.16)))))
-        hd = P[f"Hand_{s}"]; hd.rotation_quaternion = local_rot(hd.name, rx(10 * math.cos(2 * math.pi * (ph - 0.25))))
+        la = P[f"LowerArm_{s}"]; la.rotation_quaternion = local_rot(la.name, rx(-10 - 22 * max(0, -math.cos(2 * math.pi * (ph - 0.18)))))
+        hd = P[f"Hand_{s}"]; hd.rotation_quaternion = local_rot(hd.name, rx(22 * math.cos(2 * math.pi * (ph - 0.30))))
         sh = P[f"{'Left' if s == 'L' else 'Right'} Shoulder"]
-        sh.rotation_quaternion = local_rot(sh.name, ry(-3 * side * math.cos(2 * math.pi * (ph - 0.08))))
+        sh.rotation_quaternion = local_rot(sh.name, ry(-6 * side * math.cos(2 * math.pi * (ph - 0.10))) @ rx(4 * math.cos(2 * math.pi * (ph - 0.12))))
         for n in (ua.name, la.name, hd.name, sh.name): P[n].keyframe_insert("rotation_quaternion")
-    # body: contact (0) -> down (3, lowest, absorbing the weight) -> passing (6) -> up (9, highest, push-off)
+    # bouncy walk: contact (0) -> down (3, deep, knees bend) -> passing (6) -> up (9, high) -> contact
     hips = P["Hips"]
-    bob = -0.011 - 0.005 * math.cos(4 * math.pi * (p - 0.125))
-    shift = 0.018 * math.sin(2 * math.pi * (p - 0.03))          # weight moves over the planted foot
+    bob = -0.013 - 0.011 * math.cos(4 * math.pi * (p - 0.125))
+    shift = 0.022 * math.sin(2 * math.pi * (p - 0.03))
     hips.location = local_loc("Hips", Vector((shift, 0, bob)))
-    hips.rotation_quaternion = local_rot("Hips", rz(-7 * math.cos(2 * math.pi * p)) @ ry(-2 * math.sin(2 * math.pi * (p - 0.05))))
+    hips.rotation_quaternion = local_rot("Hips", rz(-9 * math.cos(2 * math.pi * p)) @ ry(-3 * math.sin(2 * math.pi * (p - 0.05))))
     hips.keyframe_insert("location"); hips.keyframe_insert("rotation_quaternion")
-    # the rigid box = shoulders: counter-twists against the pelvis, leans over the stance leg,
-    # pitches forward a touch after each contact (momentum) and carries a constant forward lean
-    P["Spine"].rotation_quaternion = local_rot("Spine", rx(3) @ rz(4 * math.cos(2 * math.pi * (p - 0.03))))
-    P["Chest"].rotation_quaternion = local_rot("Chest", rz(6 * math.cos(2 * math.pi * (p - 0.06)))
-                                               @ ry(4.5 * math.sin(2 * math.pi * (p - 0.10)))
-                                               @ rx(1.2 * math.cos(4 * math.pi * (p - 0.17))))
+    # the rigid box acts like a head: waddles over the planted foot, counter-twists, and its tilt
+    # trails the hips by a couple of frames (overlap); it dips forward on the down and leans back on the up
+    P["Spine"].rotation_quaternion = local_rot("Spine", rx(4) @ rz(5 * math.cos(2 * math.pi * (p - 0.04))))
+    P["Chest"].rotation_quaternion = local_rot("Chest", rz(8 * math.cos(2 * math.pi * (p - 0.08)))
+                                               @ ry(8 * math.sin(2 * math.pi * (p - 0.12)))
+                                               @ rx(3 * math.cos(4 * math.pi * (p - 0.20))))
     for n in ("Spine", "Chest"): P[n].keyframe_insert("rotation_quaternion")
-    face["Mouth_Joy"] = 0.7; face.keyframe_insert('["Mouth_Joy"]')
+    # face acting over the 2 s: happy -> blink -> laugh (> <, mouth open) -> blink -> happy
+    def env(t, a, b, ramp=2.0):
+        return smooth((t - a) / ramp) * (1 - smooth((t - b) / ramp))
+    blink = env(f, 9, 11, 1.5) + env(f, 33, 35, 1.5)
+    laugh = env(f, 12, 30, 2.5)
+    face["Eyes_Close"] = min(1.0, blink)
+    face["Eyes"] = laugh                                   # > < squint
+    face["Eyes_Fun"] = 0.45 * (1 - laugh) * (1 - min(1.0, blink))
+    face["Mouth_A"] = 0.9 * laugh
+    face["Mouth_Joy"] = 0.85 * (1 - laugh)
+    for k in ("Eyes_Close", "Eyes", "Eyes_Fun", "Mouth_A", "Mouth_Joy"):
+        face.keyframe_insert(f'["{k}"]')
 
 def fcurves_of(action):
     try:
@@ -311,8 +323,8 @@ def fcurves_of(action):
 for fc in fcurves_of(act):
     for k in fc.keyframe_points: k.interpolation = "LINEAR"
     fc.modifiers.new("CYCLES")
-act.use_frame_range = True; act.frame_start, act.frame_end = 0, CYC - 1; act.use_cyclic = True
-scene.frame_start, scene.frame_end = 0, CYC - 1
+act.use_frame_range = True; act.frame_start, act.frame_end = 0, LEN - 1; act.use_cyclic = True
+scene.frame_start, scene.frame_end = 0, LEN - 1
 scene.frame_set(0)
 
 for o in (body, shackle, eyes, mouth, limbs):

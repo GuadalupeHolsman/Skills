@@ -39,6 +39,12 @@ Cambios a la malla:
 
 ## Caminata
 
-Ciclo de 24 cuadros (1 s a 24 fps), dos pasos, avanza 16 cm por ciclo. Sigue la mecánica de una caminata real: contacto → bajada (absorbe el peso) → paso → subida (empuja con la punta). Los pies quedan fijos en el piso
-(el talón apoya primero y el pie despega desde la punta). Además: rebote y balanceo de cadera, torso que gira al contrario,
-y brazos que se balancean con retraso. La caja no se deforma.
+Estilo Disney, con la caja siempre rígida. El clip `Locky_Walk` dura 48 cuadros (2 s a 24 fps, en loop):
+dos ciclos de caminata de 24 cuadros, y avanza 16 cm por ciclo.
+
+- **Rebote:** contacto → bajada profunda (las rodillas se doblan) → paso → subida alta (empuja con la punta, con un leve estiramiento elástico) → contacto.
+- **Contoneo:** la caja se mece sobre el pie apoyado, gira al contrario que la cadera y se inclina un par de cuadros después que ella (overlap).
+  Al bajar cae un poco hacia adelante y al subir se echa atrás.
+- **Brazos:** arcos grandes que se abren hacia afuera al ir adelante; la mano llega después que el brazo (follow-through).
+- **Pies:** el talón apoya marcado, despegan desde la punta, la punta arrastra y luego sube para el siguiente apoyo.
+- **Cara:** sonrisa → parpadeo → carcajada (ojos > < y boca abierta) → parpadeo → sonrisa.
