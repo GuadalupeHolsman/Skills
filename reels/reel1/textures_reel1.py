@@ -1,77 +1,79 @@
-"""Textures for Reel 1: autoplay feed sequence (generic, no real app logos), the warning label,
-and the 'apps paused' screen built on the real app screen. python3 textures_reel1.py APP_SCREENS_DIR OUT_DIR"""
-import sys, os, math, random
+"""Textures for Reel 1: the autoplay feed built from real stock clips (Mixkit), a cigarette-style
+health-warning label, and the 'apps paused' screen built on the real app screen.
+python3 textures_reel1.py APP_SCREENS_DIR OUT_DIR"""
+import sys, os, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
-from post import font, hexrgb, wrap
-from PIL import Image, ImageDraw, ImageFilter
+from post import font, hexrgb, wrap, FONTS
+from stock import frames as stock_frames
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageEnhance
 import numpy as np
 APPS, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(os.path.join(OUT, "feed"), exist_ok=True)
 SW, SH = 540, 1170                              # screen texture (iPhone-like 19.5:9)
 BLUE, LAV, CORAL, YEL, INK = "#303BB1", "#858EE5", "#F96A78", "#FDEE21", "#14173D"
-PAL = [("#858EE5", "#303BB1"), ("#F96A78", "#FDB16A"), ("#2EC4B6", "#1B4B8A"), ("#FDEE21", "#F96A78"), ("#C38BFF", "#303BB1"), ("#8BD982", "#1E7A5A")]
+HELV = lambda size: ImageFont.truetype(os.path.join(FONTS, "LiberationSans-Bold.ttf"), size)   # Helvetica/Arial-like, as on tobacco warnings
 
-def grad(c1, c2, t):
-    y = np.linspace(0, 1, SH)[:, None, None]; a = np.array(hexrgb(c1)[:3]); b = np.array(hexrgb(c2)[:3])
-    sh = 0.15 * math.sin(t * 2)
-    g = a * (1 - np.clip(y + sh, 0, 1)) + b * np.clip(y + sh, 0, 1)
-    return Image.fromarray(np.repeat(g, SW, axis=1).astype(np.uint8))
-
-def video(i, t):
-    """One generic 'short video': gradient scene with a looping subject + feed UI."""
-    c1, c2 = PAL[i % len(PAL)]; im = grad(c1, c2, t + i); d = ImageDraw.Draw(im, "RGBA")
-    k = i % 4
-    if k == 0:   # bouncing ball
-        y = 700 - abs(math.sin(t * 4)) * 420; d.ellipse((SW / 2 - 90, y - 90, SW / 2 + 90, y + 90), fill=(255, 255, 255, 235))
-        d.ellipse((SW / 2 - 110, 800, SW / 2 + 110, 830), fill=(0, 0, 0, 60))
-    elif k == 1:  # waves
-        for j in range(6):
-            pts = [(x, 520 + j * 70 + 40 * math.sin(x / 60 + t * 3 + j)) for x in range(0, SW + 10, 10)]
-            d.line(pts, fill=(255, 255, 255, 200 - j * 25), width=14)
-    elif k == 2:  # spinning shapes
-        for j in range(5):
-            a = t * 2 + j * 1.256; r = 150 + 40 * math.sin(t * 3 + j)
-            x, y = SW / 2 + r * math.cos(a), 600 + r * math.sin(a)
-            d.rounded_rectangle((x - 45, y - 45, x + 45, y + 45), 18, fill=(255, 255, 255, 220))
-    else:         # dancing blob
-        cx, cy = SW / 2 + 60 * math.sin(t * 3), 620
-        pts = [(cx + (150 + 30 * math.sin(a * 3 + t * 5)) * math.cos(a), cy + (190 + 30 * math.cos(a * 2 + t * 4)) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 60)]
-        d.polygon(pts, fill=(255, 255, 255, 225))
-        d.ellipse((cx - 50, cy - 60, cx - 20, cy - 30), fill=hexrgb(INK)); d.ellipse((cx + 20, cy - 60, cx + 50, cy - 30), fill=hexrgb(INK))
-    # feed UI (generic)
-    for j, y in enumerate((700, 820, 940)):
-        d.ellipse((SW - 92, y, SW - 32, y + 60), fill=(255, 255, 255, 200))
-        d.text((SW - 62, y + 74), ("12.4K", "873", "Share")[j], font=font(20, "Bold"), fill=(255, 255, 255, 230), anchor="mm")
-    d.rounded_rectangle((28, 1000, 300, 1032), 16, fill=(255, 255, 255, 220)); d.rounded_rectangle((28, 1046, 420, 1066), 10, fill=(255, 255, 255, 150))
-    d.rounded_rectangle((28, 1076, 360, 1096), 10, fill=(255, 255, 255, 120))
+# ---------------------------------------------------------------- feed: real stock clips, autoplay swipes up on its own
+FPS, DUR, CLIP, SWIPE = 30, 14, 2.2, 0.28
+CLIPS = [(51295, 2.0), (1494, 1.0), (42910, 2.5), (34382, 1.0), (46874, 2.0), (51314, 3.0)]   # (Mixkit id, start s)
+HANDLES = ["@streetmoves", "@happydogs", "@5mincook", "@skatelife", "@weekendvibes", "@dancecourt"]
+need = int(CLIP * FPS) + int(SWIPE * FPS) + 4
+clips = [[Image.frombytes("RGB", (SW, SH), b) for b in stock_frames(i, st, need / FPS + 0.2, SW, SH, FPS)] for i, st in CLIPS]
+def ui(im, idx, lt):
+    """Generic short-video UI (no real app branding)."""
+    d = ImageDraw.Draw(im, "RGBA")
+    g = Image.new("RGBA", (SW, 420), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
+    for y in range(420): gd.line([(0, y), (SW, y)], fill=(0, 0, 0, int(150 * (y / 420) ** 1.5)))
+    im.paste(g, (0, SH - 420), g); d = ImageDraw.Draw(im, "RGBA")
+    for j, (y, lab) in enumerate(((640, "48.2K"), (760, "1,204"), (880, "Share"))):
+        cx, cy = SW - 52, y
+        if j == 0:   # heart
+            d.ellipse((cx - 26, cy - 16, cx, cy + 10), fill="white"); d.ellipse((cx - 2, cy - 16, cx + 24, cy + 10), fill="white")
+            d.polygon([(cx - 26, cy + 1), (cx + 24, cy + 1), (cx - 1, cy + 30)], fill="white")
+        elif j == 1: # bubble
+            d.ellipse((cx - 26, cy - 22, cx + 26, cy + 20), fill="white"); d.polygon([(cx - 16, cy + 12), (cx - 2, cy + 18), (cx - 24, cy + 30)], fill="white")
+        else:        # arrow
+            d.polygon([(cx - 22, cy - 4), (cx + 4, cy - 26), (cx + 4, cy - 14), (cx + 26, cy - 14), (cx + 26, cy + 6), (cx + 4, cy + 6), (cx + 4, cy + 18)], fill="white")
+        d.text((cx, cy + 50), lab, font=font(20, "Bold"), fill="white", anchor="mm")
+    d.ellipse((24, SH - 210, 76, SH - 158), fill=(255, 255, 255, 230))
+    d.text((90, SH - 196), HANDLES[idx % len(HANDLES)], font=font(26, "Bold"), fill="white")
+    d.text((24, SH - 140), "wait for it... #fyp #viral", font=font(22, "Medium"), fill=(255, 255, 255, 220))
+    d.text((SW / 2, 60), "9:41", font=font(24, "Bold"), fill="white", anchor="mm")
+    d.text((SW / 2, 112), "For You", font=font(28, "Bold"), fill="white", anchor="mm")
+    d.rounded_rectangle((24, SH - 58, SW - 24, SH - 52), 3, fill=(255, 255, 255, 90))
+    d.rounded_rectangle((24, SH - 58, 24 + (SW - 48) * min(1, lt / CLIP), SH - 52), 3, fill=(255, 255, 255, 240))
     return im
-
-FPS, DUR, CLIP, SWIPE = 30, 14, 1.5, 0.25
 for f in range(FPS * DUR):
     t = f / FPS; i = int(t // CLIP); lt = t - i * CLIP
-    cur = video(i, t)
-    if lt > CLIP - SWIPE:       # autoplay: next video slides up on its own
+    a = clips[i % len(clips)]; cur = ui(a[min(len(a) - 1, int(lt * FPS))].copy(), i, lt)
+    if lt > CLIP - SWIPE:                      # autoplay: the next video slides up by itself
         k = (lt - (CLIP - SWIPE)) / SWIPE; k = k * k * (3 - 2 * k); off = int(k * SH)
-        frame = Image.new("RGB", (SW, SH)); frame.paste(cur, (0, -off)); frame.paste(video(i + 1, t), (0, SH - off)); cur = frame
-    d = ImageDraw.Draw(cur, "RGBA")
-    d.text((SW / 2, 60), "9:41", font=font(26, "Bold"), fill=(255, 255, 255, 255), anchor="mm")
-    d.text((SW / 2, 118), "Up next", font=font(28, "Bold"), fill=(255, 255, 255, 235), anchor="mm")
-    p = (lt / CLIP); d.rounded_rectangle((24, SH - 44, SW - 24, SH - 36), 4, fill=(255, 255, 255, 90))
-    d.rounded_rectangle((24, SH - 44, 24 + (SW - 48) * p, SH - 36), 4, fill=hexrgb(CORAL))
+        b = clips[(i + 1) % len(clips)]; nxt = ui(b[min(len(b) - 1, int((lt - (CLIP - SWIPE)) * FPS))].copy(), i + 1, 0)
+        frame = Image.new("RGB", (SW, SH)); frame.paste(cur, (0, -off)); frame.paste(nxt, (0, SH - off)); cur = frame
     cur.save(os.path.join(OUT, "feed", f"feed_{f:04d}.png"))
 
-# warning label (only the headline and the source, as the storyboard asks)
-LW, LH = 1600, 1040; lab = Image.new("RGB", (LW, LH), "#FFFFFF"); d = ImageDraw.Draw(lab)
-d.rectangle((0, 0, LW - 1, LH - 1), outline=hexrgb(CORAL), width=22); d.rectangle((0, LH - 70, LW, LH), fill=hexrgb(CORAL))
-d.rectangle((60, 60, 470, 590), fill=hexrgb(BLUE))
-d.rounded_rectangle((185, 150, 345, 500), 30, outline="#FFFFFF", width=16); d.ellipse((248, 450, 282, 484), fill="#FFFFFF")
-d.text((530, 70), "WARNING", font=font(150), fill=hexrgb(CORAL))
-y = 260
-for line in wrap("AUTOPLAY STARTS THE NEXT ONE BEFORE YOU DECIDE", font(84), 1000):
-    d.text((530, y), line, font=font(84), fill=hexrgb(BLUE)); y += 96
-d.line((60, 800, LW - 60, 800), fill=hexrgb(INK), width=4)
-d.text((60, 840), "The Lancet Psychiatry Commission, Nov 2026", font=font(56, "SemiBold"), fill=hexrgb(INK))
-n = np.random.default_rng(1).normal(0, 4, (LH, LW, 1)); lab = Image.fromarray(np.clip(np.asarray(lab) + n, 0, 255).astype(np.uint8))
+# ---------------------------------------------------------------- cigarette-style health warning
+# Layout of the tobacco graphic warnings: thick black border, "WARNING:" + statement in a bold
+# grotesque (black on white), a hard photo, and the source line.
+LW, LH = 1400, 1500; B = 34
+lab = Image.new("RGB", (LW, LH), "black"); d = ImageDraw.Draw(lab)
+TOP = 590
+d.rectangle((B, B, LW - B, TOP), fill="white")
+y = 70
+d.text((80, y), "WARNING:", font=HELV(138), fill="black"); y += 168
+f86 = HELV(108)
+words, lines, cur_ = "Autoplay starts the next video before you decide.".split(), [], ""
+for w_ in words:
+    t_ = (cur_ + " " + w_).strip()
+    if f86.getlength(t_) <= LW - 160 or not cur_: cur_ = t_
+    else: lines.append(cur_); cur_ = w_
+lines.append(cur_)
+for l in lines: d.text((80, y), l, font=f86, fill="black"); y += 122
+photo = Image.frombytes("RGB", (LW - 2 * B, LH - TOP - 2 * B - 70), stock_frames(43385, 4.0, 0.1, LW - 2 * B, LH - TOP - 2 * B - 70, 10)[0])
+photo = ImageEnhance.Contrast(ImageEnhance.Color(photo).enhance(0.8)).enhance(1.15)
+lab.paste(photo, (B, TOP + B // 2))
+d.text((LW / 2, LH - B - 34), "Source: The Lancet Psychiatry Commission, Nov 2026", font=HELV(40), fill="white", anchor="mm")
+n = np.random.default_rng(1).normal(0, 3, (LH, LW, 1)); lab = Image.fromarray(np.clip(np.asarray(lab) + n, 0, 255).astype(np.uint8))
 lab.save(os.path.join(OUT, "label.png"))
 
 # 'apps paused' screen: the real 'You're Experience Ready!' screen, then the locked state on top of it

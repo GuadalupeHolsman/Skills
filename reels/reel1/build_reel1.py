@@ -54,7 +54,7 @@ M = dict(
     plateau=principled("Plateau", "#2E3344", rough=0.12, coat=1.0, coat_rough=0.02),
     flash=principled("Flash", "#F4EEDC", rough=0.3),
     key_edge=principled("KeyEdge", "#18171D", rough=0.35, coat=0.4),
-    label_edge=principled("LabelEdge", "#F2F2F2", rough=0.7),
+    label_edge=principled("LabelEdge", "#0A0A0A", rough=0.6),
 )
 
 # ---------------------------------------------------------------- rounded-rectangle meshes
@@ -133,7 +133,7 @@ def screen_switch(node, f, v0, v1):
 nt.nodes["ToReady"].inputs[0].default_value = 0; nt.nodes["ToLocked"].inputs[0].default_value = 0
 
 # ---------------------------------------------------------------- warning label (paper sticker, rounded corners)
-LW = SW - 0.07; LH = LW * 1040 / 1600
+LW = SW - 0.09; LH = LW * 1500 / 1400
 label = link(bpy.data.objects.new("Label", None))
 rrect("LabelPaper", LW, LH, 0.014, 0.003, M["label_edge"], parent=label, uv=False)
 lm = bpy.data.materials.new("LabelArt"); lm.use_nodes = True; b = lm.node_tree.nodes["Principled BSDF"]
@@ -240,7 +240,7 @@ F_TURN_BACK = F_DROP + 4       # phone whips back to the front
 F_PEEL = F_DROP + 16           # label peels off and flies
 F_SETTLE = bf(22)              # 319
 F_END = 420                    # 14.0 s: phone exits, key becomes the end card
-LABEL_POS = Vector((0, -PT / 2 - 0.009, -0.11))
+LABEL_POS = Vector((0, -PT / 2 - 0.009, -0.16))
 # label: falls from the camera, hits the glass, settles with a tiny overshoot (secondary motion)
 label.parent = phone
 kf(label, 0, loc=LABEL_POS + Vector((0.03, -1.2, 0.05)), rot=(0, 14, 0), scale=1.6)

@@ -35,3 +35,17 @@ El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe
 | La llave cae | *Hard pop click* | [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
 
 Para usar un tema en tendencia de Instagram: subir la versión `_sin_musica` (solo efectos) y elegir el audio en la app.
+
+## Imagen de stock (Reel 1)
+
+Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical. `lib/stock.py` los descarga al armar las texturas.
+
+| Uso | Clip |
+|---|---|
+| Feed: baile en la calle | [51295](https://mixkit.co/free-stock-video/five-young-people-dancing-a-choreography-in-the-street-51295/) |
+| Feed: perro en el río | [1494](https://mixkit.co/free-stock-video/dog-catches-a-ball-in-a-river-1494/) |
+| Feed: omelette | [42910](https://mixkit.co/free-stock-video/woman-flipping-her-egg-omelet-42910/) |
+| Feed: skate | [34382](https://mixkit.co/free-stock-video/boy-doing-a-pirouette-with-a-skateboard-in-a-park-34382/) |
+| Feed: fiesta | [46874](https://mixkit.co/free-stock-video/funny-group-of-friends-dancing-at-a-party-46874/) |
+| Feed: baile en la cancha | [51314](https://mixkit.co/free-stock-video/talented-urban-woman-dancing-at-night-on-a-basketball-court-51314/) |
+| Foto de la advertencia | [43385](https://mixkit.co/free-stock-video/girl-using-her-cell-phone-at-night-43385/) |
