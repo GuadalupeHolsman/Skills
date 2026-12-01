@@ -869,7 +869,7 @@ point("WindowSpill", (HW + 0.4, WIN["y"], WIN["z"]), 25, "#FFC46B", radius=0.4)
 FIR = bpy.data.objects.new("PineProto", PINE_SNOW); FIR_H = 1.0
 for i, (x, y, h, rz) in enumerate(((-5.2, 3.6, 3.4, 0), (-4.2, 4.6, 2.6, 70), (5.0, 3.8, 3.6, 140), (5.9, 2.4, 2.4, 200), (-6.1, 1.2, 2.2, 260),
                                    (4.2, 4.8, 2.5, 310), (-8.5, 6.5, 4.2, 30), (8.8, 7.0, 4.5, 100), (0.5, 9.5, 5.0, 170), (-3.0, 10.5, 4.6, 230),
-                                   (4.0, 11.0, 4.8, 290), (-11.0, 3.0, 4.0, 15), (11.5, 2.5, 3.8, 80), (-9.5, -3.5, 3.0, 120), (9.8, -4.0, 3.2, 250))):
+                                   (4.0, 11.0, 4.8, 290), (-11.0, 3.0, 4.0, 15), (11.5, 2.5, 3.8, 80)))):
     t = link(bpy.data.objects.new(f"Pine{i}", FIR.data)); t.location = (x, y, 0.05); t.rotation_euler = (0, 0, math.radians(rz)); t.scale = (h / FIR_H,) * 3
 for i in range(46):                                   # forest wall behind the globe
     a_ = random.uniform(0.15, math.pi - 0.15); r_ = random.uniform(6.5, 13); h_ = random.uniform(3.8, 7.5)
@@ -1135,7 +1135,7 @@ def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360, rot0=(0, 0, 0)):
 a, b = fr["01_hook"]
 vis(VID[0], a, True)
 hit = on_dome((0.38, -0.85, 0.38), 0.36)
-bounce_v3(VID, a + 6, hit + Vector((0.9, -0.9, 0.5)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
+bounce_v3(VID, a + 20, hit + Vector((3.2, -2.4, 2.6)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
 # 02-03 Locky paints; 03 is an insert (brush on canvas)
 a, b = fr["02_locky"]; vis(VID[0], a, False)
 # 04 Plan A: the window — YouTube hops in from the right (camera low, tracking), leaps at the window, bounces
@@ -1259,7 +1259,8 @@ def progress(f):
             w = (f - a_) / max(1e-6, b_ - a_); return p0 + (p1 - p0) * w, kind, w
     return 1.0
 def prog(f):
-    r = progress(f); return r if isinstance(r, float) else r[0]
+    r = progress(f); r = r if isinstance(r, float) else r[0]
+    return r ** 0.6                                         # front-loaded: the painting reads early (insert at ~45 %)
 for f in range(0, S.frame_end + 1):
     PAINT_PROG.outputs[0].default_value = prog(f); PAINT_PROG.outputs[0].keyframe_insert("default_value", frame=f)
 PAL_PT = R0 + _right * -0.25 + _fwd * 0.15 + Vector((0, 0, 0.55))
@@ -1376,8 +1377,8 @@ cams["01_hook"] = camera("Cam01", (0.5, -17.0, 4.6), (0.2, 0, 3.4), lens=38, fst
 move(cams["01_hook"], *fr["01_hook"], (0.5, -17.0, 4.6), (0.4, -15.6, 4.3))
 cams["02_locky"] = camera("Cam02", (0.9, -5.2, 1.5), (-0.35, 0, 1.05), lens=50, fstop=2.0)
 move(cams["02_locky"], *fr["02_locky"], (0.9, -5.2, 1.5), (0.6, -4.1, 1.35))
-cams["03_brush"] = camera("Cam03", INS + Vector((0.5, -1.25, 1.65)), INS + Vector((-0.05, 0.38, 1.45)), lens=60, fstop=2.0)
-move(cams["03_brush"], *fr["03_brush"], INS + Vector((0.5, -1.25, 1.65)), INS + Vector((0.25, -1.05, 1.6)))
+cams["03_brush"] = camera("Cam03", INS + Vector((0.45, -2.9, 1.3)), INS + Vector((0.0, 0.38, 1.22)), lens=38, fstop=4.0)
+move(cams["03_brush"], *fr["03_brush"], INS + Vector((0.45, -2.9, 1.3)), INS + Vector((0.3, -2.55, 1.28)))      # whole canvas + brush, slow push
 cams["04_window"] = camera("Cam04", (10.4, -3.4, 0.55), (8.6, -0.6, 0.5), lens=32, fstop=3.0)
 a, b = fr["04_window"]
 move(cams["04_window"], a, a + 28, (10.4, -3.4, 0.55), (8.4, -4.6, 0.8), (8.6, -0.6, 0.5), (6.2, -0.4, 0.7))      # low tracking
