@@ -327,11 +327,12 @@ def shot_angels(f):
     cv = snowfield(); d = ImageDraw.Draw(cv)
     pos = [(W * 0.26, H * 0.5, -10, "AppVideo"), (W * 0.52, H * 0.47, 0, "AppSocial"), (W * 0.78, H * 0.51, 10, "AppChat")]
     grow = clamp(t / 30)
-    for x, y, rot, n in pos:                          # the angel imprints deepen as they flap
-        sh = (196, 208, 236, int(255 * grow))
-        for sx in (-1, 1):
-            d.pieslice((x - 330 * sx - 240, y - 330, x - 330 * sx + 240, y + 150), start=200 if sx > 0 else -20, end=340 if sx > 0 else 160, fill=sh)
-        d.pieslice((x - 200, y + 40, x + 200, y + 420), start=50, end=130, fill=sh)
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
+    for x, y, rot, n in pos:                          # snow-angel imprint: wing fan + skirt, soft blue shadow
+        spread = 150 + 120 * grow
+        dl.ellipse((x - spread - 60, y - 230, x + spread + 60, y + 60), fill=(170, 186, 228, int(200 * grow)))
+        dl.polygon([(x - 120, y + 20), (x + 120, y + 20), (x + 60 + 90 * grow, y + 330), (x - 60 - 90 * grow, y + 330)], fill=(170, 186, 228, int(200 * grow)))
+    lay = lay.filter(ImageFilter.GaussianBlur(14)); cv.alpha_composite(lay)
     for x, y, rot, n in pos:
         pose = "lie_b" if (t // 8) % 2 else "lie_a"
         put(cv, app(n, pose), x, y, 0.62, rot=rot)
