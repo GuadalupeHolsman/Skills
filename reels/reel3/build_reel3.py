@@ -1174,8 +1174,8 @@ def splat(app, f_hit, f_end, point, slide_from=8, slide_k=0.0035, wiggle=True):
 # 01 hook: YouTube already flying into the dome, bounces off on frame 3
 a, b = fr["01_hook"]
 vis(VID[0], a, True)
-hit = on_dome((0.35, -0.93, 0.12), 0.0)
-P_PEEK0, P_PEEK1, P_RUN1 = Vector((4.4, -5.7, 0.12)), Vector((3.4, -5.7, 0.12)), Vector((2.4, -5.75, 0.12))
+hit = on_dome((0.27, -0.96, 0.12), 0.0)
+P_PEEK0, P_PEEK1, P_RUN1 = Vector((3.85, -5.8, 0.12)), Vector((2.95, -5.8, 0.12)), Vector((2.0, -5.85, 0.12))
 for f in range(a, a + 44):
     t = f - a
     if t < 12:                                         # peeks in from the edge, leaning, one hand up on the "wall" of the frame
@@ -1190,10 +1190,10 @@ for f in range(a, a + 44):
     elif t < 38:                                       # runs at it: leaning in, fast legs, little bounce
         u = (t - 26) / 12; p = P_PEEK1.lerp(P_RUN1, u); p.z += 0.07 * abs(math.sin(t * 0.8))
         arms, legs = run_limbs(t, 0.85, 55)
-        puppet(VID, f, p, rot=(16, 0, face_to(P_RUN1 - P_PEEK1)), sc=(0.96, 1, 1.05), arms=arms, legs=legs)
+        puppet(VID, f, p, rot=(12, 0, -45), sc=(0.96, 1, 1.05), arms=arms, legs=legs)          # 3/4 run, icon readable
     else:                                              # leaps (arc) at the glass, stretched, arms forward
         u = (t - 38) / 6; p = P_RUN1.lerp(hit, u); p.z += 0.55 * math.sin(u * math.pi)
-        puppet(VID, f, p, rot=(30 * u, 0, face_to(hit - P_RUN1)), sc=(0.85, 1, 1.22), arms=((95, 0, 15), (95, 0, -15)), legs=((-40, 0, 0), (-25, 0, 0)), breathe=False)
+        puppet(VID, f, p, rot=(20 * u, 0, -45 - 20 * u), sc=(0.85, 1, 1.22), arms=((95, 0, 15), (95, 0, -15)), legs=((-40, 0, 0), (-25, 0, 0)), breathe=False)
 splat(VID, a + 44, b, hit, slide_from=6, slide_k=0.004)
 # 02-03 Locky paints; 03 is an insert (brush on canvas)
 a, b = fr["02_locky"]; vis(VID[0], a, False)
@@ -1290,7 +1290,7 @@ for f in range(a, b + 1):
     t = f - a
     for i, (nm, p) in enumerate(group.items()):
         app = APPS[nm]; lag = i * 3; up = ease3((t - 40 - lag) / 8)          # look-up, staggered
-        lean_back = -28 * up; stretch = 1 + 0.07 * up * (1 - (t - 48 - lag) / 30 if t > 48 + lag else 1)
+        lean_back = -12 * up; stretch = 1 + 0.07 * up * (1 - (t - 48 - lag) / 30 if t > 48 + lag else 1)
         if nm == "AppVideo":                         # scratches its head, head tilting
             sc_ = math.sin(t * 1.3)
             arms = ((0, 0, 20), (40 + 20 * sc_, 0, -160)) if 6 < t < 36 else ((0, 0, 20), (0, 0, -20))
