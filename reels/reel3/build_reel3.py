@@ -1118,7 +1118,7 @@ def ballistic(root, f0, f1, p0, v0, rot0=(0, 0, 0), spin=(0, 0, 0), ground=0.12,
                 landed = True; kf(root, f + 1, scale=(1.2, 1, 0.75)); kf(root, f + 4, scale=(0.95, 1, 1.05)); kf(root, f + 6, scale=1)
             if abs(v.z) < 0.7: v.z = 0.0
     return p, r
-def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360, rot0=(0, 0, 0)):
+def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360, rot0=(0, 0, 0), power=1.0):
     """Leap (ballistic arc that lands exactly on the hit point), squash on the glass, fly off with gravity."""
     root = app[0]; T = (f_hit - f0) / FPS; start = Vector(start); hit = Vector(hit)
     v0 = (hit - start - 0.5 * GRAV * T * T) / T
@@ -1126,7 +1126,7 @@ def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360, rot0=(0, 0, 0)):
         t = (f - f0) / FPS; kf(root, f, loc=start + v0 * t + 0.5 * GRAV * t * t, rot=rot0)
     kf(root, f_hit - 1, scale=1); kf(root, f_hit + 1, scale=(1.3, 0.6, 0.75)); kf(root, f_hit + 3, scale=(0.9, 1.1, 1.1)); kf(root, f_hit + 6, scale=1)
     n = (hit - DOME_C).normalized(); out = (Vector(away) - hit); out.z = 0
-    vout = n * 3.0 + (out.normalized() * 1.6 if out.length > 1e-3 else Vector()) + Vector((0, 0, 2.6))
+    vout = (n * 3.0 + (out.normalized() * 1.6 if out.length > 1e-3 else Vector()) + Vector((0, 0, 2.6))) * power
     dur = max(1, (f1 - f_hit)) / FPS
     ballistic(root, f_hit + 1, f1, hit + vout / FPS, vout, rot0=rot0, spin=(0, spin / dur, 0))
     hit_fx(f_hit, hit)
@@ -1143,7 +1143,7 @@ a, b = fr["04_window"]; vis(VID[0], a, True)
 hop_walk(VID, a, a + 28, (9.6, WIN["y"] - 0.7, 0.12), (6.0, WIN["y"] - 0.35, 0.12), hops=4, face=70)
 hitw = on_dome((1, -0.08, 0.2), 0.36)
 kf(VID[0], a + 32, loc=(5.9, WIN["y"] - 0.3, 0.05), rot=(0, 0, 70), scale=(1.1, 1, 0.85))          # anticipation crouch
-bounce_v3(VID, a + 40, (5.9, WIN["y"] - 0.3, 0.05), hitw, (8.9, -1.3, 0.12), a + 34, b, spin=-400, rot0=(0, 0, 70))
+bounce_v3(VID, a + 40, (5.9, WIN["y"] - 0.3, 0.05), hitw, (8.9, -1.3, 0.12), a + 34, b, spin=-300, rot0=(0, 0, 70), power=0.5)   # lands in frame
 # 05 focus: back inside (Locky concentrated) — apps hidden
 a, b = fr["05_focus"]; vis(VID[0], a, False)
 # 06-07 Plan B: Instagram parachutes down (seen from below), hits the top of the dome (seen from above)
@@ -1184,7 +1184,7 @@ a, b = fr["09_basement"]; vis(CHA[0], a, True)
 hop_walk(CHA, a, a + 30, (-9.3, 0.4, 0.12), (-6.1, 0.1, 0.12), hops=5, height=0.1, face=-55)
 kf(CHA[0], a + 34, loc=(-6.0, 0.1, 0.05), rot=(-15, 0, -55), scale=(1.1, 1, 0.85))
 hitc = on_dome((-1, 0.02, 0.03), 0.38)
-bounce_v3(CHA, a + 40, (-6.0, 0.1, 0.05), hitc, (-7.0, 0.2, 0.12), a + 35, b, spin=-260, rot0=(0, 0, -55))
+bounce_v3(CHA, a + 40, (-6.0, 0.1, 0.05), hitc, (-7.0, 0.2, 0.12), a + 35, b, spin=-200, rot0=(0, 0, -55), power=0.45)  # lands in frame, dizzy
 st = CHA[2]; vis(st, a + 50, True); kf(st, a + 50, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
 # 10 confused: the three regroup, look at each other, then up (camera tilts up with their gaze)
 a, b = fr["10_confused"]; vis(st, a, False)
@@ -1395,10 +1395,10 @@ cams["09_basement"] = camera("Cam09", (-8.8, -2.6, 0.32), (-7.6, 0.2, 0.42), len
 a, b = fr["09_basement"]
 move(cams["09_basement"], a, a + 30, (-8.8, -2.6, 0.32), (-7.9, -2.9, 0.35), (-8.6, 0.3, 0.42), (-6.3, 0.1, 0.45))  # snow-level track
 move(cams["09_basement"], a + 30, b, (-7.9, -2.9, 0.35), (-8.3, -3.6, 0.7), (-6.3, 0.1, 0.45), (-6.4, 0.1, 0.6))
-cams["10_confused"] = camera("Cam10", (-2.6, -12.8, 1.2), (-3.15, -5.8, 0.75), lens=50, fstop=2.8)
+cams["10_confused"] = camera("Cam10", (-3.2, -12.0, 1.7), (-3.2, -5.8, 1.05), lens=36, fstop=2.8)
 a, b = fr["10_confused"]
-move(cams["10_confused"], a, a + 40, (-2.6, -12.8, 1.2), (-2.9, -11.2, 1.05), (-3.15, -5.8, 0.75), (-3.15, -5.8, 0.8))
-move(cams["10_confused"], a + 40, b, (-2.9, -11.2, 1.05), (-2.8, -11.6, 0.6), (-3.15, -5.8, 0.8), (-0.6, 0, RIDGE))   # tilt up with their gaze
+move(cams["10_confused"], a, a + 40, (-3.2, -12.0, 1.7), (-3.2, -10.8, 1.55), (-3.2, -5.8, 1.05), (-3.2, -5.8, 1.05))   # slow push on the group
+move(cams["10_confused"], a + 40, b, (-3.2, -10.8, 1.55), (-3.0, -11.2, 1.0), (-3.2, -5.8, 1.05), (-0.6, 0, RIDGE))   # tilt up with their gaze   # tilt up with their gaze
 cams["11_key"] = camera("Cam11", (1.4, -5.6, RIDGE - 0.6), key.location + Vector((0, 0, 0.1)), lens=35, fstop=2.8, focus=key)
 move(cams["11_key"], *fr["11_key"], (1.4, -5.6, RIDGE - 0.6), (-0.9, -5.0, RIDGE - 0.35))                         # slow orbit, low hero angle
 _cc = EM @ Vector((0, -0.09, CAN_Z)); _cc = (_cc + R0 + _pp * 0.38 + Vector((0, 0, 0.7))) / 2
