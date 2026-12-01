@@ -1383,8 +1383,8 @@ cams["04_window"] = camera("Cam04", (10.4, -3.4, 0.55), (8.6, -0.6, 0.5), lens=3
 a, b = fr["04_window"]
 move(cams["04_window"], a, a + 28, (10.4, -3.4, 0.55), (8.4, -4.6, 0.8), (8.6, -0.6, 0.5), (6.2, -0.4, 0.7))      # low tracking
 move(cams["04_window"], a + 28, b, (8.4, -4.6, 0.8), (8.0, -6.0, 1.7), (6.2, -0.4, 0.7), (5.1, -0.2, 1.3))      # rise to the window + hit
-cams["05_focus"] = camera("Cam05", LK + Vector((-1.95, -0.85, 0.85)), LK + Vector((0.0, 0, 0.66)), lens=55, fstop=2.0)
-move(cams["05_focus"], *fr["05_focus"], LK + Vector((-1.95, -0.85, 0.85)), LK + Vector((-1.7, -0.75, 0.82)))
+cams["05_focus"] = camera("Cam05", LK + Vector((-2.7, -1.2, 1.0)), LK + Vector((0.0, 0, 0.72)), lens=42, fstop=2.8)
+move(cams["05_focus"], *fr["05_focus"], LK + Vector((-2.7, -1.2, 1.0)), LK + Vector((-2.35, -1.05, 0.95)))      # medium close-up, face on the upper third
 cams["06_chute_low"] = camera("Cam06", (4.6, -5.6, 1.4), (0.6, 0.1, 7.5), lens=24, fstop=5.6, focus=SOC[0])
 move(cams["06_chute_low"], *fr["06_chute_low"], (4.6, -5.6, 1.4), (4.4, -5.4, 1.6), (0.6, 0.1, 8.0), (0.5, 0.1, 6.6))
 cams["07_chute_top"] = camera("Cam07", (3.6, -6.8, 8.8), (0.8, 0.1, 5.0), lens=40, fstop=4.0)
