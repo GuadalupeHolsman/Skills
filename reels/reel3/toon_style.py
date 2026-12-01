@@ -1,6 +1,8 @@
 """Reel 3 · 2D look: turns the built 3D scene into a drawn/cel-shaded film (EEVEE + Freestyle ink).
 blender -b reel3.blend -P toon_style.py -- STYLE OUT_PREFIX PCT FRAME [FRAME ...]
 STYLE: cel (cartoon: 3 hard bands, bold ink) | gouache (painted: soft 2 bands, thin coloured ink)
+       anime (2 hard bands, cool shadows, rim light, fine ink) | ligne (ligne claire comic: flat colour, even black line)
+       crayon (storybook: soft bands, thick wobbly coloured-pencil line)
 """
 import bpy, sys, math
 A = sys.argv[sys.argv.index("--") + 1:]
@@ -18,7 +20,15 @@ def src_color(nt, bs):
 BANDS = {
     "cel":     [(0.0, (0.42, 0.45, 0.62)), (0.18, (0.72, 0.72, 0.82)), (0.5, (1.0, 1.0, 1.0))],
     "gouache": [(0.0, (0.55, 0.55, 0.72)), (0.32, (1.0, 0.98, 0.95))],
+    "anime":   [(0.0, (0.52, 0.56, 0.86)), (0.3, (1.0, 0.99, 0.97))],
+    "ligne":   [(0.0, (0.84, 0.85, 0.92)), (0.3, (1.0, 1.0, 1.0))],
+    "crayon":  [(0.0, (0.5, 0.48, 0.66)), (0.25, (0.8, 0.78, 0.86)), (0.55, (1.0, 0.97, 0.9))],
 }
+INTERP = {"cel": "CONSTANT", "gouache": "EASE", "anime": "CONSTANT", "ligne": "CONSTANT", "crayon": "EASE"}
+INK = {  # colour, thickness, alpha, wobble, creases
+    "cel": ((0.12, 0.07, 0.08), 2.2, 1.0, 1.2, True), "gouache": ((0.22, 0.14, 0.2), 1.3, 0.75, 2.0, False),
+    "anime": ((0.1, 0.08, 0.14), 1.2, 1.0, 0.3, False), "ligne": ((0.02, 0.02, 0.03), 1.7, 1.0, 0.0, True),
+    "crayon": ((0.2, 0.18, 0.32), 3.0, 0.8, 3.5, True)}
 SKIP = ("Dome", "ChimneySmoke", "KeyHalo", "Smoke", "Painting", "PaintingInsert", "KeyArt", "FramedArt")
 def toonify(m):
     if not m or not m.use_nodes or m.name.startswith(SKIP): return
@@ -33,7 +43,7 @@ def toonify(m):
     s2r = nt.nodes.new("ShaderNodeShaderToRGB"); nt.links.new(dif.outputs[0], s2r.inputs[0])
     bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(s2r.outputs["Color"], bw.inputs[0])
     ramp = nt.nodes.new("ShaderNodeValToRGB"); cr = ramp.color_ramp
-    cr.interpolation = "CONSTANT" if STYLE == "cel" else "EASE"
+    cr.interpolation = INTERP[STYLE]
     bands = BANDS[STYLE]
     cr.elements[0].position, cr.elements[0].color = bands[0][0], bands[0][1] + (1,)
     cr.elements[1].position, cr.elements[1].color = bands[-1][0], bands[-1][1] + (1,)
@@ -53,6 +63,12 @@ def toonify(m):
         add = nt.nodes.new("ShaderNodeMix"); add.data_type = "RGBA"; add.blend_type = "MIX"
         nt.links.new(th.outputs[0], add.inputs[0]); nt.links.new(last, add.inputs[6]); add.inputs[7].default_value = (1, 0.98, 0.94, 1)
         last = add.outputs[2]
+    if STYLE == "anime":                                    # bright rim light on the silhouette edge
+        lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+        rt = nt.nodes.new("ShaderNodeMath"); rt.operation = "GREATER_THAN"; rt.inputs[1].default_value = 0.72; nt.links.new(lw.outputs["Facing"], rt.inputs[0])
+        rs = nt.nodes.new("ShaderNodeMath"); rs.operation = "MULTIPLY"; rs.inputs[1].default_value = 0.45; nt.links.new(rt.outputs[0], rs.inputs[0])
+        rm = nt.nodes.new("ShaderNodeMix"); rm.data_type = "RGBA"; rm.blend_type = "SCREEN"
+        nt.links.new(rs.outputs[0], rm.inputs[0]); nt.links.new(last, rm.inputs[6]); rm.inputs[7].default_value = (0.75, 0.85, 1.0, 1); last = rm.outputs[2]
     em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(last, em.inputs["Color"])
     if "Alpha" in bs.inputs and bs.inputs["Alpha"].is_linked:     # decals (Locky's eyes and mouth) keep their cut-out
         tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
@@ -79,13 +95,12 @@ vl = S.view_layers[0]; vl.use_freestyle = True
 fs = vl.freestyle_settings; fs.crease_angle = math.radians(120)
 ls = fs.linesets[0] if fs.linesets else fs.linesets.new("Ink")
 ls.select_by_collection = True; ls.collection = ink; ls.select_by_visibility = True
-ls.select_silhouette = True; ls.select_border = True; ls.select_crease = STYLE == "cel"; ls.select_external_contour = True
+ink_c, ink_t, ink_a, ink_n, ink_cr = INK[STYLE]
+ls.select_silhouette = True; ls.select_border = True; ls.select_crease = ink_cr; ls.select_external_contour = True
 lst = ls.linestyle or bpy.data.linestyles.new("InkStyle"); ls.linestyle = lst
-lst.color = (0.12, 0.07, 0.08) if STYLE == "cel" else (0.22, 0.14, 0.2)
-lst.thickness = 2.2 if STYLE == "cel" else 1.3
-lst.alpha = 1.0 if STYLE == "cel" else 0.75
+lst.color = ink_c; lst.thickness = ink_t; lst.alpha = ink_a
 t = lst.thickness_modifiers.new("taper", "ALONG_STROKE"); t.mapping = "CURVE"; t.value_min, t.value_max = 0.4, 1.3
-n = lst.geometry_modifiers.new("wobble", "SPATIAL_NOISE"); n.amplitude = 1.2 if STYLE == "cel" else 2.0; n.scale = 18; n.octaves = 2
+n = lst.geometry_modifiers.new("wobble", "SPATIAL_NOISE"); n.amplitude = ink_n; n.scale = 18; n.octaves = 2
 for f in FRAMES:
     S.frame_set(f)
     S.camera = [m for m in sorted(S.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1].camera
