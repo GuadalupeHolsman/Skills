@@ -391,7 +391,7 @@ def snowfield(name, size, res, loc):
     tcl = bpy.data.textures.new(name + "_c", "CLOUDS"); tcl.noise_scale = 1.4
     d2 = o.modifiers.new("drifts", "DISPLACE"); d2.texture = tcl; d2.texture_coords = "GLOBAL"; d2.strength = 0.1; d2.mid_level = 0.4
     return o
-SNOWFIELD = snowfield("SnowField", 44.0, 520, (0, 0, 0.06))
+SNOWFIELD = snowfield("SnowField", 44.0, 240, (0, 0, 0.06))
 # house shell
 house = bpy.data.objects.new("House", None); link(house)
 box("Floor", (2 * HW, 2 * HD, T), (0, 0, T / 2 + 0.06), M["floor"], parent=house)
@@ -635,7 +635,7 @@ for hset in range(5):
 def make_pine(name, snow=True, tiers=6):
     """Tiered pine: each tier is a droopy, lobed skirt with a rounded profile; the snowy version wears a
     thick, soft snow blanket over most of every tier (stylized feature-animation look)."""
-    bm = bmesh.new(); N = 64; RINGS = 5
+    bm = bmesh.new(); N = 28; RINGS = 3
     def skirt(z0, z1, r, lobes, mat, droop, ph):
         top = bm.verts.new((0, 0, z1)); rings = []
         for q in range(1, RINGS + 1):

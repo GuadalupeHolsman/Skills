@@ -102,9 +102,21 @@ def toonify(m):
     nt.links.new(em.outputs[0], out.inputs["Surface"])
 
 for m in bpy.data.materials: toonify(m)
+# speed for the drawn look: only the big lights cast shadows, comic smoke puffs instead of a volume
+KEEP_SHADOW = ("MoonLight", "MoonRim", "RoomLight", "KeyLight", "MoonKeyL", "MoonKeyR")
+for o in S.objects:
+    if o.type == "LIGHT" and hasattr(o.data, "use_shadow"): o.data.use_shadow = o.name.startswith(KEEP_SHADOW)
+for o in S.objects:
+    if o.name == "SmokePlume": o.hide_render = True
+    if o.name.startswith("Smoke") and o.type == "MESH" and o.name != "SmokePlume":
+        o.hide_render = False
+        if o.animation_data and o.animation_data.action:
+            pass
+for attr, val in (("shadow_resolution_scale", 0.5), ("volumetric_samples", 16), ("shadow_ray_count", 1), ("shadow_step_count", 4)):
+    if hasattr(S.eevee, attr): setattr(S.eevee, attr, val)
 # fewer, flatter lights read better in 2D; boost practicals a touch
 S.render.engine = "BLENDER_EEVEE"
-ee = S.eevee; ee.taa_render_samples = 16
+ee = S.eevee; ee.taa_render_samples = 8
 for attr, val in (("use_gtao", False), ("use_bloom", False), ("use_shadows", True), ("use_raytracing", False)):
     if hasattr(ee, attr): setattr(ee, attr, val)
 S.view_settings.view_transform = "Standard"; S.view_settings.look = "None"
@@ -116,7 +128,7 @@ for o in S.objects:
     if o.type == "MESH" and not o.name.startswith(NO_INK): ink.objects.link(o)
 S.render.use_freestyle = True; S.render.line_thickness_mode = "RELATIVE"
 vl = S.view_layers[0]; vl.use_freestyle = True
-fs = vl.freestyle_settings; fs.crease_angle = math.radians(120)
+fs = vl.freestyle_settings; fs.crease_angle = math.radians(120); fs.use_culling = True
 ls = fs.linesets[0] if fs.linesets else fs.linesets.new("Ink")
 ls.select_by_collection = True; ls.collection = ink; ls.select_by_visibility = True
 ink_c, ink_t, ink_a, ink_n, ink_cr = INK[STYLE]
