@@ -1012,12 +1012,12 @@ def make_app(name, mat, icon):
     tx = bpy.context.object; tx.name = name + "_99"; tx.data.body = "99+"; tx.data.size = 0.095; tx.data.align_x = "CENTER"
     tx.data.extrude = 0.004; tx.data.materials.append(M["white"]); tx.parent = root
     limbs = {}
-    for lname, pos, size, off in (("ArmL", (0.41, 0, 0.5), (0.22, 0.03, 0.03), (0.11, 0, 0)), ("ArmR", (-0.41, 0, 0.5), (0.22, 0.03, 0.03), (-0.11, 0, 0)),
+    for lname, pos, size, off in (("ArmL", (0.42, 0, 0.66), (0.042, 0.042, 0.32), (0, 0, -0.16)), ("ArmR", (-0.42, 0, 0.66), (0.042, 0.042, 0.32), (0, 0, -0.16)),
                                   ("LegL", (0.17, 0, 0.19), (0.032, 0.032, 0.22), (0, 0, -0.1)), ("LegR", (-0.17, 0, 0.19), (0.032, 0.032, 0.22), (0, 0, -0.1))):
         piv = bpy.data.objects.new(f"{name}_{lname}", None); link(piv); piv.parent = root; piv.location = pos
         box(f"{name}_{lname}_strip", size, off, M["black"], bevel=0.012, parent=piv)
         if lname.startswith("Leg"): sphere(f"{name}_{lname}_foot", 0.045, (off[0], -0.02, -0.22), M["black"], seg=10, parent=piv).scale = (1, 1.5, 0.6)
-        else: sphere(f"{name}_{lname}_hand", 0.05, (off[0] * 2, 0, 0), M["white"], seg=12, parent=piv)
+        else: sphere(f"{name}_{lname}_hand", 0.062, (0, 0, -0.34), M["white"], seg=14, parent=piv)     # arms hang down at rest
         limbs[lname] = piv
     stars = bpy.data.objects.new(name + "_Dizzy", None); link(stars); stars.parent = root; stars.location = (0, 0, 1.25)
     for k in range(3):
@@ -1045,7 +1045,16 @@ rt = bpy.context.object; rt.name = "RippleRing"; rt.data.materials.append(M["amb
 ripple.scale = (0.01, 0.01, 0.01)
 
 # ---------------------------------------------------------------- animation helpers
+def _arm_rot(o, rot):
+    """Arms now hang down at rest. Poses are written as (swing, -, raise): swing>0 = reach forward,
+    raise>0 = lift the arm out/up (ArmL and ArmR mirrored). Convert to the shoulder pivot's local axes,
+    with a small relaxed outward angle so the arms never stick to the body."""
+    x, y, z = rot
+    if o.name.endswith("_ArmL"): return (-x, -z - 9, 0)
+    if o.name.endswith("_ArmR"): return (-x, -z + 9, 0)
+    return rot
 def kf(o, f, loc=None, rot=None, scale=None, interp="BEZIER"):
+    if rot is not None and o.name.endswith(("_ArmL", "_ArmR")): rot = _arm_rot(o, rot)
     if loc is not None: o.location = loc; o.keyframe_insert("location", frame=f)
     if rot is not None: o.rotation_euler = [math.radians(r) for r in rot]; o.keyframe_insert("rotation_euler", frame=f)
     if scale is not None: o.scale = scale if hasattr(scale, "__len__") else (scale,) * 3; o.keyframe_insert("scale", frame=f)
