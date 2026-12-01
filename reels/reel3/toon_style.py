@@ -29,6 +29,28 @@ INK = {  # colour, thickness, alpha, wobble, creases
     "cel": ((0.12, 0.07, 0.08), 2.2, 1.0, 1.2, True), "gouache": ((0.22, 0.14, 0.2), 1.3, 0.75, 2.0, False),
     "anime": ((0.1, 0.08, 0.14), 1.2, 1.0, 0.3, False), "ligne": ((0.02, 0.02, 0.03), 1.7, 1.0, 0.0, True),
     "crayon": ((0.2, 0.18, 0.32), 3.0, 0.8, 3.5, True)}
+import numpy as np
+_AVG = {}
+def img_avg(img):
+    if img.name not in _AVG:
+        px = np.empty(len(img.pixels), np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)[::97]
+        _AVG[img.name] = tuple(px[:, :3].mean(0)) + (1.0,)
+    return _AVG[img.name]
+def flat_value(sock, depth=0):
+    """Evaluate a colour socket to one flat colour (texture -> its average), for the ligne-claire look."""
+    n = sock.node
+    if depth > 6: return (0.7, 0.7, 0.7, 1)
+    def inp(i):
+        x = n.inputs[i]; return flat_value(x.links[0].from_socket, depth + 1) if x.is_linked else tuple(x.default_value)
+    if n.type == "TEX_IMAGE" and n.image: return img_avg(n.image)
+    if n.type == "MIX":
+        f = n.inputs[0].default_value; a, b = inp(6), inp(7)
+        if n.blend_type == "MULTIPLY": return tuple(a[i] * ((1 - f) + f * b[i]) for i in range(3)) + (1,)
+        return tuple(a[i] * (1 - f) + b[i] * f for i in range(3)) + (1,)
+    if n.type == "BRIGHTCONTRAST": return inp(0)
+    if n.type == "VALTORGB": e = n.color_ramp.elements; return tuple((e[0].color[i] + e[-1].color[i]) / 2 for i in range(3)) + (1,)
+    return (0.7, 0.7, 0.7, 1)
+KEEP_TEX = ("Icon", "Eyes", "Expressions", "Mouth", "Paint", "Art", "Key")
 SKIP = ("Dome", "ChimneySmoke", "KeyHalo", "Smoke", "Painting", "PaintingInsert", "KeyArt", "FramedArt")
 def toonify(m):
     if not m or not m.use_nodes or m.name.startswith(SKIP): return
@@ -37,9 +59,11 @@ def toonify(m):
     bs = next((n for n in nt.nodes if n.type in ("BSDF_PRINCIPLED", "BSDF_DIFFUSE")), None)
     if bs is None: return                                   # pure emission (bulbs, fire, stars): keep
     col_sock, col_val = src_color(nt, bs)
+    if STYLE == "ligne" and col_sock is not None and not any(k in m.name for k in KEEP_TEX):
+        col_val = flat_value(col_sock); col_sock = None          # comic flat colour instead of photo texture
     glossy = bs.type == "BSDF_PRINCIPLED" and bs.inputs["Roughness"].default_value < 0.35 and not bs.inputs["Roughness"].is_linked
     dif = nt.nodes.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (1, 1, 1, 1)
-    if "Normal" in bs.inputs and bs.inputs["Normal"].is_linked: nt.links.new(bs.inputs["Normal"].links[0].from_socket, dif.inputs["Normal"])
+    if STYLE != "ligne" and "Normal" in bs.inputs and bs.inputs["Normal"].is_linked: nt.links.new(bs.inputs["Normal"].links[0].from_socket, dif.inputs["Normal"])
     s2r = nt.nodes.new("ShaderNodeShaderToRGB"); nt.links.new(dif.outputs[0], s2r.inputs[0])
     bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(s2r.outputs["Color"], bw.inputs[0])
     ramp = nt.nodes.new("ShaderNodeValToRGB"); cr = ramp.color_ramp

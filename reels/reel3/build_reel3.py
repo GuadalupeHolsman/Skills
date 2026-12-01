@@ -536,6 +536,56 @@ for sy in (-1, 1):
 for k, (x, y, r) in enumerate(((-2.95, -1.0, 0.32), (-3.3, -0.35, 0.25), (2.95, -2.1, 0.3), (-1.9, -2.6, 0.22))):
     sphere(f"Bush{k}", r, (x, y, 0.12 + r * 0.6), M["xpine"], seg=14).scale = (1.2, 1.1, 0.8)
     sphere(f"BushSnow{k}", r * 0.9, (x, y, 0.2 + r * 0.8), M["snow"], seg=14).scale = (1.15, 1.05, 0.45)
+# ---------------------------------------------------------------- cartoon house (v10, for the ligne-claire look)
+M["log"] = solid("LogWood", "#B9733F", rough=0.6); M["logend"] = solid("LogEnd", "#E9B97C", rough=0.6)
+M["shutter"] = solid("Shutter", "#2F7D5B", rough=0.5)
+LR = 0.14                                                   # log radius
+def log(name, a, b, z, horiz_axis):
+    """Round log from coordinate a to b along x or y at height z; slight random sag = hand-made."""
+    L = b - a; c = (a + b) / 2
+    if horiz_axis == "x": o = cyl(name, LR * random.uniform(0.95, 1.05), L, (c, 0, z), M["log"], rot=(0, math.pi / 2, 0), verts=16, parent=house)
+    else: o = cyl(name, LR * random.uniform(0.95, 1.05), L, (0, c, z), M["log"], rot=(math.pi / 2, 0, 0), verts=16, parent=house)
+    return o
+def wall_logs(prefix, axis, fixed, lo, hi, holes, stagger):
+    n = int(WALL_H / (2 * LR * 0.92))
+    for k in range(n):
+        z = 0.06 + LR + k * 2 * LR * 0.92 + (LR * 0.92 if stagger else 0)
+        if z > WALL_H + 0.06: break
+        segs = [(lo, hi)]
+        for (h0, h1, z0, z1) in holes:
+            if z0 - LR < z < z1 + LR:
+                segs = [s for seg in segs for s in ((seg[0], min(seg[1], h0)), (max(seg[0], h1), seg[1])) if s[1] - s[0] > 0.05]
+        for i, (a, b) in enumerate(segs):
+            o = log(f"{prefix}Log{k}_{i}", a, b, z, axis)
+            if axis == "x": o.location.y = fixed
+            else: o.location.x = fixed
+OUT_ = 0.16
+wall_logs("Back", "x", HD + OUT_, -HW - 0.3, HW + 0.3, [(1.15 - 0.45, 1.15 + 0.45, 1.75 - 0.45, 1.75 + 0.45)], False)
+wall_logs("Right", "y", HW + OUT_, -HD - 0.3, HD + 0.3, [(WIN["y"] - WIN["w"] / 2 - 0.05, WIN["y"] + WIN["w"] / 2 + 0.05, WIN["z"] - WIN["h"] / 2, WIN["z"] + WIN["h"] / 2)], True)
+wall_logs("Left", "y", -HW - OUT_, -HD - 0.3, HD + 0.3, [(DOOR_Y - 0.4, DOOR_Y + 0.4, 0.0, 1.4)] if "DOOR_Y" in dir() else [], True)
+# chunky round frames: window and door, plus shutters with heart cut-outs (cartoon)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.42, minor_radius=0.07, major_segments=40, minor_segments=10, location=(1.15, HD + OUT_ + 0.05, 1.75), rotation=(math.pi / 2, 0, 0))
+rf = bpy.context.object; rf.data.materials.append(M["logend"]); rf.parent = house
+for sy in (-1, 1):
+    sh = box(f"ShutterR{sy}", (0.06, 0.34, WIN["h"] + 0.12), (HW + OUT_ + 0.12, WIN["y"] + sy * (WIN["w"] / 2 + 0.24), WIN["z"]), M["shutter"], bevel=0.03, parent=house)
+    sh.rotation_euler = (0, 0, math.radians(sy * 12))
+box("WinFrameTop", (0.12, WIN["w"] + 0.3, 0.14), (HW + OUT_ + 0.1, WIN["y"], WIN["z"] + WIN["h"] / 2 + 0.07), M["logend"], bevel=0.04, parent=house)
+snow_slab("WinTopSnow", (0.2, WIN["w"] + 0.34, 0.12), (HW + OUT_ + 0.1, WIN["y"], WIN["z"] + WIN["h"] / 2 + 0.17), amp=0.04, parent=house)
+# puffy snow drips hanging over the eaves, both sides
+for side in (-1, 1):
+    ex = side * (HW + EAVE + 0.1); ez = CEIL - (RIDGE - CEIL) * EAVE / HW + 0.1
+    for k in range(11):
+        y = -HD - 0.35 + k * (2 * HD + 0.7) / 10
+        r = random.uniform(0.13, 0.22)
+        sphere(f"Drip{side}_{k}", r, (ex, y, ez - r * 0.3), M["snow"], seg=16, parent=house).scale = (1.1, 1.2, random.uniform(1.1, 1.6))
+# crooked cartoon chimney with a flared top
+ch = bpy.data.objects["Chimney"]; ch.rotation_euler = (0, math.radians(-8), math.radians(4))
+box("ChimneyCap", (0.75, 0.75, 0.16), (CH.x + 0.1, CH.y, RIDGE + 0.42), M["brick"], bevel=0.04, parent=house).rotation_euler = (0, math.radians(-8), math.radians(4))
+csn = bpy.data.objects["ChimneySnow"]; csn.location.x += 0.12; csn.location.z += 0.06; csn.scale = (1.2, 1.2, 1.6)
+# multicolour cartoon bulbs
+BULB_COLS = [emit(f"Bulb_{c}", c, 8.0) for c in ("#FF4D5E", "#FFD23F", "#3DDC84", "#4DA6FF", "#FF9F1C")]
+for i, b in enumerate(bulbs):
+    b.data = b.data.copy(); b.data.materials[0] = BULB_COLS[i % len(BULB_COLS)]; b.scale = (1.35, 1.35, 1.7)
 smoke = []
 for k in range(16):
     sp = sphere(f"Smoke{k}", 0.09, (CH.x, CH.y, RIDGE + 0.6), M["puff"], seg=12); sp.visible_shadow = False; smoke.append(sp)
