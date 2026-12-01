@@ -50,7 +50,8 @@ top, left, right, ctr = [tuple(p) for p in meta["ext_dome"]]
 DCX, DCY = ctr; RX = (right[0] - left[0]) / 2; RY = ctr[1] - top[1]
 PPM = RX / 5.2                                     # pixels per metre at the globe
 GROUND = left[1] + 0.35 * PPM
-APP_S = PPM / 500 * 1.15                           # studio sprites: 500 px per metre (ortho 2 m over 1000 px)
+SIDE_GROUND = EH * 0.82                            # the snow in front of the globe base
+APP_S = PPM / 500 * 1.5                           # studio sprites: 500 px per metre (ortho 2 m over 1000 px)
 G = 9.8 * PPM / FPS ** 2 * 0.85                    # gravity in px / frame^2 (slightly floaty = cartoon)
 def on_dome(theta, out=0.0):
     return DCX + (RX + out) * math.cos(theta), DCY - (RY + out) * math.sin(theta)
@@ -149,7 +150,7 @@ def walk_pose(f): return "step" if (f // 4) % 2 else "stand"
 # ------------------------------------------------------------------ shots
 def shot_hook(f):
     a, b = FR["01_hook"]; t = f - a
-    th = math.radians(28); hx, hy = on_dome(th, 0.45 * PPM); fh = 12
+    th = math.radians(55); hx, hy = on_dome(th, 0.3 * PPM); fh = 12
     def extra(cv):
         if t <= fh:                                    # flies in on an arc from the top-right
             u = t / fh; x = lerp(hx + 3.2 * PPM, hx, u); y = lerp(hy - 2.6 * PPM, hy, u) - math.sin(u * math.pi) * 0.4 * PPM
@@ -217,7 +218,7 @@ def palette_insert(f):
 
 def shot_window(f):
     a, b = FR["04_window"]; t = f - a
-    th = math.radians(6); hx, hy = on_dome(th, 0.42 * PPM); gy = GROUND
+    th = math.radians(47); hx, hy = on_dome(th, 0.3 * PPM); gy = SIDE_GROUND
     def extra(cv):
         if t < 30:                                     # hops in from the right
             u = t / 30; x = lerp(EW + 200, hx + 1.3 * PPM, u); hop = abs(math.sin(u * math.pi * 4)) * 0.35 * PPM
@@ -235,7 +236,7 @@ def shot_window(f):
                 put(cv, app("AppVideo", "stand"), x, y, APP_S, rot=-min(90, (tt - 6) * 9), flip=True)
             sparks(cv, hx - 20, hy, tt, 3); ripple(cv, hx - 30, hy, tt)
     cv = ext_scene(f, extra=extra)
-    return view(cv, lerp(DCX + RX * 0.7, DCX + RX * 0.55, ease(t / (b - a))), gy - 1.2 * PPM, 1.9)
+    return view(cv, lerp(hx + 0.2 * PPM, hx - 0.2 * PPM, ease(t / (b - a))), (gy + hy) / 2, 1.35)
 
 def shot_chute(f):
     a6, b6 = FR["06_chute_low"]; a7, b7 = FR["07_chute_top"]; ft = a7 + 12
@@ -257,7 +258,7 @@ def shot_chute(f):
 
 def shot_basement(f):
     a, b = FR["09_basement"]; t = f - a
-    th = math.radians(174); hx, hy = on_dome(th, 0.42 * PPM); gy = GROUND
+    th = math.radians(133); hx, hy = on_dome(th, 0.3 * PPM); gy = SIDE_GROUND
     def extra(cv):
         if t < 30:                                     # tiptoes in from the left (small hops)
             u = t / 30; x = lerp(-200, hx - 1.3 * PPM, u); hop = abs(math.sin(u * math.pi * 6)) * 0.15 * PPM
@@ -273,10 +274,10 @@ def shot_basement(f):
             sparks(cv, hx + 20, hy, tt, 9); ripple(cv, hx + 30, hy, tt)
             if tt > 14: dizzy(cv, x, y - 0.75 * PPM, f)
     cv = ext_scene(f, extra=extra)
-    return view(cv, lerp(DCX - RX * 0.7, DCX - RX * 0.6, ease(t / (b - a))), gy - 1.1 * PPM, 1.9)
+    return view(cv, lerp(hx - 0.2 * PPM, hx + 0.2 * PPM, ease(t / (b - a))), (gy + hy) / 2, 1.35)
 
 def shot_confused(f):
-    a, b = FR["10_confused"]; t = f - a; gy = GROUND + 0.9 * PPM
+    a, b = FR["10_confused"]; t = f - a; gy = SIDE_GROUND + 0.4 * PPM
     xs = {"AppChat": DCX - 1.6 * PPM, "AppVideo": DCX - 0.2 * PPM, "AppSocial": DCX + 1.2 * PPM}
     def extra(cv):
         for i, (n, x) in enumerate(xs.items()):
@@ -334,7 +335,7 @@ def shot_angels(f):
         dl.polygon([(x - 120, y + 20), (x + 120, y + 20), (x + 60 + 90 * grow, y + 330), (x - 60 - 90 * grow, y + 330)], fill=(170, 186, 228, int(200 * grow)))
     lay = lay.filter(ImageFilter.GaussianBlur(14)); cv.alpha_composite(lay)
     for x, y, rot, n in pos:
-        pose = "lie_b" if (t // 8) % 2 else "lie_a"
+        pose = "armsup" if (t // 8) % 2 else "stand"       # flapping arms (seen from above, lying on their backs)
         put(cv, app(n, pose), x, y, 0.62, rot=rot)
     z = lerp(1.0, 1.0, 0)
     if f >= FR["14_end"][0]:
