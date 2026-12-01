@@ -886,9 +886,9 @@ envt = wn.nodes.new("ShaderNodeTexEnvironment"); envt.image = bpy.data.images.lo
 wn.links.new(envt.outputs["Color"], bg_light.inputs["Color"]); bg_light.inputs["Strength"].default_value = 0.55
 # what the camera sees: a deep-blue night sky with stars (the HDRI only lights the scene)
 tcw = wn.nodes.new("ShaderNodeTexCoord"); sepw = wn.nodes.new("ShaderNodeSeparateXYZ"); wn.links.new(tcw.outputs["Generated"], sepw.inputs[0])
-ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.47; ramp.color_ramp.elements[0].color = srgb("#5A4C9C")
-ramp.color_ramp.elements[1].position = 0.78; ramp.color_ramp.elements[1].color = srgb("#0E1238")
-_mid = ramp.color_ramp.elements.new(0.58); _mid.color = srgb("#26306E"); wn.links.new(sepw.outputs["Z"], ramp.inputs["Fac"])
+ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.47; ramp.color_ramp.elements[0].color = srgb("#3A3F84")
+ramp.color_ramp.elements[1].position = 0.7; ramp.color_ramp.elements[1].color = srgb("#0B0F30")
+_mid = ramp.color_ramp.elements.new(0.485); _mid.color = srgb("#1F2862"); wn.links.new(sepw.outputs["Z"], ramp.inputs["Fac"])
 vo = wn.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 230; wn.links.new(tcw.outputs["Generated"], vo.inputs["Vector"])
 lt = wn.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.07; wn.links.new(vo.outputs["Distance"], lt.inputs[0])
 abv = wn.nodes.new("ShaderNodeMath"); abv.operation = "GREATER_THAN"; abv.inputs[1].default_value = 0.53; wn.links.new(sepw.outputs["Z"], abv.inputs[0])
@@ -1211,7 +1211,8 @@ for n_ in APPS: vis(APPS[n_][0], a, False)
 for k_ in range(3): dome_pulse(a + 16 + 16 * k_, peak=1.6 + 0.6 * k_, hold=3)
 vis(rays, 0, False); vis(rays, a, True); vis(rays, fr["12_reveal"][0], False)
 kf(rays, a, scale=0.2, rot=(0, 0, 0)); kf(rays, a + 20, scale=1.0, rot=(0, 30, 0)); kf(rays, b, scale=1.15, rot=(0, 90, 0))
-kf(key, 0, rot=(0, 0, 0)); kf(key, a, rot=(0, 0, 360)); kf(key, b, rot=(0, 0, 360 + 720)); kf(key, S.frame_end, rot=(0, 0, 360 + 720 + 200))
+for _f in range(0, S.frame_end + 1, 6):                     # gentle sway, the icon always faces us
+    kf(key, _f, rot=(0, 0, (14 if a <= _f < b else 6) * math.sin(_f * 0.11)))
 # 13 angels: the apps on their backs in the snow, flapping (top view)
 a, b = fr["13_angels"]
 for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.22)), ("AppSocial", (0.45, -7.05, 0.22)), ("AppChat", (1.8, -7.35, 0.22)))):
@@ -1335,11 +1336,11 @@ cyl("InsHandle", 0.035, 0.75, (0, 0, 0.38), M["wood"], parent=ibrush)
 cone("InsBristles", 0.05, 0.14, (0, 0, -0.04), M["green"], verts=10, parent=ibrush).rotation_euler = (math.pi, 0, 0)
 sphere("InsHand", 0.13, (0, 0, 0.62), M["white"], seg=16, parent=ibrush)
 _lb = bpy.data.materials.get("LockyBody"); _ls = bpy.data.materials.get("LockyShackle"); _lh = bpy.data.materials.get("Hands") or M["white"]
-INS_BODY = box("InsLockyBody", (0.95, 0.8, 0.9), (1.05, -1.75, 0.35), _lb, bevel=0.22, parent=ins)
-bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.075, major_segments=32, minor_segments=10, location=(1.05, -1.75, 0.85), rotation=(math.pi / 2, 0, math.radians(20)))
+INS_BODY = box("InsLockyBody", (0.95, 0.8, 0.9), (0.88, -2.1, 0.72), _lb, bevel=0.22, parent=ins)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.075, major_segments=32, minor_segments=10, location=(0.88, -2.1, 1.22), rotation=(math.pi / 2, 0, math.radians(20)))
 _sh = bpy.context.object; _sh.name = "InsLockyShackle"; _sh.data.materials.append(_ls); _sh.parent = ins
-INS_SHOULDER = Vector((0.68, -1.6, 0.62))
-bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=1.0, vertices=12, location=(0, 0, 0))
+INS_SHOULDER = Vector((0.5, -1.95, 1.0))
+bpy.ops.mesh.primitive_cylinder_add(radius=0.032, depth=1.0, vertices=12, location=(0, 0, 0))
 INS_ARM = bpy.context.object; INS_ARM.name = "InsArmLive"; INS_ARM.data.materials.append(_lh); INS_ARM.parent = ins
 bpy.data.objects["InsHand"].data.materials[0] = _lh
 ipal = cyl("InsPalette", 0.45, 0.03, (0.2, -0.6, 0.35), M["wood"], verts=24, parent=ins); ipal.scale = (1.3, 1, 1)
@@ -1420,8 +1421,8 @@ cams["10_confused"] = camera("Cam10", (-3.2, -12.0, 1.7), (-3.2, -5.8, 1.05), le
 a, b = fr["10_confused"]
 move(cams["10_confused"], a, a + 40, (-3.2, -12.0, 1.7), (-3.2, -10.8, 1.55), (-3.2, -5.8, 1.05), (-3.2, -5.8, 1.05))   # slow push on the group
 move(cams["10_confused"], a + 40, b, (-3.2, -10.8, 1.55), (-3.0, -11.2, 1.0), (-3.2, -5.8, 1.05), (-0.6, 0, RIDGE))   # tilt up with their gaze   # tilt up with their gaze
-cams["11_key"] = camera("Cam11", (1.4, -5.6, RIDGE - 0.6), key.location + Vector((0, 0, 0.1)), lens=35, fstop=2.8, focus=key)
-move(cams["11_key"], *fr["11_key"], (1.4, -5.6, RIDGE - 0.6), (-0.9, -5.0, RIDGE - 0.35))                         # slow orbit, low hero angle
+cams["11_key"] = camera("Cam11", (1.8, -8.2, RIDGE + 0.2), key.location + Vector((0, 0, -0.1)), lens=48, fstop=4.0, focus=key)
+move(cams["11_key"], *fr["11_key"], (1.8, -8.2, RIDGE + 0.2), (-1.2, -7.8, RIDGE + 0.45))                     # slow orbit, key on the upper third, roof below
 _cc = EM @ Vector((0, -0.09, CAN_Z)); _cc = (_cc + R0 + _pp * 0.38 + Vector((0, 0, 0.7))) / 2
 _c12a = Vector((1.05, -2.9, 1.15)); _c12b = Vector((1.15, -3.2, 1.2))
 cams["12_reveal"] = camera("Cam12", _c12a, _cc, lens=30, fstop=2.8)
@@ -1429,7 +1430,7 @@ move(cams["12_reveal"], *fr["12_reveal"], _c12a, _c12b)
 cams["13_angels"] = camera("Cam13", (0.45, -6.65, 7.6), (0.45, -6.6, 0.1), lens=40, fstop=4.0)
 move(cams["13_angels"], fr["13_angels"][0], S.frame_end, (0.45, -6.65, 6.6), (0.45, -6.65, 7.8))      # apps centred, slow pull-out
 # top view of the angels: keep the globe's black base out of the frame
-for _o in [o for o in S.objects if o.name.startswith(("GlobeBase", "GlobeLip", "BrassTrim", "BaseBolt"))]:
+for _o in [o for o in S.objects if o.name.startswith(("GlobeBase", "GlobeLip", "BrassTrim", "BaseBolt", "Dome"))]:
     _o.hide_render = False; _o.keyframe_insert("hide_render", frame=0)
     _o.hide_render = True; _o.keyframe_insert("hide_render", frame=fr["13_angels"][0])
 cams["14_end"] = cams["13_angels"]
