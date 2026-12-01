@@ -50,7 +50,7 @@ def flat_value(sock, depth=0):
     if n.type == "BRIGHTCONTRAST": return inp(0)
     if n.type == "VALTORGB": e = n.color_ramp.elements; return tuple((e[0].color[i] + e[-1].color[i]) / 2 for i in range(3)) + (1,)
     return (0.7, 0.7, 0.7, 1)
-KEEP_TEX = ("Icon", "Eyes", "Expressions", "Mouth", "Paint", "Art", "Key")
+KEEP_TEX = ("Icon", "Eyes", "Expressions", "Mouth", "Paint", "Art", "Key", "Snow")   # snow keeps its texture (soft drifts)
 SKIP = ("Dome", "ChimneySmoke", "KeyHalo", "Smoke", "Painting", "PaintingInsert", "KeyArt", "FramedArt")
 def toonify(m):
     if not m or not m.use_nodes or m.name.startswith(SKIP): return
@@ -103,7 +103,7 @@ def toonify(m):
 
 for m in bpy.data.materials: toonify(m)
 # speed for the drawn look: only the big lights cast shadows, comic smoke puffs instead of a volume
-KEEP_SHADOW = ("MoonLight", "MoonRim", "RoomLight", "KeyLight", "MoonKeyL", "MoonKeyR")
+KEEP_SHADOW = ("MoonLight", "MoonRim", "RoomLight", "KeyLight", "MoonKeyL", "MoonKeyR", "LanternL", "LampPostLight", "CabinSpill", "FireLight", "WindowSpill")
 for o in S.objects:
     if o.type == "LIGHT" and hasattr(o.data, "use_shadow"): o.data.use_shadow = o.name.startswith(KEEP_SHADOW)
 for o in S.objects:

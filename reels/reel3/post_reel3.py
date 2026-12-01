@@ -79,6 +79,17 @@ def overlay(fr, t):
         place(fr, logo, W / 2, 1010, 25.9, t)
         words_in(fr, "Build a better day.", 52, CREAM, W / 2, 1150, 26.4, t, step=0.1)
 
+def grade(im, indoor):
+    """Christmas-film grade: warm, golden interiors; cool blue night outside with warm highlights kept;
+    gentle S-curve for contrast and a touch more saturation."""
+    import numpy as _np
+    a = _np.asarray(im).astype(_np.float32) / 255.0
+    a = a * (_np.array([1.07, 1.0, 0.9]) if indoor else _np.array([0.94, 0.99, 1.07]))
+    lum = a.mean(axis=2, keepdims=True)
+    a = lum + (a - lum) * 1.12                                  # saturation
+    a = _np.clip(a, 0, 1); a = a + 0.12 * (a - 0.5) * (1 - _np.abs(2 * a - 1))   # soft S-curve
+    return Image.fromarray((_np.clip(a, 0, 1) * 255).astype(_np.uint8))
+
 if "--preview" in sys.argv:                                   # stills at given times, any frame as background
     ts = [float(x) for x in sys.argv[sys.argv.index("--preview") + 1].split(",")]
     bg = sys.argv[sys.argv.index("--preview") + 2]
@@ -96,8 +107,9 @@ for k in range(int(DUR * FPS)):
     if src not in cache:
         cache.clear()
         im = Image.open(os.path.join(FR, f"f_{src:04d}.png")).convert("RGB").resize((W, H), Image.LANCZOS)
-        im = bloom(im)
         st = src / SRC_FPS
+        im = grade(im, any(a <= st < b for a, b in ((2.5, 5.5), (8.0, 9.0), (11.75, 12.75), (20.5, 22.0))))
+        im = bloom(im)
         if not any(a <= st < b for a, b in ((2.5, 5.5), (8.0, 9.0), (11.75, 12.75), (20.5, 22.0))):   # no snow indoors
             base = im.convert("RGBA"); base.alpha_composite(snow.layer(st)); im = base.convert("RGB")
         if st >= 24.5: im = scrim(im, NIGHT, alpha=min(0.62, (st - 24.5) / 0.6 * 0.62))

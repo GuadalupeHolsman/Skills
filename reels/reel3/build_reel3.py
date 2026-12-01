@@ -886,10 +886,11 @@ envt = wn.nodes.new("ShaderNodeTexEnvironment"); envt.image = bpy.data.images.lo
 wn.links.new(envt.outputs["Color"], bg_light.inputs["Color"]); bg_light.inputs["Strength"].default_value = 0.55
 # what the camera sees: a deep-blue night sky with stars (the HDRI only lights the scene)
 tcw = wn.nodes.new("ShaderNodeTexCoord"); sepw = wn.nodes.new("ShaderNodeSeparateXYZ"); wn.links.new(tcw.outputs["Generated"], sepw.inputs[0])
-ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.48; ramp.color_ramp.elements[0].color = srgb("#2A3566")
-ramp.color_ramp.elements[1].position = 0.75; ramp.color_ramp.elements[1].color = srgb("#090B1E"); wn.links.new(sepw.outputs["Z"], ramp.inputs["Fac"])
-vo = wn.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 420; wn.links.new(tcw.outputs["Generated"], vo.inputs["Vector"])
-lt = wn.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.09; wn.links.new(vo.outputs["Distance"], lt.inputs[0])
+ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.47; ramp.color_ramp.elements[0].color = srgb("#5A4C9C")
+ramp.color_ramp.elements[1].position = 0.78; ramp.color_ramp.elements[1].color = srgb("#0E1238")
+_mid = ramp.color_ramp.elements.new(0.58); _mid.color = srgb("#26306E"); wn.links.new(sepw.outputs["Z"], ramp.inputs["Fac"])
+vo = wn.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 230; wn.links.new(tcw.outputs["Generated"], vo.inputs["Vector"])
+lt = wn.nodes.new("ShaderNodeMath"); lt.operation = "LESS_THAN"; lt.inputs[1].default_value = 0.07; wn.links.new(vo.outputs["Distance"], lt.inputs[0])
 abv = wn.nodes.new("ShaderNodeMath"); abv.operation = "GREATER_THAN"; abv.inputs[1].default_value = 0.53; wn.links.new(sepw.outputs["Z"], abv.inputs[0])
 st_ = wn.nodes.new("ShaderNodeMath"); st_.operation = "MULTIPLY"; wn.links.new(lt.outputs[0], st_.inputs[0]); wn.links.new(abv.outputs[0], st_.inputs[1])
 addc = wn.nodes.new("ShaderNodeMix"); addc.data_type = "RGBA"; addc.blend_type = "ADD"; wn.links.new(st_.outputs[0], addc.inputs[0])
@@ -902,7 +903,7 @@ wn.links.new(mxw.outputs[0], wn.nodes["World Output"].inputs[0])
 for nm, loc, rot, en in (("MoonKeyL", (-9, -10, 7), (55, 0, -40), 650), ("MoonKeyR", (9, -10, 7), (55, 0, 40), 500)):
     Lk = bpy.data.lights.new(nm, "AREA"); Lk.energy = en; Lk.size = 6; Lk.color = (0.78, 0.84, 1.0)
     ok = link(bpy.data.objects.new(nm, Lk)); ok.location = loc; ok.rotation_euler = [math.radians(r) for r in rot]
-moon.location = (-14, 60, 26); moon.scale = (2.2, 2.2, 1); moon.hide_render = True
+moon.location = (-14, 60, 26); moon.scale = (1.5, 1.5, 1); moon.hide_render = False
 sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 1.0; sun.color = (0.7, 0.78, 1.0); sun.angle = math.radians(8)
 so = link(bpy.data.objects.new("MoonLight", sun)); so.rotation_euler = (math.radians(55), math.radians(-25), math.radians(200))
 fill = bpy.data.lights.new("SkyFill", "AREA"); fill.energy = 1100; fill.size = 14; fill.color = (0.55, 0.6, 1.0)
@@ -1073,13 +1074,19 @@ def bounce(app, f_hit, start, hit, away, f0, f1, spin=360):
     kf(root, f1, loc=away, rot=(0, spin, 0), scale=1)
     ripple_at(f_hit, on_dome(Vector(hit) - DOME_C)); dome_pulse(f_hit)
 def hop_walk(app, f0, f1, p0, p1, hops=4, height=0.25, face=0):
+    """Cartoon walk: every frame keyed. Parabolic hops, squash when the feet land, stretch at the top,
+    legs and arms swinging in opposition, a small forward lean."""
     root, limbs, _ = app
-    for i in range(hops * 2 + 1):
-        t = i / (hops * 2); f = round(f0 + (f1 - f0) * t)
-        p = Vector(p0).lerp(Vector(p1), t); p.z += height if i % 2 else 0
-        kf(root, f, loc=p, rot=(0, 0, face))
-        for ln, sgn in (("LegL", 1), ("LegR", -1), ("ArmL", -1), ("ArmR", 1)):
-            kf(limbs[ln], f, rot=(sgn * (25 if i % 2 else -25), 0, 0))
+    for f in range(f0, f1 + 1):
+        t = (f - f0) / max(1, f1 - f0); ph = t * hops; u = ph - int(ph)
+        p = Vector(p0).lerp(Vector(p1), t); p.z += height * 4 * u * (1 - u)
+        if u < 0.12 or u > 0.9: sc = (1.12, 1.0, 0.88)
+        elif 0.35 < u < 0.65: sc = (0.95, 1.0, 1.07)
+        else: sc = (1.0, 1.0, 1.0)
+        kf(root, f, loc=p, rot=(-6 + 4 * math.sin(2 * math.pi * ph), 0, face), scale=sc)
+        sw = math.sin(2 * math.pi * ph)
+        for ln, sgn in (("LegL", 1), ("LegR", -1)): kf(limbs[ln], f, rot=(sgn * 30 * sw, 0, 0))
+        for ln, sgn in (("ArmL", -1), ("ArmR", 1)): kf(limbs[ln], f, rot=(sgn * 35 * sw, 0, sgn * 10))
 
 for nm, (root, limbs, stars) in APPS.items():
     vis(root, 0, False); vis(stars, 0, False)
@@ -1327,7 +1334,14 @@ ibrush = bpy.data.objects.new("InsBrushRig", None); link(ibrush); ibrush.parent 
 cyl("InsHandle", 0.035, 0.75, (0, 0, 0.38), M["wood"], parent=ibrush)
 cone("InsBristles", 0.05, 0.14, (0, 0, -0.04), M["green"], verts=10, parent=ibrush).rotation_euler = (math.pi, 0, 0)
 sphere("InsHand", 0.13, (0, 0, 0.62), M["white"], seg=16, parent=ibrush)
-cyl("InsArm", 0.035, 0.9, (0.35, 0, 0.95), M["white"], parent=ibrush).rotation_euler = (0, math.radians(-40), 0)
+_lb = bpy.data.materials.get("LockyBody"); _ls = bpy.data.materials.get("LockyShackle"); _lh = bpy.data.materials.get("Hands") or M["white"]
+INS_BODY = box("InsLockyBody", (0.95, 0.8, 0.9), (1.05, -1.75, 0.35), _lb, bevel=0.22, parent=ins)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.075, major_segments=32, minor_segments=10, location=(1.05, -1.75, 0.85), rotation=(math.pi / 2, 0, math.radians(20)))
+_sh = bpy.context.object; _sh.name = "InsLockyShackle"; _sh.data.materials.append(_ls); _sh.parent = ins
+INS_SHOULDER = Vector((0.68, -1.6, 0.62))
+bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=1.0, vertices=12, location=(0, 0, 0))
+INS_ARM = bpy.context.object; INS_ARM.name = "InsArmLive"; INS_ARM.data.materials.append(_lh); INS_ARM.parent = ins
+bpy.data.objects["InsHand"].data.materials[0] = _lh
 ipal = cyl("InsPalette", 0.45, 0.03, (0.2, -0.6, 0.35), M["wood"], verts=24, parent=ins); ipal.scale = (1.3, 1, 1)
 for k, c in enumerate(("red", "yellow", "green", "violet", "white", "teal")):
     sphere(f"InsBlob{k}", 0.07, (-0.2 + 0.16 * k, -0.6 + 0.12 * math.sin(k * 1.3), 0.39), M[c], seg=10, parent=ins).scale = (1, 1, 0.45)
@@ -1353,6 +1367,13 @@ a, b = fr["08_palette"]
 for j, f in enumerate(range(a, b + 2, 2)):
     t = j / max(1, (b - a) // 2); dip = math.sin(math.pi * t)
     kf(ibrush, f, loc=(0.3 - 0.1 * t, -0.62, 0.95 - 0.45 * dip), rot=(-10, 10 + 20 * t, 0))
+# the arm is one stretchy tube from Locky's shoulder to the hand holding the brush, re-aimed every frame
+for f in range(fr["03_brush"][0] - 2, fr["08_palette"][1] + 3):
+    S.frame_set(f)
+    hand = ibrush.matrix_local @ Vector((0, 0, 0.62)); d = hand - INS_SHOULDER
+    INS_ARM.location = (hand + INS_SHOULDER) / 2; INS_ARM.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+    INS_ARM.scale = (1, 1, d.length)
+    for path in ("location", "rotation_euler", "scale"): INS_ARM.keyframe_insert(path, frame=f)
 
 # ---------------------------------------------------------------- cameras (more angles, each with a small move)
 def camera(name, loc, target, lens=50, fstop=2.8, focus=None):
