@@ -7,19 +7,24 @@ Los archivos no se suben al repo (la licencia no permite redistribuirlos sueltos
 
 El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe, para saltar intros tranquilas.
 
-## Reel 3 · Navidad en lo de Locky
+## Reel 3 · Navidad en lo de Locky (v4)
 
 | Momento | Sonido | Mixkit |
 |---|---|---|
-| Fondo, 0–22 s | *Christmas Jokes* (~124 BPM) | [música 1021](https://assets.mixkit.co/music/1021/1021.mp3) |
+| Fondo, 0–24,5 s | *Christmas Jokes* (~124 BPM) | [música 1021](https://assets.mixkit.co/music/1021/1021.mp3) |
+| Ambiente exterior / interior | *Winter wind loop* / *Campfire crackles* | [1175](https://assets.mixkit.co/active_storage/sfx/1175/1175-preview.mp3), [1330](https://assets.mixkit.co/active_storage/sfx/1330/1330-preview.mp3) |
 | Los 4 rebotes en la cúpula | *Boing hit sound* + *Fairy magic sparkle* | [2894](https://assets.mixkit.co/active_storage/sfx/2894/2894-preview.mp3), [871](https://assets.mixkit.co/active_storage/sfx/871/871-preview.mp3) |
-| Paracaídas (Plan B) | *Air woosh* | [1489](https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3) |
-| TikTok mareado (Plan C) | *Cartoon dazzle hit and birds* | [746](https://assets.mixkit.co/active_storage/sfx/746/746-preview.mp3) |
+| YouTube y TikTok caminando | *Footsteps on the snow* | [539](https://assets.mixkit.co/active_storage/sfx/539/539-preview.mp3) |
+| Pincel y paleta | *Writing scribble on paper*, *Writing pencil* | [2369](https://assets.mixkit.co/active_storage/sfx/2369/2369-preview.mp3), [3194](https://assets.mixkit.co/active_storage/sfx/3194/3194-preview.mp3) |
+| Paracaídas | *Cartoon falling whistle* + *Air woosh* | [395](https://assets.mixkit.co/active_storage/sfx/395/395-preview.mp3), [1489](https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3) |
+| TikTok mareado | *Cartoon dazzle hit and birds* | [746](https://assets.mixkit.co/active_storage/sfx/746/746-preview.mp3) |
 | Se miran / miran arriba | *Silly pop cluster*, *Long pop* | [2359](https://assets.mixkit.co/active_storage/sfx/2359/2359-preview.mp3), [2358](https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3) |
-| Sube al techo | *Magic sparkle whoosh* | [2350](https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3) |
-| La llave alimenta la cúpula | *Christmas magic bell hit* | [939](https://assets.mixkit.co/active_storage/sfx/939/939-preview.mp3) |
-| Ángeles en la nieve | *Kids cartoon close bells* | [2256](https://assets.mixkit.co/active_storage/sfx/2256/2256-preview.mp3) |
+| La llave y sus rayos | *Magic sparkle whoosh*, *Christmas magic bell hit*, *Fairy glitter* | [2350](https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3), [939](https://assets.mixkit.co/active_storage/sfx/939/939-preview.mp3), [867](https://assets.mixkit.co/active_storage/sfx/867/867-preview.mp3) |
+| Locky orgulloso de su cuadro | *Kids cartoon close bells* | [2256](https://assets.mixkit.co/active_storage/sfx/2256/2256-preview.mp3) |
+| Ángeles en la nieve | *Sleigh Bells* | [584](https://assets.mixkit.co/active_storage/sfx/584/584-preview.mp3) |
 | Mensaje y logo | *Christmas reveal tones* | [2988](https://assets.mixkit.co/active_storage/sfx/2988/2988-preview.mp3) |
+
+Modelos y texturas 3D: Poly Haven (CC0) — pinos `fir_sapling_medium`, sofá `Sofa_01`, texturas `snow_02`, `white_planks_clean`, `grey_roof_tiles`, `brick_wall_02`, `oak_wood_planks`, `wool_boucle`, `clay_plaster`, cielo `kloppenheim_02_puresky`.
 
 ## Reel 1 · Autoplay con advertencia (v4)
 
