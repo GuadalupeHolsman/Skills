@@ -230,11 +230,23 @@ def solid(name, color, rough=0.5, spec=0.5, var=0.0, vscale=8.0):
     else:
         bs.inputs["Base Color"].default_value = srgb(color)
     nt.links.new(bs.outputs[0], out.inputs[0]); return m
-M["lacquer"] = solid("BlackLacquer", "#121218", rough=0.18)
+M["lacquer"] = solid("BlackLacquer", "#141419", rough=0.28, var=0.15, vscale=30)
+_lb = next(n for n in M["lacquer"].node_tree.nodes if n.type == "BSDF_PRINCIPLED"); _lb.inputs["Coat Weight"].default_value = 1.0; _lb.inputs["Coat Roughness"].default_value = 0.06
 M["pine"] = solid("PineGreen", "#24564F", rough=0.85, var=0.35, vscale=14)
+def needle_bump(m, scale=60.0, strength=0.6):
+    nt = m.node_tree; bs = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale, scale, scale * 0.25)
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    wv = nt.nodes.new("ShaderNodeTexWave"); wv.wave_type = "RINGS"; wv.inputs["Distortion"].default_value = 6; wv.inputs["Detail"].default_value = 4
+    nt.links.new(mp.outputs["Vector"], wv.inputs["Vector"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = strength; bp.inputs["Distance"].default_value = 0.01
+    nt.links.new(wv.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    bs.inputs["Sheen Weight"].default_value = 0.4; bs.inputs["Sheen Tint"].default_value = (0.6, 0.85, 0.8, 1)
+needle_bump(M["pine"])
 M["xpine"] = solid("XmasGreen", "#2B6A3A", rough=0.7, var=0.3, vscale=16)
+needle_bump(M["xpine"], scale=80.0, strength=0.5)
 M["bulb"] = emit("Bulb", "#FFB45A", 9.0)
-M["gold"] = solid("Gold", "#E8B64A", rough=0.25)
+M["gold"] = solid("Gold", "#E8B64A", rough=0.25); next(n for n in M["gold"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Metallic"].default_value = 1.0
 M["red"] = solid("RedGloss", "#D4283A", rough=0.3); M["white"] = solid("WhiteGloss", "#F5F3EE", rough=0.45)
 def add_fog(m, start=7.0, end=40.0, maxf=0.75, color="#3B4C86"):
     nt = m.node_tree; out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"); src = out.inputs[0].links[0].from_socket
@@ -377,9 +389,9 @@ def snowfield(name, size, res, loc):
     ti.repeat_x = ti.repeat_y = int(size / 2.2)
     d1 = o.modifiers.new("detail", "DISPLACE"); d1.texture = ti; d1.texture_coords = "UV"; d1.strength = 0.06; d1.mid_level = 0.5
     tcl = bpy.data.textures.new(name + "_c", "CLOUDS"); tcl.noise_scale = 1.4
-    d2 = o.modifiers.new("drifts", "DISPLACE"); d2.texture = tcl; d2.texture_coords = "GLOBAL"; d2.strength = 0.18; d2.mid_level = 0.4
+    d2 = o.modifiers.new("drifts", "DISPLACE"); d2.texture = tcl; d2.texture_coords = "GLOBAL"; d2.strength = 0.1; d2.mid_level = 0.4
     return o
-SNOWFIELD = snowfield("SnowField", 44.0, 520, (0, 0, 0.1))
+SNOWFIELD = snowfield("SnowField", 44.0, 520, (0, 0, 0.06))
 # house shell
 house = bpy.data.objects.new("House", None); link(house)
 box("Floor", (2 * HW, 2 * HD, T), (0, 0, T / 2 + 0.06), M["floor"], parent=house)
@@ -530,12 +542,12 @@ for k in range(16):
 for sp in smoke: sp.hide_render = True
 def smoke_mat():
     m, nt, out = nodes_mat("ChimneySmoke")
-    pv = nt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (0.78, 0.8, 0.86, 1); pv.inputs["Anisotropy"].default_value = 0.35
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (0.62, 0.64, 0.7, 1); pv.inputs["Anisotropy"].default_value = 0.35
     tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sep.inputs[0])
     mp = nt.nodes.new("ShaderNodeMapping"); mp.name = "Rise"; nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); mp.inputs["Scale"].default_value = (2.2, 2.2, 1.3)
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.noise_dimensions = "4D"; nz.name = "Billow"; nz.inputs["Scale"].default_value = 1.6; nz.inputs["Detail"].default_value = 6; nz.inputs["Roughness"].default_value = 0.6
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.noise_dimensions = "4D"; nz.name = "Billow"; nz.inputs["Scale"].default_value = 1.1; nz.inputs["Detail"].default_value = 3; nz.inputs["Roughness"].default_value = 0.5
     nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
-    th = nt.nodes.new("ShaderNodeMapRange"); th.inputs["From Min"].default_value = 0.45; th.inputs["From Max"].default_value = 0.75; nt.links.new(nz.outputs["Fac"], th.inputs["Value"])
+    th = nt.nodes.new("ShaderNodeMapRange"); th.inputs["From Min"].default_value = 0.38; th.inputs["From Max"].default_value = 0.85; nt.links.new(nz.outputs["Fac"], th.inputs["Value"])
     # radial falloff: distance from axis vs. plume radius growing with height
     xy = nt.nodes.new("ShaderNodeCombineXYZ"); sepo = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sepo.inputs[0])
     nt.links.new(sepo.outputs["X"], xy.inputs["X"]); nt.links.new(sepo.outputs["Y"], xy.inputs["Y"])
@@ -547,7 +559,7 @@ def smoke_mat():
     hf = nt.nodes.new("ShaderNodeMapRange"); hf.inputs["From Min"].default_value = 1.0; hf.inputs["From Max"].default_value = 0.35; nt.links.new(sep.outputs["Z"], hf.inputs["Value"])
     m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; nt.links.new(th.outputs[0], m1.inputs[0]); nt.links.new(rf.outputs[0], m1.inputs[1])
     m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(hf.outputs[0], m2.inputs[1])
-    m3 = nt.nodes.new("ShaderNodeMath"); m3.operation = "MULTIPLY"; m3.inputs[1].default_value = 3.5; nt.links.new(m2.outputs[0], m3.inputs[0])
+    m3 = nt.nodes.new("ShaderNodeMath"); m3.operation = "MULTIPLY"; m3.inputs[1].default_value = 1.4; nt.links.new(m2.outputs[0], m3.inputs[0])
     nt.links.new(m3.outputs[0], pv.inputs["Density"])
     nt.links.new(pv.outputs[0], out.inputs["Volume"]); return m
 SMOKE_M = smoke_mat()
@@ -821,7 +833,7 @@ moon = cyl("Moon", 1.4, 0.05, (-9, 26, 15), M["moon"], rot=(math.pi / 2, 0, 0), 
 w = bpy.data.worlds.new("Night"); S.world = w; w.use_nodes = True
 wn = w.node_tree; bg_light = wn.nodes["Background"]
 envt = wn.nodes.new("ShaderNodeTexEnvironment"); envt.image = bpy.data.images.load(PH.hdri("kloppenheim_02_puresky"))
-wn.links.new(envt.outputs["Color"], bg_light.inputs["Color"]); bg_light.inputs["Strength"].default_value = 0.3
+wn.links.new(envt.outputs["Color"], bg_light.inputs["Color"]); bg_light.inputs["Strength"].default_value = 0.55
 # what the camera sees: a deep-blue night sky with stars (the HDRI only lights the scene)
 tcw = wn.nodes.new("ShaderNodeTexCoord"); sepw = wn.nodes.new("ShaderNodeSeparateXYZ"); wn.links.new(tcw.outputs["Generated"], sepw.inputs[0])
 ramp = wn.nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.elements[0].position = 0.48; ramp.color_ramp.elements[0].color = srgb("#2A3566")
@@ -854,6 +866,10 @@ boolean_cut(gb, cyl("cut", 5.02, 2.0, (0, 0, 0.2), M["lacquer"], verts=96))
 b_ = gb.modifiers.new("Bevel", "BEVEL"); b_.width = 0.06; b_.segments = 3; b_.limit_method = "ANGLE"
 bpy.ops.mesh.primitive_torus_add(major_radius=5.32, minor_radius=0.1, major_segments=128, minor_segments=12, location=(0, 0, 0.52))
 lip = bpy.context.object; lip.name = "GlobeLip"; lip.data.materials.append(M["lacquer"])
+bpy.ops.mesh.primitive_torus_add(major_radius=5.77, minor_radius=0.035, major_segments=160, minor_segments=8, location=(0, 0, 0.36))
+_tr = bpy.context.object; _tr.name = "BrassTrim"; _tr.data.materials.append(M["gold"])
+bpy.ops.mesh.primitive_torus_add(major_radius=5.77, minor_radius=0.03, major_segments=160, minor_segments=8, location=(0, 0, -0.08))
+_tr2 = bpy.context.object; _tr2.name = "BrassTrim2"; _tr2.data.materials.append(M["gold"])
 for k in range(8):
     a_ = 2 * math.pi * k / 8 + 0.2
     box(f"BaseBolt{k}", (0.32, 0.05, 0.18), (5.66 * math.cos(a_), 5.66 * math.sin(a_), 0.2), M["lacquer"], bevel=0.02).rotation_euler = (0, 0, a_ + math.pi / 2)
@@ -1348,9 +1364,12 @@ S.camera = cams["01_hook"][0]
 # ---------------------------------------------------------------- render settings
 S.render.engine = "CYCLES"; S.cycles.device = "CPU"
 # tuned on a 4-core CPU: ~15 s per 720x1280 frame, visually the same as 12 spp with full bounces
-S.cycles.samples = 10; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = 0.03
-S.cycles.use_denoising = True; S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 1; S.cycles.glossy_bounces = 1
-S.cycles.transparent_max_bounces = 4; S.cycles.transmission_bounces = 1; S.cycles.use_fast_gi = True
+S.cycles.samples = 24; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = 0.02
+S.cycles.use_denoising = True; S.cycles.denoising_prefilter = "ACCURATE"
+S.cycles.max_bounces = 7; S.cycles.diffuse_bounces = 3; S.cycles.glossy_bounces = 3
+S.cycles.transparent_max_bounces = 10; S.cycles.transmission_bounces = 4; S.cycles.volume_bounces = 0; S.cycles.use_fast_gi = False
+S.cycles.blur_glossy = 1.0; S.cycles.caustics_reflective = False; S.cycles.caustics_refractive = False
+S.cycles.sample_clamp_indirect = 6.0
 S.render.use_persistent_data = True
 S.render.use_motion_blur = True; S.render.motion_blur_shutter = 0.5
 S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - Medium High Contrast"
