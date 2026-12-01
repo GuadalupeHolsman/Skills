@@ -1138,19 +1138,85 @@ def bounce_v3(app, f_hit, start, hit, away, f0, f1, spin=360, rot0=(0, 0, 0), po
     ballistic(root, f_hit + 1, f1, hit + vout / FPS, vout, rot0=rot0, spin=(0, spin / dur, 0))
     hit_fx(f_hit, hit)
 
+# ---------------------------------------------------------------- acting (v12): the apps perform, every frame keyed
+def face_to(d):
+    return math.degrees(math.atan2(d.x, -d.y))
+def ease3(t): t = max(0.0, min(1.0, t)); return t * t * (3 - 2 * t)
+def puppet(app, f, loc, rot=(0, 0, 0), sc=1.0, arms=((0, 0, 0), (0, 0, 0)), legs=((0, 0, 0), (0, 0, 0)), breathe=True):
+    root, limbs, _ = app
+    if not hasattr(sc, "__len__"): sc = (sc, 1.0, sc)
+    if breathe:                                          # never fully still: a tiny breath
+        b = 0.018 * math.sin(f * 0.33); sc = (sc[0] * (1 - b * 0.6), sc[1], sc[2] * (1 + b))
+    kf(root, f, loc=Vector(loc), rot=rot, scale=sc)
+    kf(limbs["ArmL"], f, rot=arms[0]); kf(limbs["ArmR"], f, rot=arms[1])
+    kf(limbs["LegL"], f, rot=legs[0]); kf(limbs["LegR"], f, rot=legs[1])
+def run_limbs(f, speed=0.75, amp=48):
+    s = math.sin(f * speed)
+    return ((amp * s, 0, 18), (-amp * s, 0, -18)), ((-amp * s, 0, 0), (amp * s, 0, 0))
+def sneak_limbs(f, speed=0.42):
+    s = math.sin(f * speed); up = max(0.0, s)
+    # burglar tiptoe: arms raised in front, high knees one at a time
+    return ((70, 0, 35 + 10 * s), (70, 0, -35 + 10 * s)), ((-55 * up, 0, 0), (-55 * max(0.0, -s), 0, 0))
+SPREAD = (((0, 0, 75), (0, 0, -75)), ((0, 32, 0), (0, -32, 0)))
+def splat(app, f_hit, f_end, point, slide_from=8, slide_k=0.0035, wiggle=True):
+    """Hits the glass: flattens against it (front facing out so the icon reads), wobbles, stays, slides down."""
+    n = (Vector(point) - DOME_C).normalized(); rot = tuple(math.degrees(x) for x in n.to_track_quat("-Y", "Z").to_euler())
+    down = (Vector((0, 0, -1)) - n * n.dot(Vector((0, 0, -1)))).normalized()
+    for f in range(f_hit, f_end + 1):
+        k = f - f_hit
+        sq = 0.3 + 0.12 * math.exp(-k / 3) * math.cos(k * 1.4) if k > 0 else 0.25
+        d = slide_k * max(0, k - slide_from) ** 2
+        pos = DOME_C + (Vector(point) - DOME_C + down * d).normalized() * (DOME_R + 0.08)
+        wig = 8 * math.sin(k * 0.9) * math.exp(-k / 10) if wiggle else 0
+        puppet(app, f, pos, rot=(rot[0], rot[1], rot[2] + wig), sc=(1.32, sq, 1.32), arms=SPREAD[0], legs=((0, 32 + 10 * math.sin(k * 0.7), 0), (0, -32 - 10 * math.sin(k * 0.7 + 1), 0)), breathe=False)
+    hit_fx(f_hit, point)
+
 # 01 hook: YouTube already flying into the dome, bounces off on frame 3
 a, b = fr["01_hook"]
 vis(VID[0], a, True)
-hit = on_dome((0.38, -0.85, 0.38), 0.36)
-bounce_v3(VID, a + 20, hit + Vector((3.2, -2.4, 2.6)), hit, hit + Vector((2.2, -2.6, 1.6)), a, b, spin=-540)
+hit = on_dome((0.35, -0.93, 0.12), 0.0)
+P_PEEK0, P_PEEK1, P_RUN1 = Vector((4.4, -5.7, 0.12)), Vector((3.4, -5.7, 0.12)), Vector((2.4, -5.75, 0.12))
+for f in range(a, a + 44):
+    t = f - a
+    if t < 12:                                         # peeks in from the edge, leaning, one hand up on the "wall" of the frame
+        u = ease3(t / 12); p = P_PEEK0.lerp(P_PEEK1, u)
+        puppet(VID, f, p, rot=(0, -22 * (1 - u) - 8, -25), arms=((0, 0, 110), (0, 0, -20)))
+    elif t < 20:                                       # notices the globe: a surprised take, stretches up, arms fly up
+        u = (t - 12) / 8; pop = math.sin(min(1, u * 1.6) * math.pi)
+        puppet(VID, f, P_PEEK1 + Vector((0, 0, 0.18 * pop)), rot=(-8 * pop, 0, -25 - 10 * u), sc=(1 - 0.12 * pop, 1, 1 + 0.2 * pop), arms=((0, 0, 140 * pop + 20), (0, 0, -140 * pop - 20)))
+    elif t < 26:                                       # anticipation: crouch and lean back, arms swing back
+        u = ease3((t - 20) / 6)
+        puppet(VID, f, P_PEEK1, rot=(-14 * u, 0, -35 - 45 * u), sc=(1 + 0.16 * u, 1, 1 - 0.22 * u), arms=((-60 * u, 0, 15), (-60 * u, 0, -15)), legs=((-20 * u, 0, 0), (-20 * u, 0, 0)))
+    elif t < 38:                                       # runs at it: leaning in, fast legs, little bounce
+        u = (t - 26) / 12; p = P_PEEK1.lerp(P_RUN1, u); p.z += 0.07 * abs(math.sin(t * 0.8))
+        arms, legs = run_limbs(t, 0.85, 55)
+        puppet(VID, f, p, rot=(16, 0, face_to(P_RUN1 - P_PEEK1)), sc=(0.96, 1, 1.05), arms=arms, legs=legs)
+    else:                                              # leaps (arc) at the glass, stretched, arms forward
+        u = (t - 38) / 6; p = P_RUN1.lerp(hit, u); p.z += 0.55 * math.sin(u * math.pi)
+        puppet(VID, f, p, rot=(30 * u, 0, face_to(hit - P_RUN1)), sc=(0.85, 1, 1.22), arms=((95, 0, 15), (95, 0, -15)), legs=((-40, 0, 0), (-25, 0, 0)), breathe=False)
+splat(VID, a + 44, b, hit, slide_from=6, slide_k=0.004)
 # 02-03 Locky paints; 03 is an insert (brush on canvas)
 a, b = fr["02_locky"]; vis(VID[0], a, False)
 # 04 Plan A: the window — YouTube hops in from the right (camera low, tracking), leaps at the window, bounces
 a, b = fr["04_window"]; vis(VID[0], a, True)
-hop_walk(VID, a, a + 28, (9.6, WIN["y"] - 0.7, 0.12), (6.0, WIN["y"] - 0.35, 0.12), hops=4, face=70)
-hitw = on_dome((1, -0.08, 0.2), 0.36)
-kf(VID[0], a + 32, loc=(5.9, WIN["y"] - 0.3, 0.05), rot=(0, 0, 70), scale=(1.1, 1, 0.85))          # anticipation crouch
-bounce_v3(VID, a + 40, (5.9, WIN["y"] - 0.3, 0.05), hitw, (8.9, -1.3, 0.12), a + 34, b, spin=-300, rot0=(0, 0, 70), power=0.5)   # lands in frame
+hitw = on_dome((1, -0.08, 0.2), 0.0)
+S0, S1 = Vector((9.6, WIN["y"] - 0.7, 0.12)), Vector((6.35, WIN["y"] - 0.4, 0.12))
+for f in range(a, a + 42):
+    t = f - a
+    if t < 24:                                         # sneaks on tiptoe like a cartoon burglar
+        u = t / 24; p = S0.lerp(S1, u); p.z += 0.06 * abs(math.sin(t * 0.42))
+        arms, legs = sneak_limbs(t)
+        puppet(VID, f, p, rot=(10, 0, 70 + 6 * math.sin(t * 0.21)), sc=(1.04, 1, 0.94), arms=arms, legs=legs)
+    elif t < 32:                                       # freezes, looks left... right...
+        u = (t - 24) / 8; look = 40 * math.sin(u * math.pi * 2)
+        puppet(VID, f, S1, rot=(0, 0, 70 + look), arms=((60, 0, 30), (60, 0, -30)))
+    elif t < 36:                                       # anticipation
+        u = ease3((t - 32) / 4)
+        puppet(VID, f, S1, rot=(-10 * u, 0, 70 + 40 * u), sc=(1 + 0.18 * u, 1, 1 - 0.25 * u), arms=((-50 * u, 0, 10), (-50 * u, 0, -10)))
+    else:                                              # leap at the window, stretched
+        u = (t - 36) / 6; p = S1.lerp(hitw, u); p.z += 0.5 * math.sin(u * math.pi)
+        puppet(VID, f, p, rot=(25, 0, face_to(hitw - S1)), sc=(0.85, 1, 1.22), arms=((100, 0, 12), (100, 0, -12)), legs=((-45, 0, 0), (-20, 0, 0)), breathe=False)
+splat(VID, a + 42, b, hitw, slide_from=4, slide_k=0.006)
 # 05 focus: back inside (Locky concentrated) — apps hidden
 a, b = fr["05_focus"]; vis(VID[0], a, False)
 # 06-07 Plan B: Instagram parachutes down (seen from below), hits the top of the dome (seen from above)
@@ -1164,6 +1230,10 @@ for f in range(a, f_touch + 1):
     sway = math.sin(t * 2.6)
     kf(SOC[0], f, loc=p_start.lerp(top, u) + Vector((0.18 * sway, 0.05 * math.cos(t * 2.1), 0)), rot=(0, -9 * sway, 4 * math.cos(t * 1.7)))
 hit_fx(f_touch, top)
+for f in range(a, f_touch):                              # hanging from the strings: arms up, legs kicking, little swing
+    kk = math.sin(f * 0.5)
+    kf(SOC[1]["ArmL"], f, rot=(0, 0, 150 + 6 * math.sin(f * 0.3))); kf(SOC[1]["ArmR"], f, rot=(0, 0, -150 - 6 * math.sin(f * 0.3)))
+    kf(SOC[1]["LegL"], f, rot=(35 * kk, 0, 0)); kf(SOC[1]["LegR"], f, rot=(-35 * kk, 0, 0))
 # SPLAT: squashed flat against the glass, stuck there, then slowly slides down the curve
 n_ = (top - DOME_C).normalized()
 q_ = n_.to_track_quat("-Y", "Z"); e_ = q_.to_euler(); rot_s = tuple(math.degrees(x) for x in e_)
@@ -1188,23 +1258,52 @@ for x in [key] + [c for c in key.children_recursive if c is not rays and c.paren
 a, b = fr["08_palette"]; vis(SOC[0], a, False); vis(chute, a, False)
 # 09 Plan C: the basement — TikTok sneaks at snow level, dives at the cellar, bounces, dizzy
 a, b = fr["09_basement"]; vis(CHA[0], a, True)
-hop_walk(CHA, a, a + 30, (-9.3, 0.4, 0.12), (-6.1, 0.1, 0.12), hops=5, height=0.1, face=-55)
-kf(CHA[0], a + 34, loc=(-6.0, 0.1, 0.05), rot=(-15, 0, -55), scale=(1.1, 1, 0.85))
+C0, C1 = Vector((-9.3, 0.4, 0.12)), Vector((-6.1, 0.1, 0.12))
+for f in range(a, a + 35):
+    t = f - a
+    if t < 24:
+        u = t / 24; p = C0.lerp(C1, u); p.z += 0.08 * abs(math.sin(t * 0.38))
+        arms, legs = sneak_limbs(t, 0.38)
+        puppet(CHA, f, p, rot=(12, 0, -55 + 5 * math.sin(t * 0.19)), sc=(1.05, 1, 0.92), arms=arms, legs=legs)
+    elif t < 31:                                       # freezes mid-step and looks straight at us
+        u = (t - 24) / 7
+        puppet(CHA, f, C1, rot=(0, 15 * math.sin(u * 2 * math.pi), -45), sc=(0.97, 1, 1.05), arms=((90, 0, 40), (90, 0, -40)), legs=((-50, 0, 0), (0, 0, 0)))
+    else:
+        u = ease3((t - 31) / 4)
+        puppet(CHA, f, C1 - Vector((0, 0, 0.07 * u)), rot=(-15 * u, 0, -55), sc=(1 + 0.18 * u, 1, 1 - 0.25 * u), arms=((-60 * u, 0, 10), (-60 * u, 0, -10)))
 hitc = on_dome((-1, 0.02, 0.03), 0.38)
-bounce_v3(CHA, a + 40, (-6.0, 0.1, 0.05), hitc, (-7.0, 0.2, 0.12), a + 35, b, spin=-200, rot0=(0, 0, -55), power=0.45)  # lands in frame, dizzy
+bounce_v3(CHA, a + 41, C1 - Vector((0, 0, 0.07)), hitc, (-7.0, 0.2, 0.12), a + 35, b, spin=-200, rot0=(0, 0, -55), power=0.45)
+for f in range(a + 35, b + 1):                         # flails in the air, then sits there wobbling (dizzy)
+    t = f - (a + 41)
+    if t < 22:
+        w = 80 * math.sin(f * 1.1)
+        for ln, v in (("ArmL", (w, 0, 60)), ("ArmR", (-w, 0, -60)), ("LegL", (40 * math.sin(f * 0.9), 0, 0)), ("LegR", (-40 * math.sin(f * 0.9), 0, 0))): kf(CHA[1][ln], f, rot=v)
+    else:
+        for ln, v in (("ArmL", (0, 0, 20 + 10 * math.sin(f * 0.3))), ("ArmR", (0, 0, -20 - 10 * math.sin(f * 0.3))), ("LegL", (-70, 0, 15)), ("LegR", (-70, 0, -15))): kf(CHA[1][ln], f, rot=v)
 st = CHA[2]; vis(st, a + 50, True); kf(st, a + 50, rot=(0, 0, 0)); kf(st, b, rot=(0, 0, 540))
 # 10 confused: the three regroup, look at each other, then up (camera tilts up with their gaze)
 a, b = fr["10_confused"]; vis(st, a, False)
 group = {"AppVideo": (-3.2, -5.6, 0.12), "AppSocial": (-2.25, -6.0, 0.12), "AppChat": (-4.15, -5.85, 0.12)}
 for nm, p in group.items():
     app = APPS[nm]; vis(app[0], a, True); vis(chute, a, False); vis(app[2], a, False)
-    kf(app[0], a, loc=p, rot=(0, 0, 0), scale=1)
-    for ln in ("ArmL", "ArmR", "LegL", "LegR"): kf(app[1][ln], a, rot=(0, 0, 0))
-    kf(app[0], a + 12, rot=(0, 0, 0)); kf(app[0], a + 18, rot=(0, 0, 35 if nm != "AppSocial" else -35))
-    kf(app[0], a + 34, rot=(0, 0, 35 if nm != "AppSocial" else -35)); kf(app[0], a + 42, rot=(-30, 0, 0))
-    kf(app[0], b, loc=p, rot=(-32, 0, 0))
-    for ln in ("ArmL", "ArmR"):
-        kf(app[1][ln], a + 18, rot=(0, 0, 0)); kf(app[1][ln], a + 24, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 34, rot=(0, 0, 60 if ln == "ArmL" else -60)); kf(app[1][ln], a + 42, rot=(0, 0, 0))
+for f in range(a, b + 1):
+    t = f - a
+    for i, (nm, p) in enumerate(group.items()):
+        app = APPS[nm]; lag = i * 3; up = ease3((t - 40 - lag) / 8)          # look-up, staggered
+        lean_back = -28 * up; stretch = 1 + 0.07 * up * (1 - (t - 48 - lag) / 30 if t > 48 + lag else 1)
+        if nm == "AppVideo":                         # scratches its head, head tilting
+            sc_ = math.sin(t * 1.3)
+            arms = ((0, 0, 20), (40 + 20 * sc_, 0, -160)) if 6 < t < 36 else ((0, 0, 20), (0, 0, -20))
+            rot = (lean_back, 10 * math.sin(t * 0.15), 10 * math.sin(t * 0.12))
+        elif nm == "AppSocial":                      # shrugs twice: arms out, body bobs down
+            sh = max(0.0, math.sin((t - 8) * 0.25)) if 8 < t < 40 else 0
+            arms = ((0, 0, 70 * sh + 10), (0, 0, -70 * sh - 10)); rot = (lean_back, 0, -25 * sh)
+        else:                                        # looks at the others, taps its foot
+            look = 35 * math.sin(t * 0.14) if t < 40 else 0
+            arms = ((0, 0, 15), (0, 0, -15)); rot = (lean_back, 0, look)
+        if up > 0: arms = ((0, 0, 40 * up + 15), (0, 0, -40 * up - 15))
+        tap = (-25 * max(0.0, math.sin(t * 0.9)), 0, 0) if nm == "AppChat" and t < 40 else (0, 0, 0)
+        puppet(app, f, p, rot=rot, sc=(1.0, 1, stretch), arms=arms, legs=(tap, (0, 0, 0)))
 # 11 key: spins like a tree-top star, rays bloom, the dome pulses with it
 a, b = fr["11_key"]
 for n_ in APPS: vis(APPS[n_][0], a, False)
@@ -1219,10 +1318,11 @@ for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.22)), ("AppSocial", (0.
     app = APPS[nm]; vis(app[0], a, True)
     kf(app[0], a, loc=p, rot=(-90, 0, (i - 1) * 12), scale=1)
     vis(chute, a, False); vis(app[2], a, False)
-    for k_ in range(0, S.frame_end - a + 2, 4):
-        up = (k_ // 8) % 2
-        for ln, sg in (("ArmL", 1), ("ArmR", -1)): kf(app[1][ln], a + k_, rot=(0, 0, sg * (55 if up else 5)))
-        for ln, sg in (("LegL", 1), ("LegR", -1)): kf(app[1][ln], a + k_, rot=(0, sg * (25 if up else 3), 0))
+    for k_ in range(0, S.frame_end - a + 2, 2):
+        fl = 0.5 + 0.5 * math.sin(k_ * 0.32 + i * 0.9)          # smooth snow-angel flap, each app with its own rhythm
+        for ln, sg in (("ArmL", 1), ("ArmR", -1)): kf(app[1][ln], a + k_, rot=(0, 0, sg * (8 + 60 * fl)))
+        for ln, sg in (("LegL", 1), ("LegR", -1)): kf(app[1][ln], a + k_, rot=(0, sg * (4 + 26 * fl), 0))
+        kf(app[0], a + k_, loc=p, rot=(-90, 0, (i - 1) * 12 + 5 * math.sin(k_ * 0.16 + i)))
     kf(app[0], S.frame_end, loc=p, rot=(-90, 0, (i - 1) * 12))
 
 # snow-angel imprints where the three apps lie (13): body + swept wing fans + leg fan
