@@ -1405,8 +1405,8 @@ cams["04_window"] = camera("Cam04", (10.4, -3.4, 0.55), (8.6, -0.6, 0.5), lens=3
 a, b = fr["04_window"]
 move(cams["04_window"], a, a + 28, (10.4, -3.4, 0.55), (8.4, -4.6, 0.8), (8.6, -0.6, 0.5), (6.2, -0.4, 0.7))      # low tracking
 move(cams["04_window"], a + 28, b, (8.4, -4.6, 0.8), (8.0, -6.0, 1.7), (6.2, -0.4, 0.7), (5.1, -0.2, 1.3))      # rise to the window + hit
-cams["05_focus"] = camera("Cam05", LK + Vector((-2.7, -1.2, 1.0)), LK + Vector((0.0, 0, 0.72)), lens=42, fstop=2.8)
-move(cams["05_focus"], *fr["05_focus"], LK + Vector((-2.7, -1.2, 1.0)), LK + Vector((-2.35, -1.05, 0.95)))      # medium close-up, face on the upper third
+cams["05_focus"] = camera("Cam05", LK + Vector((-1.05, -0.85, 1.32)), LK + Vector((0.0, 0, 0.78)), lens=34, fstop=2.8)
+move(cams["05_focus"], *fr["05_focus"], LK + Vector((-1.05, -0.85, 1.32)), LK + Vector((-0.9, -0.72, 1.28)))    # from the canvas side, over its top edge: his focused face      # medium close-up, face on the upper third
 cams["06_chute_low"] = camera("Cam06", (4.6, -5.6, 1.4), (0.6, 0.1, 7.5), lens=24, fstop=5.6, focus=SOC[0])
 move(cams["06_chute_low"], *fr["06_chute_low"], (4.6, -5.6, 1.4), (4.4, -5.4, 1.6), (0.6, 0.1, 8.0), (0.5, 0.1, 6.6))
 cams["07_chute_top"] = camera("Cam07", (3.6, -6.8, 8.8), (0.8, 0.1, 5.0), lens=40, fstop=4.0)
@@ -1430,7 +1430,7 @@ move(cams["12_reveal"], *fr["12_reveal"], _c12a, _c12b)
 cams["13_angels"] = camera("Cam13", (0.45, -6.65, 7.6), (0.45, -6.6, 0.1), lens=40, fstop=4.0)
 move(cams["13_angels"], fr["13_angels"][0], S.frame_end, (0.45, -6.65, 6.6), (0.45, -6.65, 7.8))      # apps centred, slow pull-out
 # top view of the angels: keep the globe's black base out of the frame
-for _o in [o for o in S.objects if o.name.startswith(("GlobeBase", "GlobeLip", "BrassTrim", "BaseBolt", "Dome"))]:
+for _o in [o for o in S.objects if o.name.startswith(("GlobeBase", "GlobeLip", "BrassTrim", "BaseBolt", "Dome", "Picket", "FenceRail", "Stone", "Bush"))]:
     _o.hide_render = False; _o.keyframe_insert("hide_render", frame=0)
     _o.hide_render = True; _o.keyframe_insert("hide_render", frame=fr["13_angels"][0])
 cams["14_end"] = cams["13_angels"]
