@@ -8,8 +8,9 @@ A = sys.argv[sys.argv.index("--") + 1:]
 OUT = A[0]; ONLY = set(A[1:]); os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 # apply the ligne-claire look (toon_style with no frames to render)
-sys.argv = [sys.argv[0], "--", "ligne", "/tmp/unused_", "100"]
+_OUT = OUT; sys.argv = [sys.argv[0], "--", "ligne", "/tmp/unused_", "100"]
 exec(compile(open(os.path.join(HERE, "toon_style.py")).read(), "toon_style.py", "exec"))
+OUT = _OUT
 S = bpy.context.scene
 S.render.film_transparent = True
 S.render.image_settings.file_format = "PNG"; S.render.image_settings.color_mode = "RGBA"
@@ -60,6 +61,7 @@ meta["ext_chimney"] = project(EXT, [bpy.data.objects["Chimney"].matrix_world.tra
 from mathutils import Vector as V
 DC, DR = V((0, 0, 0.6)), 5.2
 meta["ext_dome"] = project(EXT, [DC + V((0, 0, DR)), DC + V((-DR, 0, 0)), DC + V((DR, 0, 0)), DC], (1350, 2400))
+json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"), indent=1)
 # ---- interior: room without Locky/easel, easel back and front, Locky poses (larger, for close-ups)
 INT = cam_at("Cam02", fr0 := int(bpy.data.scenes[0].timeline_markers["02_locky"].frame))
 INT.data = INT.data.copy(); INT.data.dof.use_dof = False
