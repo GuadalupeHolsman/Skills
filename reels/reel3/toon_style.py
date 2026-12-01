@@ -1,0 +1,93 @@
+"""Reel 3 · 2D look: turns the built 3D scene into a drawn/cel-shaded film (EEVEE + Freestyle ink).
+blender -b reel3.blend -P toon_style.py -- STYLE OUT_PREFIX PCT FRAME [FRAME ...]
+STYLE: cel (cartoon: 3 hard bands, bold ink) | gouache (painted: soft 2 bands, thin coloured ink)
+"""
+import bpy, sys, math
+A = sys.argv[sys.argv.index("--") + 1:]
+STYLE, OUT, PCT = A[0], A[1], int(A[2]); FRAMES = [int(x) for x in A[3:]]
+S = bpy.context.scene
+
+def src_color(nt, bs):
+    """Whatever feeds the BSDF's base colour (texture or value) -> (socket or None, default rgba)."""
+    for name in ("Base Color", "Color"):
+        if name in bs.inputs:
+            i = bs.inputs[name]
+            return (i.links[0].from_socket if i.is_linked else None), tuple(i.default_value)
+    return None, (0.8, 0.8, 0.8, 1)
+
+BANDS = {
+    "cel":     [(0.0, (0.42, 0.45, 0.62)), (0.18, (0.72, 0.72, 0.82)), (0.5, (1.0, 1.0, 1.0))],
+    "gouache": [(0.0, (0.55, 0.55, 0.72)), (0.32, (1.0, 0.98, 0.95))],
+}
+SKIP = ("Dome", "ChimneySmoke", "KeyHalo", "Smoke", "Painting", "PaintingInsert", "KeyArt", "FramedArt")
+def toonify(m):
+    if not m or not m.use_nodes or m.name.startswith(SKIP): return
+    nt = m.node_tree; out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if not out or not out.inputs["Surface"].is_linked: return
+    bs = next((n for n in nt.nodes if n.type in ("BSDF_PRINCIPLED", "BSDF_DIFFUSE")), None)
+    if bs is None: return                                   # pure emission (bulbs, fire, stars): keep
+    col_sock, col_val = src_color(nt, bs)
+    glossy = bs.type == "BSDF_PRINCIPLED" and bs.inputs["Roughness"].default_value < 0.35 and not bs.inputs["Roughness"].is_linked
+    dif = nt.nodes.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (1, 1, 1, 1)
+    if "Normal" in bs.inputs and bs.inputs["Normal"].is_linked: nt.links.new(bs.inputs["Normal"].links[0].from_socket, dif.inputs["Normal"])
+    s2r = nt.nodes.new("ShaderNodeShaderToRGB"); nt.links.new(dif.outputs[0], s2r.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(s2r.outputs["Color"], bw.inputs[0])
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); cr = ramp.color_ramp
+    cr.interpolation = "CONSTANT" if STYLE == "cel" else "EASE"
+    bands = BANDS[STYLE]
+    cr.elements[0].position, cr.elements[0].color = bands[0][0], bands[0][1] + (1,)
+    cr.elements[1].position, cr.elements[1].color = bands[-1][0], bands[-1][1] + (1,)
+    for pos, c in bands[1:-1]:
+        e = cr.elements.new(pos); e.color = c + (1,)
+    nt.links.new(bw.outputs[0], ramp.inputs["Fac"])
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs[0].default_value = 1.0
+    if col_sock: nt.links.new(col_sock, mul.inputs[6])
+    else: mul.inputs[6].default_value = col_val
+    nt.links.new(ramp.outputs["Color"], mul.inputs[7])
+    last = mul.outputs[2]
+    if glossy:                                              # crisp cartoon highlight
+        gl = nt.nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.15
+        s2 = nt.nodes.new("ShaderNodeShaderToRGB"); nt.links.new(gl.outputs[0], s2.inputs[0])
+        b2 = nt.nodes.new("ShaderNodeRGBToBW"); nt.links.new(s2.outputs["Color"], b2.inputs[0])
+        th = nt.nodes.new("ShaderNodeMath"); th.operation = "GREATER_THAN"; th.inputs[1].default_value = 0.6; nt.links.new(b2.outputs[0], th.inputs[0])
+        add = nt.nodes.new("ShaderNodeMix"); add.data_type = "RGBA"; add.blend_type = "MIX"
+        nt.links.new(th.outputs[0], add.inputs[0]); nt.links.new(last, add.inputs[6]); add.inputs[7].default_value = (1, 0.98, 0.94, 1)
+        last = add.outputs[2]
+    em = nt.nodes.new("ShaderNodeEmission"); nt.links.new(last, em.inputs["Color"])
+    if "Alpha" in bs.inputs and bs.inputs["Alpha"].is_linked:     # decals (Locky's eyes and mouth) keep their cut-out
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(bs.inputs["Alpha"].links[0].from_socket, mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+        nt.links.new(mx.outputs[0], out.inputs["Surface"]); return
+    # keep any glow the material had (bulbs mixed in, snow glints) by adding the original emission strength 0
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+
+for m in bpy.data.materials: toonify(m)
+# fewer, flatter lights read better in 2D; boost practicals a touch
+S.render.engine = "BLENDER_EEVEE"
+ee = S.eevee; ee.taa_render_samples = 16
+for attr, val in (("use_gtao", False), ("use_bloom", False), ("use_shadows", True), ("use_raytracing", False)):
+    if hasattr(ee, attr): setattr(ee, attr, val)
+S.view_settings.view_transform = "Standard"; S.view_settings.look = "None"
+S.render.use_motion_blur = False
+# ink: Freestyle, only on things that should be drawn (not the snow field, sky dome glass, far forest, smoke)
+NO_INK = ("SnowField", "SnowGroundFar", "FarPine", "BackPine", "Dome", "SmokePlume", "Spark", "Ray", "KeyHalo", "Smoke", "WallFairy", "Bulb", "Flame")
+ink = bpy.data.collections.new("Ink"); S.collection.children.link(ink)
+for o in S.objects:
+    if o.type == "MESH" and not o.name.startswith(NO_INK): ink.objects.link(o)
+S.render.use_freestyle = True; S.render.line_thickness_mode = "RELATIVE"
+vl = S.view_layers[0]; vl.use_freestyle = True
+fs = vl.freestyle_settings; fs.crease_angle = math.radians(120)
+ls = fs.linesets[0] if fs.linesets else fs.linesets.new("Ink")
+ls.select_by_collection = True; ls.collection = ink; ls.select_by_visibility = True
+ls.select_silhouette = True; ls.select_border = True; ls.select_crease = STYLE == "cel"; ls.select_external_contour = True
+lst = ls.linestyle or bpy.data.linestyles.new("InkStyle"); ls.linestyle = lst
+lst.color = (0.12, 0.07, 0.08) if STYLE == "cel" else (0.22, 0.14, 0.2)
+lst.thickness = 2.2 if STYLE == "cel" else 1.3
+lst.alpha = 1.0 if STYLE == "cel" else 0.75
+t = lst.thickness_modifiers.new("taper", "ALONG_STROKE"); t.mapping = "CURVE"; t.value_min, t.value_max = 0.4, 1.3
+n = lst.geometry_modifiers.new("wobble", "SPATIAL_NOISE"); n.amplitude = 1.2 if STYLE == "cel" else 2.0; n.scale = 18; n.octaves = 2
+for f in FRAMES:
+    S.frame_set(f)
+    S.camera = [m for m in sorted(S.timeline_markers, key=lambda m: m.frame) if m.frame <= f][-1].camera
+    S.render.resolution_percentage = PCT
+    S.render.filepath = f"{OUT}{STYLE}_{f:04d}.png"; bpy.ops.render.render(write_still=True)
