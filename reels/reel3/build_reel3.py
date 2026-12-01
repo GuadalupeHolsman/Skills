@@ -1003,7 +1003,7 @@ def make_app(name, mat, icon):
     rrect(name + "_Body", TS, TS, 0.2237 * TS, TT, mat, loc=(0, 0, 0.58), parent=root, bevel=0.012)
     im = icon_mat(name + "_IconArt", os.path.join(ASSETS, f"icon_{icon}.png"))
     rrect(name + "_Icon", TS - 0.004, TS - 0.004, 0.2237 * TS - 0.002, 0.0, im, loc=(0, -TT / 2 - 0.002, 0.58), parent=root)
-    rrect(name + "_IconBack", TS - 0.004, TS - 0.004, 0.2237 * TS - 0.002, 0.0, im, loc=(0, TT / 2 + 0.002, 0.58), parent=root).rotation_euler = (0, 0, math.pi)
+    # (v13) no icon on the back: the back is plain body colour, so front/back read at a glance
     band = rrect(name + "_Bandana", TS + 0.03, 0.14, 0.05, TT + 0.03, M["black"], loc=(0, 0, 0.88), parent=root, bevel=0.01)
     for k, (dx, dz, rot) in enumerate(((0.07, 0.03, 35), (0.12, -0.05, -20))):     # knot tails flapping at the back-left
         box(name + f"_Knot{k}", (0.2, 0.02, 0.06), (-TS / 2 - 0.04 - dx, TT / 2, 0.88 + dz), M["black"], bevel=0.008, rot=(0, math.radians(rot), math.radians(-25)), parent=root)
