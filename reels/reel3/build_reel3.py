@@ -869,7 +869,7 @@ point("WindowSpill", (HW + 0.4, WIN["y"], WIN["z"]), 25, "#FFC46B", radius=0.4)
 FIR = bpy.data.objects.new("PineProto", PINE_SNOW); FIR_H = 1.0
 for i, (x, y, h, rz) in enumerate(((-5.2, 3.6, 3.4, 0), (-4.2, 4.6, 2.6, 70), (5.0, 3.8, 3.6, 140), (5.9, 2.4, 2.4, 200), (-6.1, 1.2, 2.2, 260),
                                    (4.2, 4.8, 2.5, 310), (-8.5, 6.5, 4.2, 30), (8.8, 7.0, 4.5, 100), (0.5, 9.5, 5.0, 170), (-3.0, 10.5, 4.6, 230),
-                                   (4.0, 11.0, 4.8, 290), (-11.0, 3.0, 4.0, 15), (11.5, 2.5, 3.8, 80)))):
+                                   (4.0, 11.0, 4.8, 290), (-11.0, 3.0, 4.0, 15), (11.5, 2.5, 3.8, 80))):
     t = link(bpy.data.objects.new(f"Pine{i}", FIR.data)); t.location = (x, y, 0.05); t.rotation_euler = (0, 0, math.radians(rz)); t.scale = (h / FIR_H,) * 3
 for i in range(46):                                   # forest wall behind the globe
     a_ = random.uniform(0.15, math.pi - 0.15); r_ = random.uniform(6.5, 13); h_ = random.uniform(3.8, 7.5)
@@ -1405,8 +1405,12 @@ _cc = EM @ Vector((0, -0.09, CAN_Z)); _cc = (_cc + R0 + _pp * 0.38 + Vector((0, 
 _c12a = Vector((1.05, -2.9, 1.15)); _c12b = Vector((1.15, -3.2, 1.2))
 cams["12_reveal"] = camera("Cam12", _c12a, _cc, lens=30, fstop=2.8)
 move(cams["12_reveal"], *fr["12_reveal"], _c12a, _c12b)
-cams["13_angels"] = camera("Cam13", (0.45, -7.25, 9.0), (0.45, -7.2, 0.1), lens=44, fstop=4.0)
-move(cams["13_angels"], fr["13_angels"][0], S.frame_end, (0.45, -7.25, 9.0), (0.45, -7.25, 7.4))
+cams["13_angels"] = camera("Cam13", (0.45, -6.65, 7.6), (0.45, -6.6, 0.1), lens=40, fstop=4.0)
+move(cams["13_angels"], fr["13_angels"][0], S.frame_end, (0.45, -6.65, 6.6), (0.45, -6.65, 7.8))      # apps centred, slow pull-out
+# top view of the angels: keep the globe's black base out of the frame
+for _o in [o for o in S.objects if o.name.startswith(("GlobeBase", "GlobeLip", "BrassTrim", "BaseBolt"))]:
+    _o.hide_render = False; _o.keyframe_insert("hide_render", frame=0)
+    _o.hide_render = True; _o.keyframe_insert("hide_render", frame=fr["13_angels"][0])
 cams["14_end"] = cams["13_angels"]
 for n_, (a, b) in fr.items():
     m = S.timeline_markers.new(n_, frame=a); m.camera = cams[n_][0]
