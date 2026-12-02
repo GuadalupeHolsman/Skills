@@ -183,13 +183,13 @@ ACTION: The three burglars gesture to each other, confused and frustrated, then 
 **Imagen:**
 ```
 High-end 3D animated Christmas movie style (Pixar / Illumination quality), soft clay-like materials, cozy cinematic lighting, vertical 9:16. Use the attached reference images. LOCKY: keep him EXACTLY as in the attached Locky image, do not change anything about him. THE APPS: keep them exactly as in the attached app sheet: three rounded-cube app-icon burglars (YouTube red, Instagram gradient, TikTok black), logo only on the front, black bandana, no eyes, no face, 99+ badge. SETTING: keep the glass dome, cabin and the key card on top of the dome exactly as in the attached environment sheet. No text, no captions, no watermarks.
-SHOT: The key card (black background, golden key, exactly as in the attached key image) on the very top of the glass dome, glowing warmly, a soft golden glow flowing from the key down over the dome glass, snow falling, starry sky behind. Low angle from inside the dome looking up, hero shot.
+SHOT: The key card (black card with rounded corners and white logo, exactly as in the attached key image) on the very top of the glass dome, glowing warmly, a soft warm glow flowing from the key card down over the dome glass, snow falling, starry sky behind. Low angle from inside the dome looking up, hero shot.
 ```
 
 **Video:**
 ```
 Keep every character and the setting exactly as in the start image; do not redesign anything. Locky must not change. High-end 3D animated movie quality, smooth natural motion, vertical 9:16. 
-ACTION: The key card glows brighter, a soft magical golden shimmer pulses out of it and ripples down across the whole dome glass, revealing that the key is what creates the dome; snowflakes sparkle in the light. Slow orbit around the key card.
+ACTION: The key card glows brighter, a soft magical warm shimmer pulses out of it and ripples down across the whole dome glass, revealing that the key is what creates the dome; snowflakes sparkle in the light. Slow orbit around the key card.
 ```
 
 ### Escena 11 · El cuadro (20.5–22)
@@ -250,7 +250,7 @@ No characters, no text, no watermarks.
 World design sheet, premium 3D animated Christmas movie style (Pixar / Illumination quality), night, vertical 9:16.
 A snowy little world covered by a big, clear, invisible-looking glass dome on top (only a transparent dome arching over the scene, with subtle reflections on the glass). It is NOT a glass dome toy: no base, no stand, no water, it does not shake or turn. The snowy ground simply continues to the edge of the dome.
 Under the dome: a cozy two-storey wooden log cabin with a thick snowy roof and icicles, a crooked stone chimney with soft grey smoke, green wooden shutters, multicolour Christmas bulbs along the roof, a big wreath with a red bow on the front door.
-On the very top of the dome, outside the glass at its highest point, stands the key: use the attached key image EXACTLY. It is a card with a black background and the golden key design on it, exactly the same shape, proportions and design as the attached image, do not change it. The key card is what creates and powers the dome: a soft golden glow flows from the key down over the glass, as if the dome is projected by it.
+On the very top of the dome, outside the glass at its highest point, stands the key: use the attached key image EXACTLY. It is a black card with rounded corners and the white logo on it, exactly the same shape, proportions and design as the attached image, do not change it. The key card is what creates and powers the dome: a soft warm glow flows from the key card down over the glass, as if the dome is projected by it.
 Through the big warm front windows we can see inside the cabin: a stone fireplace with a crackling fire and stockings, a decorated Christmas tree with multicolour lights, a red rug and a wooden painting easel with a canvas. Small warm 90s family Christmas movie easter eggs visible through the windows: a staircase with two paint cans hanging from ropes, toy cars on the floor by the door, an old box TV glowing with a black-and-white movie, and in one upstairs window, silhouettes of cardboard party figures and a mannequin behind the curtain as if a party is going on.
 Outside: a toy zip-line rope from an upstairs window to a snowy treehouse, a wooden sled leaning by the door, a small basement window glowing orange from an old furnace, footprints in the snow, snowy pine trees, soft deep snow, a little wooden fence, deep blue starry sky with a big moon seen through the dome.
 Show: 1) the whole dome world, 2) the cabin closer in front three-quarter view, 3) a close view of the front window showing the cozy interior. No characters, no text, no watermarks.
