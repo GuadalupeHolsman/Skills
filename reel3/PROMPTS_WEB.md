@@ -28,7 +28,7 @@
 ```
 Use the start frame and the attached reference images as the only reference: the app character sheet and the environment sheet. Keep every character and the world exactly as in the references; do not redesign anything. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot, smooth natural motion. No text, no captions, no watermarks.
 
-SCENE: Night. Continue exactly from the start frame. The whole snowy world under the big clear glass dome: the cozy log cabin glowing warm inside, multicolour bulbs on the roof, chimney smoke, snowy pines, the treehouse, and the orange key card standing on the very top of the dome, softly glowing. Deep blue starry sky with a big moon, gentle snowfall. The top quarter of the frame stays calm sky (space for a title).
+SCENE: Night. Continue exactly from the start frame. The whole snowy world under the big clear glass dome: the cozy log cabin glowing warm inside, multicolour bulbs on the roof, chimney smoke, snowy pines, the treehouse, and the orange glowing card standing on the very top of the dome, softly glowing. Deep blue starry sky with a big moon, gentle snowfall. The top quarter of the frame stays calm sky (space for a title).
 
 CHARACTERS IN THIS SHOT: the three app burglars, OUTSIDE the dome, in the foreground snow near the wooden fence, bottom right, small in frame: rounded-cube app icons exactly as in the character sheet (YouTube red with white play logo, Instagram purple-orange gradient with camera logo, TikTok black with note logo), logo only on the front, black burglar bandana, no eyes, no face, red "99+" badge, short black arms with round white hands, short black legs. Locky does not appear.
 
@@ -215,15 +215,15 @@ LIGHT & MOOD: cool moonlight, warm light from the cabin through the glass; at th
 - **Referencias:** escenario_sheet.png (hoja escenario)
 
 ```
-Use the attached image as the only reference: the environment sheet, including the orange key card. Keep the world and the key card exactly as in the reference (same shape, colour and white Locky-with-pencil drawing); do not redesign anything. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
+Use the attached image as the only reference: the environment sheet, including the orange glowing card. Keep the world and the orange card exactly as in the reference (same shape, colour and white Locky-with-pencil drawing); do not redesign anything. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
 
-SCENE: the key card standing on the very top of the glass dome, seen from below, looking up along the curved glass. Starry deep blue sky and the moon behind, snow falling.
+SCENE: the orange card standing on the very top of the glass dome, seen from below, looking up along the curved glass. Starry deep blue sky and the moon behind, snow falling.
 
 CHARACTERS IN THIS SHOT: none.
 
-ACTION: the key card glows brighter and brighter; a soft magical warm shimmer pulses out of it and ripples down across the whole dome glass like a wave of light, showing that the key is what creates and protects the dome. Snowflakes sparkle as they pass through the light.
+ACTION: the orange card glows brighter and brighter; a soft magical warm shimmer pulses out of it and ripples down across the whole dome glass like a wave of light, showing that the card is what creates and protects the dome. Snowflakes sparkle as they pass through the light.
 
-CAMERA: low angle hero shot, slow orbit around the key card.
+CAMERA: low angle hero shot, slow orbit around the orange card.
 
 LIGHT & MOOD: magical warm golden glow against the cool night. Wonder, "aha" moment.
 ```
@@ -244,7 +244,7 @@ SCENE: inside the cozy cabin by the fireplace and the Christmas tree.
 
 CHARACTERS IN THIS SHOT: only Locky, standing next to the easel, full body, facing the camera.
 
-ACTION: Locky turns the easel around towards the camera, proudly revealing the finished painting: a cute painting of the cabin under the dome with the orange key card glowing on top. Then Locky gives a happy wink and a small joyful bounce.
+ACTION: Locky turns the easel around towards the camera, proudly revealing the finished painting: a cute painting of the cabin under the dome with the orange glowing card glowing on top. Then Locky gives a happy wink and a small joyful bounce.
 
 CAMERA: medium shot, slight push-in towards Locky and the painting.
 
