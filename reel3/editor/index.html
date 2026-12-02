@@ -11,6 +11,7 @@
    LAYOUT laptop: preview left, inspector + library right, timeline full width below; phone: stacked */
 :root{color-scheme:dark;--bg:#151210;--panel:#211c19;--line:#3a322d;--ink:#f4ede6;--mute:#b5aaa0;--acc:#ff6a3d;--apps:#e0393b;--locky:#4a5cff;--none:#d9a441}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink)}
 body{font:15px/1.5 Archivo,system-ui,sans-serif;margin:0;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
@@ -43,10 +44,26 @@ select,textarea,input[type=text]{font:16px Archivo,sans-serif;color:var(--ink);b
 textarea{min-height:64px;resize:vertical}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;text-align:left;min-height:64px}
-.item video{width:44px;height:78px;object-fit:cover;border-radius:6px;background:#000}
-.item span{font-size:13px;line-height:1.3}
-.item small{display:block;color:var(--mute)}
+.lib{grid-template-columns:minmax(0,1fr)}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.item video{width:72px;height:128px;object-fit:cover;border-radius:6px;background:#000}
+.meta{display:grid;gap:4px;align-content:start}
+.meta strong{font-size:14px}
+.meta small{color:var(--mute);font-size:13px;line-height:1.35}
+.ib{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.ib button{min-height:36px;padding:0 12px;font-size:14px}
+.badge{justify-self:start;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.badge.ok{background:#1f4d2e;color:#9be6b2}.badge.mid{background:#4d3d14;color:#f5d27a}.badge.bad{background:#4d1d1a;color:#ff9b85}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-bottom:10px}
+.chip{min-height:48px;padding:4px 0;display:grid;place-items:center;line-height:1.1;border-radius:8px}
+.chip b{font-size:16px}.chip small{font-size:11px;color:var(--mute);font-weight:500}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#1a0d08}.chip.on small{color:#1a0d08}
+.chip.empty{opacity:.55}
+.only{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:10px}
+.only input{width:18px;height:18px;accent-color:var(--acc)}
+.scn{margin:0 0 4px;font-weight:700}
+.none{color:var(--mute);margin:0}
+.side .card:last-child{max-height:min(78vh,760px);overflow:auto}
 .tl{margin-top:24px}
 .tlhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .tlhead h2{font-size:17px;margin:0}
@@ -113,7 +130,9 @@ body.dragging,body.dragging *{cursor:ew-resize!important;user-select:none}
         </div>
       </div>
       <div class="card">
-        <h2>Biblioteca de tomas</h2>
+        <h2>Tomas por escena</h2>
+        <div class="chips" id="chips" role="tablist" aria-label="Escenas"></div>
+        <label class="only"><input type="checkbox" id="hideNo"> Ocultar descartadas</label>
         <div class="lib" id="lib"></div>
         <div class="key"><span><i style="background:var(--apps)"></i>apps</span><span><i style="background:var(--locky)"></i>Locky</span><span><i style="background:var(--none)"></i>sin personajes</span></div>
       </div>
@@ -174,13 +193,37 @@ function renderInsp(){
   if(document.activeElement!==$('tx'))$('tx').value=c.text||'';
   $('left').disabled=sel===0;$('right').disabled=sel===tl.length-1;
 }
+let scn=1,prev=false;
+const VERD={ok:['Sirve','ok'],dudosa:['Dudosa','mid'],no:['Descartada','bad']};
+try{scn=+localStorage.getItem('r3scene')||1}catch(e){}
 function renderLib(){
+  const hide=$('hideNo').checked;
+  const used=new Set(tl.map(c=>c.lib));
+  $('chips').innerHTML='';
+  GUION.forEach(g=>{const n=lib.filter(l=>l.scene===g[0]).length,ok=lib.filter(l=>l.scene===g[0]&&l.verdict==='ok').length;
+    const b=document.createElement('button');b.className='chip'+(g[0]===scn?' on':'')+(n?'':' empty');b.setAttribute('role','tab');b.setAttribute('aria-selected',g[0]===scn);
+    b.title=g[1];b.innerHTML=`<b>${g[0]}</b><small>${n?ok+'/'+n:'—'}</small>`;
+    b.onclick=()=>{scn=g[0];try{localStorage.setItem('r3scene',scn)}catch(e){}renderLib()};$('chips').appendChild(b)});
   const box=$('lib');box.innerHTML='';
-  lib.forEach(l=>{const b=document.createElement('button');b.className='item';b.title='Agregar al final';
-    const vid=document.createElement('video');vid.muted=true;vid.preload='metadata';if(/^(https:|\/_blob\/)/.test(l.url))vid.src=l.url+'#t=1';
-    const s=document.createElement('span');s.textContent=l.label;const sm=document.createElement('small');sm.textContent=fmt(l.dur)+'s · + agregar';s.appendChild(sm);
-    b.append(vid,s);b.onclick=()=>{tl.push({lib:l.id,in:0,out:l.dur,speed:1,text:''});select(tl.length-1);changed()};box.appendChild(b)});
+  const g=GUION[scn-1];
+  const head=document.createElement('p');head.className='scn';head.textContent=`Escena ${g[0]} · ${g[1]} · en el guion dura ${fmt(g[3]-g[2])}s`;box.appendChild(head);
+  const items=lib.filter(l=>l.scene===scn&&!(hide&&l.verdict==='no'));
+  if(!items.length){const p=document.createElement('p');p.className='none';p.textContent=lib.some(l=>l.scene===scn)?'Solo hay tomas descartadas. Desmarcá el filtro para verlas.':'Todavía no hay tomas de esta escena. Generala en Higgsfield y avisame.';box.appendChild(p);return}
+  items.forEach(l=>{const card=document.createElement('div');card.className='item';
+    const vid=document.createElement('video');vid.muted=true;vid.preload='metadata';vid.playsInline=true;if(/^(https:|\/_blob\/)/.test(l.url))vid.src=l.url+'#t=1';
+    vid.onmouseenter=()=>{vid.currentTime=0;vid.play().catch(()=>{})};vid.onmouseleave=()=>{vid.pause()};
+    const s=document.createElement('div');s.className='meta';
+    const bd=document.createElement('span');const V=VERD[l.verdict]||VERD.dudosa;bd.className='badge '+V[1];bd.textContent=V[0];
+    const t=document.createElement('strong');t.textContent=(l.src||l.label)+' · '+fmt(l.dur)+'s';
+    const nt=document.createElement('small');nt.textContent=(l.note||'')+(used.has(l.id)?' · ya está en la timeline':'');
+    const bt=document.createElement('div');bt.className='ib';
+    const pv=document.createElement('button');pv.textContent='▶ Ver';pv.onclick=()=>previewLib(l);
+    const ad=document.createElement('button');ad.className='pri';ad.textContent='+ Agregar';ad.onclick=()=>{tl.push({lib:l.id,in:0,out:l.dur,speed:1,text:''});select(tl.length-1);changed();renderLib()};
+    bt.append(pv,ad);s.append(bd,t,nt,bt);card.append(vid,s);box.appendChild(card)});
 }
+function previewLib(l){stop();prev=true;$('cap').textContent='';v.dataset.src=l.url;v.src=l.url;v.playbackRate=1;
+  $('time').textContent='Vista previa: '+(l.src||'');v.play().catch(()=>{})}
+$('hideNo').onchange=renderLib;
 function select(i){sel=i;render()}
 
 // drag the clip edges to trim/extend, drag the body to reorder
@@ -224,7 +267,7 @@ async function save(){
 function status(t,err){const s=$('status');s.textContent=t;s.className=err?'err':''}
 
 // playback
-function load(i,cb){const c=tl[i];const L=c&&libOf(c);if(!L)return;pi=i;
+function load(i,cb){const c=tl[i];const L=c&&libOf(c);if(!L)return;pi=i;prev=false;
   const go=()=>{v.currentTime=c.in;v.playbackRate=c.speed||1;cb&&cb()};
   $('cap').textContent=c.text||'';
   if(v.dataset.src!==L.url){v.dataset.src=L.url;v.src=L.url;v.addEventListener('loadedmetadata',go,{once:true})}else go();
@@ -233,7 +276,7 @@ function seekClip(i){stop();load(i)}
 function play(m){if(!tl.length)return;mode=m;playing=true;$('play').textContent='❚❚ Pausa';
   const i=m==='clip'?Math.max(sel,0):(pi<tl.length?pi:0);load(i,()=>v.play().catch(()=>{}))}
 function stop(){playing=false;v.pause();$('play').textContent='▶ Reproducir'}
-v.addEventListener('timeupdate',()=>{const c=tl[pi];if(!c)return;
+v.addEventListener('timeupdate',()=>{const c=tl[pi];if(!c||prev)return;
   const t=startOf(pi)+(v.currentTime-c.in)/(c.speed||1);$('head').style.left=(t*px)+'px';$('time').textContent=fmt(t)+' / '+fmt(total());
   if(playing&&v.currentTime>=c.out-0.03){if(mode==='clip'||pi>=tl.length-1){stop();if(mode!=='clip')pi=0}else load(pi+1,()=>v.play().catch(()=>{}))}});
 $('play').onclick=()=>playing?stop():play('all');
