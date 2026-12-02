@@ -6,7 +6,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$ROOT"
 FR=/tmp/claude-0/reels/frames_lc; OUTD=/tmp/claude-0/reels/post_lc; mkdir -p "$FR" "$OUTD"
 STARTS=(0 44 88 132 176 220 264 308 352 396 440 484 528 572 616)
 for i in $(seq 1 15); do
-  p=$(printf "%02d" $i); b="claude/zealous-cray-upoog2-reel3lc-p$p"
+  p=$(printf "%02d" $i); [ $i -ge 13 ] && p="${p}b"            # 13-15 were re-rendered (icons without the glossy band)
+  b="claude/zealous-cray-upoog2-reel3lc-p$p"
   git fetch -q origin "$b"
   git show "FETCH_HEAD:reels/out/reel3lc_p$p.mkv" > "/tmp/claude-0/reels/reel3lc_p$p.mkv"
   ffmpeg -loglevel error -y -i "/tmp/claude-0/reels/reel3lc_p$p.mkv" -start_number "${STARTS[$((i-1))]}" "$FR/f_%04d.png"

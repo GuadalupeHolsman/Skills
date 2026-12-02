@@ -61,7 +61,7 @@ def toonify(m):
     col_sock, col_val = src_color(nt, bs)
     if STYLE == "ligne" and col_sock is not None and not any(k in m.name for k in KEEP_TEX):
         col_val = flat_value(col_sock); col_sock = None          # comic flat colour instead of photo texture
-    glossy = bs.type == "BSDF_PRINCIPLED" and bs.inputs["Roughness"].default_value < 0.35 and not bs.inputs["Roughness"].is_linked
+    glossy = "Icon" not in m.name and bs.type == "BSDF_PRINCIPLED" and bs.inputs["Roughness"].default_value < 0.35 and not bs.inputs["Roughness"].is_linked
     dif = nt.nodes.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (1, 1, 1, 1)
     if STYLE != "ligne" and "Normal" in bs.inputs and bs.inputs["Normal"].is_linked: nt.links.new(bs.inputs["Normal"].links[0].from_socket, dif.inputs["Normal"])
     s2r = nt.nodes.new("ShaderNodeShaderToRGB"); nt.links.new(dif.outputs[0], s2r.inputs[0])

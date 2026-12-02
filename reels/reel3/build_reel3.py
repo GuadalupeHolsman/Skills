@@ -1360,7 +1360,7 @@ for _f in range(0, S.frame_end + 1, 6):                     # gentle sway, the i
     kf(key, _f, rot=(0, 0, (14 if a <= _f < b else 6) * math.sin(_f * 0.11)))
 # 13 angels: the apps on their backs in the snow, flapping (top view)
 a, b = fr["13_angels"]
-for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.22)), ("AppSocial", (0.45, -7.05, 0.22)), ("AppChat", (1.8, -7.35, 0.22)))):
+for i, (nm, p) in enumerate((("AppVideo", (-0.9, -7.3, 0.42)), ("AppSocial", (0.45, -7.05, 0.42)), ("AppChat", (1.8, -7.35, 0.42)))):
     app = APPS[nm]; vis(app[0], a, True)
     kf(app[0], a, loc=p, rot=(-90, 0, (i - 1) * 12), scale=1)
     vis(chute, a, False); vis(app[2], a, False)
