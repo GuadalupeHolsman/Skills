@@ -1,11 +1,11 @@
 import cv2,numpy as np,subprocess,math,sys
-src='/home/user/Skills/reel3/tomas/s12_190728_0.mp4'; T0=2.54
+src=sys.argv[2] if len(sys.argv)>2 else '/home/user/Skills/reel3/tomas/s12_190728_0.mp4'; T0=float(sys.argv[3]) if len(sys.argv)>3 else 2.54
 cap=cv2.VideoCapture(src);fps=cap.get(5);frames=[]
 i=0
 while True:
     ok,f=cap.read()
     if not ok:break
-    if i/fps>=T0-1e-6:frames.append(f)
+    if i/fps>=T0-1e-6:frames.append(f if f.shape[1]==1080 else cv2.resize(f,(1080,1920),interpolation=cv2.INTER_LANCZOS4))
     i+=1
 n=len(frames);print('frames',n)
 # similarity transforms between consecutive frames (k -> k+1), features in upper 65%

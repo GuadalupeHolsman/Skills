@@ -15,22 +15,24 @@ W, H, FPS = 1080, 1920, 24
 TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of the bottom caption/UI
 
 # (scene, file, in, out, speed, [(t0, t1, text, big)])  times of text are relative to the shot
+# (scene, video file, in, out, speed, texts, (audio source, audio in))  - whole takes, original audio
+O = "originales/"
 EDIT = [
-    (1, "s01_182524_0.mp4", 0.3, 2.0, 1, [(0.15, 1.7, "3 apps.", False)]),
-    (1, "s01_182524_6.mp4", 0.3, 2.3, 1, [(0.0, 2.0, "3 break-in plans.", False)]),
-    (1, "s01_183112_3.mp4", 0.0, 1.9, 1, [(0.0, 1.9, "0 notifications delivered.", True)]),
-    (2, "s02_182753_0.mp4", 0.3, 2.9, 1, [(0.2, 2.6, "Christmas at Locky's place.", False)]),
-    (3, "s03_182727_0.mp4", 0.95, 2.95, 1, [(0.25, 2.0, "Do not disturb.", False)]),
-    (4, "s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, "Plan A: the window.", False)]),
-    (5, "s02_175446_0.mp4", 1.2, 3.0, 1, []),
-    (6, "s06_184135_0.mp4", 0.4, 3.4, 1, [(0.15, 3.0, "Plan B: the chimney.", False)]),
-    (7, "s07_184712_0.mp4", 0.8, 2.6, 1, []),
-    (8, "s08_185119_0.mp4", 1.4, 5.04, 1.2, [(0.1, 3.03, "Plan C: the basement.", False)]),
-    (9, "s09_185207_0.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False),
-                                            (1.55, 3.24, "We have 99+ notifications\nto deliver!", False)]),
-    (10, "s10_185647_0.mp4", 3.0, 6.2, 1, [(0.5, 3.2, "Oh. That's why.", True)]),
-    (11, "s11_190048_0.mp4", 6.4, 8.6, 1, []),
-    (12, "s12_190728_card.mp4", 0.0, 3.5, 1, [(0.2, 3.3, "Even the apps\ntook the night off.", False, 1330)]),
+    (1, O + "182524.mp4", 0.0, 4.21, 1, [(0.3, 4.0, "3 apps.", False)], (O + "182524.mp4", 0.0)),
+    (1, O + "182524.mp4", 6.96, 10.04, 1, [(0.0, 3.0, "3 break-in plans.", False, 1560)], (O + "182524.mp4", 6.96)),
+    (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, "0 notifications delivered.", True)], (O + "183112.mp4", 3.04)),
+    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.4, 4.6, "Christmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
+    (3, O + "182727.mp4", 0.0, 3.0, 1, [(0.4, 2.8, "Do not disturb.", False)], (O + "182727.mp4", 0.0)),
+    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, "Plan A: the window.", False)], (O + "183112.mp4", 0.0)),
+    (5, O + "175446.mp4", 0.0, 5.04, 1, [], (O + "175446.mp4", 0.0)),
+    (6, O + "184135.mp4", 0.0, 4.4, 1, [(0.3, 4.2, "Plan B: the chimney.", False)], (O + "184135.mp4", 0.0)),
+    (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
+    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, "Plan C: the basement.", False)], (O + "185119.mp4", 0.0)),
+    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False),
+                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False)], (O + "185207.mp4", 6.8)),
+    (10, O + "185647.mp4", 0.0, 10.04, 1, [(2.0, 9.6, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
+    (11, O + "190048.mp4", 0.0, 10.04, 1, [], (O + "190048.mp4", 0.0)),
+    (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
 ]
 CLOSE_DUR = 3.6
 
@@ -91,18 +93,17 @@ def read_frames(path):
 def writer(path):
     return subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
                              "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest",
                              "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high",
-                             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+                             "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                              str(path)], stdin=subprocess.PIPE)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    wt, wc = writer(OUT / "final_con_textos.mp4"), writer(OUT / "final_limpio.mp4")
-    t_global, last = 0.0, None
-    for scene, name, a, b, speed, texts in EDIT:
-        frames, sfps = read_frames(T / name)
+    wt, wc = writer(OUT / "_v_textos.mp4"), writer(OUT / "_v_limpio.mp4")
+    t_global, last, audio = 0.0, None, []
+    for scene, name, a, b, speed, texts, (asrc, ain) in EDIT:
+        frames, sfps = read_frames(HERE / name)
         dur = (b - a) / speed
         rendered = [(t0, t1, text_rgba(tx, big), (r[0] if r else TEXT_Y)) for t0, t1, tx, big, *r in texts]
         n = int(round(dur * FPS))
@@ -117,6 +118,7 @@ def main():
                 f = overlay(f, img, W / 2, ty + 14 * (1 - fade_in), al)
             wt.stdin.write(f.tobytes())
             last = frames[idx]
+        audio.append((asrc, ain, n / FPS))
         t_global += n / FPS
         print(f"scene {scene:2d} {name:32s} {n / FPS:5.2f}s  ends {t_global:5.2f}s")
 
@@ -143,6 +145,24 @@ def main():
     print(f"scene 13 cierre                           {CLOSE_DUR:5.2f}s  ends {t_global:5.2f}s")
     for p in (wt, wc):
         p.stdin.close(); p.wait()
+    # original audio of every take, back to back, with tiny fades at the cuts; silence-ish tail on the close
+    ins, ch = [], []
+    for i, (src, ain, d) in enumerate(audio):
+        ins += ["-i", str(HERE / src)]
+        ch.append(f"[{i}:a]atrim={ain:.3f}:{ain + d:.3f},asetpts=N/SR/TB,aresample=48000,aformat=channel_layouts=stereo,"
+                  f"apad=whole_dur={d:.4f},atrim=0:{d:.4f},afade=t=in:d=0.03,afade=t=out:st={max(0, d - 0.06):.3f}:d=0.06[a{i}]")
+    k = len(audio)
+    ins += ["-f", "lavfi", "-t", f"{CLOSE_DUR:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+    ch.append("".join(f"[a{i}]" for i in range(k)) + f"[{k}:a]concat=n={k + 1}:v=0:a=1,loudnorm=I=-15:TP=-1.5:LRA=11,volume=3.5dB,alimiter=limit=0.89[out]")
+    wav = OUT / "_audio.wav"
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y"] + ins + ["-filter_complex", ";".join(ch), "-map", "[out]",
+                    "-ar", "48000", str(wav)], check=True)
+    for v, final in (("_v_textos.mp4", "reel3_con_textos.mp4"), ("_v_limpio.mp4", "reel3_limpio.mp4")):
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(OUT / v), "-i", str(wav), "-map", "0:v", "-map", "1:a",
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+                        str(OUT / final)], check=True)
+        (OUT / v).unlink()
+    wav.unlink()
 
 
 if __name__ == "__main__":
