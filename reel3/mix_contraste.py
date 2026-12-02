@@ -39,7 +39,7 @@ SHOTS = [
 ]
 CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
-TARGET = {"walk_far": -30, "walk_close": -29, "room": -27, "hero": -24, "bed": -29}
+TARGET = {"walk_far": -30, "walk_close": -29, "room": -22, "hero": -24, "bed": -29}
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
 WIND_OUT_DB, WIND_IN_DB = -31, -46
 MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
@@ -159,7 +159,7 @@ def main(vin, vout):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((pcm * 32767).astype(np.int16).tobytes())
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-af", "loudnorm=I=-15:TP=-1.5:LRA=11,alimiter=limit=0.84,aformat=channel_layouts=stereo",
+                    "-af", "loudnorm=I=-15:TP=-1.5:LRA=11,alimiter=limit=0.80,aformat=channel_layouts=stereo",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", vout], check=True)
     wav.unlink()
     print("steps placed:", log, "->", vout)
