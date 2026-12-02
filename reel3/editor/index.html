@@ -60,6 +60,14 @@ textarea{min-height:64px;resize:vertical}
 .c{border:2px solid transparent;color:#fff;cursor:pointer;text-align:left;font:inherit;font-size:12px;font-weight:600;padding:6px 8px}
 .c.apps{background:var(--apps)}.c.locky{background:var(--locky)}.c.none{background:var(--none);color:#20160a}
 .c.sel{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.c{touch-action:none;user-select:none;-webkit-user-select:none;padding-left:18px;padding-right:18px;cursor:grab}
+.c.lift{z-index:3;opacity:.85;cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.h{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none;background:rgba(0,0,0,.28);display:grid;place-items:center}
+.h::after{content:"";width:3px;height:22px;border-radius:2px;background:rgba(255,255,255,.9)}
+.h.L{left:0}.h.R{right:0}
+.h:hover{background:rgba(0,0,0,.5)}
+body.dragging,body.dragging *{cursor:ew-resize!important;user-select:none}
+.hint{color:var(--mute);font-size:13px;margin:0}
 .c em{display:block;font-style:normal;font-weight:400;opacity:.85}
 #head{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none}
 .ruler{position:relative;height:18px;font-size:11px;color:var(--mute)}
@@ -113,7 +121,7 @@ textarea{min-height:64px;resize:vertical}
   </div>
 
   <section class="tl">
-    <div class="tlhead"><h2>Timeline · guion arriba, tu corte abajo</h2><label class="zoom" for="zm">Zoom <input type="range" id="zm" min="20" max="120" value="48"></label></div>
+    <div class="tlhead"><div><h2>Timeline · guion arriba, tu corte abajo</h2><p class="hint">Arrastrá las puntas de un clip para recortarlo o estirarlo, y el centro para cambiarlo de lugar.</p></div><label class="zoom" for="zm">Zoom <input type="range" id="zm" min="20" max="120" value="48"></label></div>
     <div class="scroll"><div id="track" style="position:relative">
       <div class="ruler" id="ruler"></div>
       <div class="lane" id="glane"></div>
@@ -127,7 +135,7 @@ textarea{min-height:64px;resize:vertical}
 const GUION=[[1,"Apps al domo",0,2.5],[2,"Locky pinta",2.5,4.5],[3,"Cartel",4.5,5.5],[4,"Plan A ventana",5.5,8],[5,"Locky ni se entera",8,9],[6,"Plan B chimenea",9,11.75],[7,"Paleta",11.75,12.75],[8,"Plan C sótano",12.75,15.25],[9,"¿Qué pasa acá?",15.25,18],[10,"La tarjeta brilla",18,20.5],[11,"El cuadro",20.5,22],[12,"Ángeles de nieve",22,24.5],[13,"Cierre",24.5,27.5]];
 const $=id=>document.getElementById(id);
 const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',');
-let lib=[],tl=[],sel=-1,px=48,docRef=null,dirty=false,saveT=null,saving=false,playing=false,mode='all',pi=0;
+let busy=false,lib=[],tl=[],sel=-1,px=48,docRef=null,dirty=false,saveT=null,saving=false,playing=false,mode='all',pi=0;
 const v=$('v');
 
 function libOf(c){return lib.find(l=>l.id===c.lib)}
@@ -144,11 +152,16 @@ function render(){
   $('ruler').innerHTML=r;
   $('glane').innerHTML=GUION.map(g=>`<div class="g" style="left:${g[2]*px}px;width:${(g[3]-g[2])*px-2}px" title="${g[1]}">${g[0]} · ${g[1]}</div>`).join('');
   const cl=$('clane');cl.querySelectorAll('.c').forEach(e=>e.remove());
-  let x=0;tl.forEach((c,i)=>{const L=libOf(c)||{};const b=document.createElement('button');
+  let x=0;tl.forEach((c,i)=>{const L=libOf(c)||{};const b=document.createElement('div');
     b.className='c '+(L.cast||'none')+(i===sel?' sel':'');b.style.left=(x*px)+'px';b.style.width=(len(c)*px-2)+'px';
+    b.tabIndex=0;b.setAttribute('role','button');
     const t=document.createElement('span');t.textContent=L.label||'Toma no encontrada';b.appendChild(t);
     const e=document.createElement('em');e.textContent=fmt(len(c))+'s'+(c.speed&&c.speed!=1?' · '+String(c.speed).replace('.',',')+'×':'');b.appendChild(e);
-    b.onclick=()=>{select(i);seekClip(i)};cl.appendChild(b);x+=len(c)});
+    for(const side of['L','R']){const h=document.createElement('div');h.className='h '+side;h.title=side==='L'?'Arrastrá para mover la entrada':'Arrastrá para mover la salida';
+      h.addEventListener('pointerdown',ev=>trim(ev,i,side));b.appendChild(h)}
+    b.addEventListener('pointerdown',ev=>drag(ev,i,b));
+    b.addEventListener('keydown',ev=>{if(ev.key==='Enter'){select(i);seekClip(i)}});
+    cl.appendChild(b);x+=len(c)});
   renderInsp();
 }
 function renderInsp(){
@@ -169,6 +182,35 @@ function renderLib(){
     b.append(vid,s);b.onclick=()=>{tl.push({lib:l.id,in:0,out:l.dur,speed:1,text:''});select(tl.length-1);changed()};box.appendChild(b)});
 }
 function select(i){sel=i;render()}
+
+// drag the clip edges to trim/extend, drag the body to reorder
+let seekT=0;
+function peek(c,t){const L=libOf(c);if(!L)return;const now=Date.now();if(now-seekT<60)return;seekT=now;
+  if(v.dataset.src!==L.url){v.dataset.src=L.url;v.src=L.url;v.addEventListener('loadedmetadata',()=>{v.currentTime=t},{once:true})}else v.currentTime=t;
+  $('cap').textContent=c.text||''}
+function trim(ev,i,side){ev.preventDefault();ev.stopPropagation();stop();
+  const c=tl[i],L=libOf(c)||{dur:c.out},x0=ev.clientX,in0=c.in,out0=c.out,sp=c.speed||1;
+  if(sel!==i){sel=i;render()}
+  busy=true;document.body.classList.add('dragging');
+  const mv=e=>{const d=(e.clientX-x0)/px*sp;
+    if(side==='L')c.in=Math.round(Math.min(Math.max(0,in0+d),c.out-0.2)*20)/20;
+    else c.out=Math.round(Math.max(Math.min(L.dur,out0+d),c.in+0.2)*20)/20;
+    render();peek(c,side==='L'?c.in:Math.max(c.in,c.out-0.05))};
+  const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    busy=false;document.body.classList.remove('dragging');if(c.in!==in0||c.out!==out0)changed()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+function drag(ev,i,b){if(ev.button>0)return;ev.preventDefault();
+  const x0=ev.clientX;let moved=false;
+  const mv=e=>{const dx=e.clientX-x0;if(!moved&&Math.abs(dx)<6)return;
+    if(!moved){moved=true;busy=true;stop();b.classList.add('lift');document.body.classList.add('dragging')}
+    b.style.transform=`translateX(${dx}px)`};
+  const up=e=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    busy=false;document.body.classList.remove('dragging');
+    if(!moved){select(i);seekClip(i);return}
+    const mid=startOf(i)+len(tl[i])/2+(e.clientX-x0)/px;
+    const [c]=tl.splice(i,1);let j=0,acc=0;while(j<tl.length&&acc+len(tl[j])/2<mid){acc+=len(tl[j]);j++}
+    tl.splice(j,0,c);sel=j;if(j!==i)changed();else render()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 
 function changed(){dirty=true;render();clearTimeout(saveT);saveT=setTimeout(save,700);status('Guardando…')}
 async function save(){
@@ -217,7 +259,7 @@ render();
   const timer=setTimeout(()=>status('La base todavía no responde',true),10000);
   docRef.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);
     const d=s.data()||{};lib=Array.isArray(d.library)?d.library:[];renderLib();
-    if(!dirty&&!saving){tl=Array.isArray(d.timeline)?JSON.parse(JSON.stringify(d.timeline)):[];if(sel>=tl.length)sel=tl.length-1;render()}
+    if(!dirty&&!saving&&!busy){tl=Array.isArray(d.timeline)?JSON.parse(JSON.stringify(d.timeline)):[];if(sel>=tl.length)sel=tl.length-1;render()}
     if(!s.exists)status('Todavía no hay tomas cargadas');else if(!dirty)status('Al día');
   },e=>{clearTimeout(timer);status('Se cortó la conexión ('+e.code+')',true)});
 })();
