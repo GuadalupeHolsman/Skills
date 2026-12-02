@@ -63,6 +63,7 @@ textarea{min-height:64px;resize:vertical}
 .only input{width:18px;height:18px;accent-color:var(--acc)}
 .scn{margin:0 0 4px;font-weight:700}
 .none{color:var(--mute);margin:0}
+.item.hid{opacity:.55}
 .side .card:last-child{max-height:min(78vh,760px);overflow:auto}
 .tl{margin-top:24px}
 .tlhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -132,7 +133,7 @@ body.dragging,body.dragging *{cursor:ew-resize!important;user-select:none}
       <div class="card">
         <h2>Tomas por escena</h2>
         <div class="chips" id="chips" role="tablist" aria-label="Escenas"></div>
-        <label class="only"><input type="checkbox" id="hideNo"> Ocultar descartadas</label>
+        <label class="only"><input type="checkbox" id="hideNo"> Mostrar también las ocultas</label>
         <div class="lib" id="lib"></div>
         <div class="key"><span><i style="background:var(--apps)"></i>apps</span><span><i style="background:var(--locky)"></i>Locky</span><span><i style="background:var(--none)"></i>sin personajes</span></div>
       </div>
@@ -197,19 +198,20 @@ let scn=1,prev=false;
 const VERD={ok:['Sirve','ok'],dudosa:['Dudosa','mid'],no:['Descartada','bad']};
 try{scn=+localStorage.getItem('r3scene')||1}catch(e){}
 function renderLib(){
-  const hide=$('hideNo').checked;
+  const showAll=$('hideNo').checked;
   const used=new Set(tl.map(c=>c.lib));
+  const vis=l=>showAll||!l.hidden;
   $('chips').innerHTML='';
-  GUION.forEach(g=>{const n=lib.filter(l=>l.scene===g[0]).length,ok=lib.filter(l=>l.scene===g[0]&&l.verdict==='ok').length;
+  GUION.forEach(g=>{const n=lib.filter(l=>l.scene===g[0]&&vis(l)).length,ok=lib.filter(l=>l.scene===g[0]&&vis(l)&&l.verdict==='ok').length;
     const b=document.createElement('button');b.className='chip'+(g[0]===scn?' on':'')+(n?'':' empty');b.setAttribute('role','tab');b.setAttribute('aria-selected',g[0]===scn);
     b.title=g[1];b.innerHTML=`<b>${g[0]}</b><small>${n?ok+'/'+n:'—'}</small>`;
     b.onclick=()=>{scn=g[0];try{localStorage.setItem('r3scene',scn)}catch(e){}renderLib()};$('chips').appendChild(b)});
   const box=$('lib');box.innerHTML='';
   const g=GUION[scn-1];
   const head=document.createElement('p');head.className='scn';head.textContent=`Escena ${g[0]} · ${g[1]} · en el guion dura ${fmt(g[3]-g[2])}s`;box.appendChild(head);
-  const items=lib.filter(l=>l.scene===scn&&!(hide&&l.verdict==='no'));
-  if(!items.length){const p=document.createElement('p');p.className='none';p.textContent=lib.some(l=>l.scene===scn)?'Solo hay tomas descartadas. Desmarcá el filtro para verlas.':'Todavía no hay tomas de esta escena. Generala en Higgsfield y avisame.';box.appendChild(p);return}
-  items.forEach(l=>{const card=document.createElement('div');card.className='item';
+  const items=lib.filter(l=>l.scene===scn&&vis(l));
+  if(!items.length){const p=document.createElement('p');p.className='none';p.textContent=lib.some(l=>l.scene===scn)?'Las tomas de esta escena están ocultas. Marcá "Mostrar también las ocultas" para verlas.':'Todavía no hay tomas de esta escena. Generala en Higgsfield y avisame.';box.appendChild(p);return}
+  items.forEach(l=>{const card=document.createElement('div');card.className='item'+(l.hidden?' hid':'');
     const vid=document.createElement('video');vid.muted=true;vid.preload='metadata';vid.playsInline=true;if(/^(https:|\/_blob\/)/.test(l.url))vid.src=l.url+'#t=1';
     vid.onmouseenter=()=>{vid.currentTime=0;vid.play().catch(()=>{})};vid.onmouseleave=()=>{vid.pause()};
     const s=document.createElement('div');s.className='meta';
@@ -219,8 +221,14 @@ function renderLib(){
     const bt=document.createElement('div');bt.className='ib';
     const pv=document.createElement('button');pv.textContent='▶ Ver';pv.onclick=()=>previewLib(l);
     const ad=document.createElement('button');ad.className='pri';ad.textContent='+ Agregar';ad.onclick=()=>{tl.push({lib:l.id,in:0,out:l.dur,speed:1,text:''});select(tl.length-1);changed();renderLib()};
-    bt.append(pv,ad);s.append(bd,t,nt,bt);card.append(vid,s);box.appendChild(card)});
+    const hd=document.createElement('button');hd.textContent=l.hidden?'Mostrar':'Ocultar';
+    hd.onclick=()=>{lib=lib.map(x=>x.id===l.id?{...x,hidden:!x.hidden}:x);renderLib();saveLib()};
+    bt.append(pv,ad,hd);s.append(bd,t,nt,bt);card.append(vid,s);box.appendChild(card)});
 }
+let libSaving=Promise.resolve();
+function saveLib(){if(!docRef){status('Sin conexión: los cambios no se guardan',true);return}
+  const snap=JSON.parse(JSON.stringify(lib));busy=true;
+  libSaving=libSaving.then(()=>docRef.update({library:snap})).then(()=>status('Guardado · Claude lo ve'),e=>status('No se pudo guardar ('+(e&&e.code||'error')+')',true)).finally(()=>{busy=false})}
 function previewLib(l){stop();prev=true;$('cap').textContent='';v.dataset.src=l.url;v.src=l.url;v.playbackRate=1;
   $('time').textContent='Vista previa: '+(l.src||'');v.play().catch(()=>{})}
 $('hideNo').onchange=renderLib;
