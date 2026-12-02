@@ -41,7 +41,7 @@ CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
 TARGET = {"walk_far": -30, "walk_close": -29, "room": -22, "hero": -24, "bed": -29}
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
-WIND_OUT_DB, WIND_IN_DB = -31, -46
+WIND_OUT_DB, WIND_IN_DB = -41, -50
 MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
 
 
@@ -106,7 +106,7 @@ def main(vin, vout):
     wind_out = hp(wind_long, 80); wind_in = lp(wind_long, 350)
     # two continuous music beds: one for OUTSIDE, one for INSIDE. Each resumes where it left off,
     # so every shot in the same place shares the same running music.
-    music = {"out": load(HERE / "audio" / "musica.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3")}
+    music = {"out": load(HERE / "audio" / "Sneaky_Snitch.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3")}
     for k in music:
         m = music[k]; m = m[np.argmax(np.abs(m) > 0.01):]          # skip leading silence
         music[k] = np.tile(m, 3)
@@ -159,7 +159,7 @@ def main(vin, vout):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((pcm * 32767).astype(np.int16).tobytes())
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-af", "loudnorm=I=-15:TP=-1.5:LRA=11,alimiter=limit=0.80,aformat=channel_layouts=stereo",
+                    "-af", "loudnorm=I=-14.5:TP=-2.5:LRA=11,alimiter=limit=0.78:level=disabled,aformat=channel_layouts=stereo",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", vout], check=True)
     wav.unlink()
     print("steps placed:", log, "->", vout)
