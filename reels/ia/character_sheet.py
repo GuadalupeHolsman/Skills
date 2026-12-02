@@ -167,7 +167,9 @@ for o in tops:
     mw = o.matrix_world.copy(); o.parent = turn; o.matrix_parent_inverse = turn.matrix_world.inverted(); o.matrix_world = mw
 cam.location = C + Vector((0, -dist, H * 0.32))
 cam.rotation_euler = (C + Vector((0, 0, -H * 0.02)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+ONLYV = A[4].split(",") if len(A) > 4 else None
 for vn, ang in VIEWS:
+    if ONLYV and vn not in ONLYV: continue
     turn.rotation_euler = (0, 0, math.radians(-ang))
     S.render.filepath = os.path.join(OUT, f"{SUBJ}_{vn}.png"); bpy.ops.render.render(write_still=True)
     print("[view]", SUBJ, vn, flush=True)
