@@ -19,7 +19,7 @@ LIGHT & MOOD: cool blue moonlight outside, warm golden glow from the cabin windo
 
 ## Escena 2 · Navidad en lo de Locky (0:02.5–4.5)
 ```
-Use the attached images as the only reference: the character sheet and the environment. Keep every character and the world exactly as in the references; do not redesign anything. Locky must look EXACTLY like the attached Locky reference: same shape, proportions, colours, eyes, mouth, shackle, arms and legs. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot, smooth natural motion. No text, no captions, no watermarks.
+Use the attached images as the only reference: the character sheet and the environment. Keep every character and the world exactly as in the references; do not redesign anything. LOCKY — DO NOT CHANGE THE CHARACTER AT ALL. Use the attached Locky image exactly as it is; the character is already designed, do not create, redesign or add anything. Same shape, proportions, colours, shackle, arms and legs. His eyes are simple round white eyes with a black outline and NO pupils: no pupils, no irises, no eye highlights, no eyelashes, no eyebrows. Same small simple mouth. No clothes, no accessories, no extra details, no new features. Only animate him. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot, smooth natural motion. No text, no captions, no watermarks.
 
 SCENE: Inside the cozy log cabin at night, exactly as in the environment reference: stone fireplace with a crackling fire and stockings, decorated Christmas tree with multicolour lights, red rug, wooden walls, fairy lights. A wooden painting easel with a canvas stands on the rug, paint pots and a palette on a small stool next to it.
 
@@ -64,7 +64,7 @@ LIGHT & MOOD: cool blue moonlight, warm light from the window, snow falling. Sla
 
 ## Escena 5 · Locky ni se entera (0:08–9)
 ```
-Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. Locky must look EXACTLY like the attached Locky reference: same shape, proportions, colours, eyes, mouth, shackle, arms and legs. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
+Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. LOCKY — DO NOT CHANGE THE CHARACTER AT ALL. Use the attached Locky image exactly as it is; the character is already designed, do not create, redesign or add anything. Same shape, proportions, colours, shackle, arms and legs. His eyes are simple round white eyes with a black outline and NO pupils: no pupils, no irises, no eye highlights, no eyelashes, no eyebrows. Same small simple mouth. No clothes, no accessories, no extra details, no new features. Only animate him. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
 
 SCENE: inside the cozy cabin, by the easel. Background: the decorated Christmas tree, softly out of focus with warm bokeh lights.
 
@@ -94,7 +94,7 @@ LIGHT & MOOD: cool moonlight, warm glow from the chimney and bulbs, snowflakes d
 
 ## Escena 7 · La paleta (0:11.75–12.75)
 ```
-Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. Locky's hand must look exactly like in the Locky reference. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
+Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. LOCKY — DO NOT CHANGE THE CHARACTER AT ALL. Use the attached Locky image exactly as it is; the character is already designed, do not create, redesign or add anything. Same shape, proportions, colours, shackle, arms and legs. His eyes are simple round white eyes with a black outline and NO pupils: no pupils, no irises, no eye highlights, no eyelashes, no eyebrows. Same small simple mouth. No clothes, no accessories, no extra details, no new features. Only animate him. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
 
 SCENE: macro close-up inside the cabin of a wooden painter's palette with shiny blobs of bright paint: red, green, yellow, blue and white. Soft out-of-focus Christmas lights behind.
 
@@ -154,7 +154,7 @@ LIGHT & MOOD: magical, warm golden glow against the cool night. Wonder, "aha" mo
 
 ## Escena 11 · El cuadro (0:20.5–22)
 ```
-Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. Locky must look EXACTLY like the attached Locky reference: same shape, proportions, colours, eyes, mouth, shackle, arms and legs. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
+Use the attached images as the only reference: the character sheet and the environment. Keep Locky and the world exactly as in the references. LOCKY — DO NOT CHANGE THE CHARACTER AT ALL. Use the attached Locky image exactly as it is; the character is already designed, do not create, redesign or add anything. Same shape, proportions, colours, shackle, arms and legs. His eyes are simple round white eyes with a black outline and NO pupils: no pupils, no irises, no eye highlights, no eyelashes, no eyebrows. Same small simple mouth. No clothes, no accessories, no extra details, no new features. Only animate him. High-end 3D animated Christmas movie (Pixar / Illumination quality), vertical 9:16, 5 seconds, one continuous shot. No text, no captions, no watermarks.
 
 SCENE: inside the cozy cabin by the fireplace and the Christmas tree.
 
