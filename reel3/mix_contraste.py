@@ -39,9 +39,10 @@ SHOTS = [
 ]
 CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
-TARGET = {"walk_far": -30, "walk_close": -29, "room": -30, "hero": -24, "bed": -29}
+TARGET = {"walk_far": -30, "walk_close": -29, "room": -27, "hero": -24, "bed": -29}
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
 WIND_OUT_DB, WIND_IN_DB = -31, -46
+MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
 
 
 def load(path, a=0.0, d=None):
@@ -103,16 +104,25 @@ def main(vin, vout):
     take, foley, bed = np.zeros(N), np.zeros(N), np.zeros(N)
     wind_long = np.tile(wind, int(np.ceil(N / len(wind))) + 1)[:N]
     wind_out = hp(wind_long, 80); wind_in = lp(wind_long, 350)
+    # two continuous music beds: one for OUTSIDE, one for INSIDE. Each resumes where it left off,
+    # so every shot in the same place shares the same running music.
+    music = {"out": load(HERE / "audio" / "musica.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3")}
+    for k in music:
+        m = music[k]; m = m[np.argmax(np.abs(m) > 0.01):]          # skip leading silence
+        music[k] = np.tile(m, 3)
+        music[k] = gain_to(music[k], MUSIC_DB)
+    ptr = {"out": 0, "in": 0}
+    mus = np.zeros(N)
     t0 = 0.0
     log = []
     for (name, src, a, d0, place, role, walking), d in zip(SHOTS, durs):
-        y = load(O / f"{src}.mp4", a, d)
-        if walking:  # pull the original footstep transients down, keep the tonal/ambient part
-            H, P = librosa.effects.hpss(y, margin=2.0)
-            y = H + P * 10 ** (-15 / 20)
+        y = gain_to(load(O / f"{src}.mp4", a, d), TARGET[role])   # level the take first, then strip its music
+        H, P = librosa.effects.hpss(y, margin=2.0)
+        # H = the take's own (per-cut) music/tonal bed -> removed; P = foley, crackle, impacts -> kept
+        y = H * 10 ** (-20 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)
         if place == "in":
             y = lp(y, 6000, 2)     # warmer, closer
-        y = fade(gain_to(y, TARGET[role]), 0.04, 0.04)
+        y = fade(y, 0.04, 0.04)
         i0 = int(round(t0 * SR)); take[i0:i0 + len(y)] += y
         if walking:
             pl = plants(src, a, d)
@@ -129,12 +139,18 @@ def main(vin, vout):
         w = wind_out[seg] if place == "out" else wind_in[seg]
         w = fade(gain_to(w.copy(), WIND_OUT_DB if place == "out" else WIND_IN_DB), 0.12, 0.12)
         bed[seg] += w
+        n = seg.stop - seg.start; m = music[place][ptr[place]:ptr[place] + n].copy(); ptr[place] += n
+        mus[seg] += fade(m, 0.15, 0.15)
         t0 += d
     # closing card: wind tail fades to silence
     i0 = int(round(t0 * SR)); n = N - i0
     tail = gain_to(wind_out[i0:N].copy(), WIND_OUT_DB - 4); tail *= np.linspace(1, 0, n) ** 1.5
     bed[i0:] += tail
-    mix = take + foley + bed
+    # closing card: Locky's warm inside music carries the message, then fades out
+    m = music["in"][ptr["in"]:ptr["in"] + n].copy() * 10 ** (3 / 20)
+    m[:int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR)); m[-int(2.2 * SR):] *= np.linspace(1, 0, int(2.2 * SR)) ** 1.3
+    mus[i0:] += m
+    mix = take + foley + bed + mus
     # master: gentle bus level, then true-peak-safe limiting and loudness by ffmpeg
     wav = HERE / "final" / "_contraste.wav"
     import wave
