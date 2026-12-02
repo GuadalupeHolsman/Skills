@@ -158,8 +158,15 @@ def main(vin, vout):
     with wave.open(str(wav), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((pcm * 32767).astype(np.int16).tobytes())
+    # two-pass loudness (audio-mixing-mastering skill): measure, then apply a linear correction to -15 LUFS / -1.5 dBTP
+    meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(wav), "-af",
+                           "loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
+    ln = ("loudnorm=I=-15:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
+          "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**m)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-af", "loudnorm=I=-14.5:TP=-2.5:LRA=11,alimiter=limit=0.78:level=disabled,aformat=channel_layouts=stereo",
+                    "-af", ln + ",alimiter=limit=0.84:level=disabled,aformat=channel_layouts=stereo",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", vout], check=True)
     wav.unlink()
     print("steps placed:", log, "->", vout)
