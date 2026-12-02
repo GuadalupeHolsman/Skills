@@ -243,3 +243,14 @@ Warm 90s family Christmas movie easter eggs, as small props: a wooden staircase 
 Show: 1) the whole living room wide, 2) the corner with the easel, fireplace and Christmas tree (where the main character paints), 3) the staircase with the paint cans and the front door with the toy cars.
 No characters, no text, no watermarks.
 ```
+
+---
+## Mundo completo (un solo prompt) — adjuntar la llave (`ref/key_llave.png`)
+```
+World design sheet, premium 3D animated Christmas movie style (Pixar / Illumination quality), night, vertical 9:16.
+A big glass snow globe on a dark wooden base. Inside: a cozy two-storey wooden log cabin with a thick snowy roof and icicles, a crooked stone chimney with soft grey smoke, green wooden shutters, multicolour Christmas bulbs along the roof, a big wreath with a red bow on the front door.
+On the roof ridge stands a big golden key ornament: use the attached key image EXACTLY for its shape and design (do not change it), made of shiny gold metal, softly glowing.
+Through the big warm front windows we can see inside the cabin: a stone fireplace with a crackling fire and stockings, a decorated Christmas tree with multicolour lights, a red rug and a wooden painting easel with a canvas. Small warm 90s family Christmas movie easter eggs visible through the windows: a staircase with two paint cans hanging from ropes, toy cars on the floor by the door, an old box TV glowing with a black-and-white movie, and in one upstairs window, silhouettes of cardboard party figures and a mannequin behind the curtain as if a party is going on.
+Outside: a toy zip-line rope from an upstairs window to a snowy treehouse, a wooden sled leaning by the door, a small basement window glowing orange from an old furnace, footprints in the snow, snowy pine trees, soft deep snow, a little wooden fence, deep blue starry sky with a big moon.
+Show: 1) the whole snow globe, 2) the cabin closer in front three-quarter view, 3) a close view of the front window showing the cozy interior. No characters, no text, no watermarks.
+```
