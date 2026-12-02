@@ -21,7 +21,7 @@ BANDS = {
     "cel":     [(0.0, (0.42, 0.45, 0.62)), (0.18, (0.72, 0.72, 0.82)), (0.5, (1.0, 1.0, 1.0))],
     "gouache": [(0.0, (0.55, 0.55, 0.72)), (0.32, (1.0, 0.98, 0.95))],
     "anime":   [(0.0, (0.52, 0.56, 0.86)), (0.3, (1.0, 0.99, 0.97))],
-    "ligne":   [(0.0, (0.84, 0.85, 0.92)), (0.3, (1.0, 1.0, 1.0))],
+    "ligne":   [(0.0, (0.6, 0.64, 0.84)), (0.3, (1.0, 1.0, 1.0))],      # readable cartoon shadows (cool blue)
     "crayon":  [(0.0, (0.5, 0.48, 0.66)), (0.25, (0.8, 0.78, 0.86)), (0.55, (1.0, 0.97, 0.9))],
 }
 INTERP = {"cel": "CONSTANT", "gouache": "EASE", "anime": "CONSTANT", "ligne": "CONSTANT", "crayon": "EASE"}
@@ -122,7 +122,7 @@ for attr, val in (("use_gtao", False), ("use_bloom", False), ("use_shadows", Tru
 S.view_settings.view_transform = "Standard"; S.view_settings.look = "None"
 S.render.use_motion_blur = False
 # ink: Freestyle, only on things that should be drawn (not the snow field, sky dome glass, far forest, smoke)
-NO_INK = ("SnowField", "SnowGroundFar", "FarPine", "BackPine", "Dome", "SmokePlume", "Spark", "Ray", "KeyHalo", "Smoke", "WallFairy", "Bulb", "Flame")
+NO_INK = ("ContactShadow", "SnowField", "SnowGroundFar", "FarPine", "BackPine", "Dome", "SmokePlume", "Spark", "Ray", "KeyHalo", "Smoke", "WallFairy", "Bulb", "Flame")
 ink = bpy.data.collections.new("Ink"); S.collection.children.link(ink)
 for o in S.objects:
     if o.type == "MESH" and not o.name.startswith(NO_INK): ink.objects.link(o)

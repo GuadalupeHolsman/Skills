@@ -904,7 +904,7 @@ for nm, loc, rot, en in (("MoonKeyL", (-9, -10, 7), (55, 0, -40), 650), ("MoonKe
     Lk = bpy.data.lights.new(nm, "AREA"); Lk.energy = en; Lk.size = 6; Lk.color = (0.78, 0.84, 1.0)
     ok = link(bpy.data.objects.new(nm, Lk)); ok.location = loc; ok.rotation_euler = [math.radians(r) for r in rot]
 moon.location = (-14, 60, 26); moon.scale = (1.5, 1.5, 1); moon.hide_render = False
-sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 1.0; sun.color = (0.7, 0.78, 1.0); sun.angle = math.radians(8)
+sun = bpy.data.lights.new("MoonLight", "SUN"); sun.energy = 2.6; sun.color = (0.72, 0.8, 1.0); sun.angle = math.radians(2.5)   # crisper moon shadows
 so = link(bpy.data.objects.new("MoonLight", sun)); so.rotation_euler = (math.radians(55), math.radians(-25), math.radians(200))
 fill = bpy.data.lights.new("SkyFill", "AREA"); fill.energy = 1100; fill.size = 14; fill.color = (0.55, 0.6, 1.0)
 fo = link(bpy.data.objects.new("SkyFill", fill)); fo.location = (0, -12, 10); fo.rotation_euler = (math.radians(50), 0, 0)
@@ -1026,10 +1026,47 @@ def make_app(name, mat, icon):
     stars.hide_render = True; [c.__setattr__("hide_render", True) for c in stars.children]
     return root, limbs, stars
 
+def contact_shadow_mat():
+    m, nt, out = nodes_mat("ContactShadow")
+    tc = nt.nodes.new("ShaderNodeTexCoord"); gr = nt.nodes.new("ShaderNodeTexGradient"); gr.gradient_type = "SPHERICAL"
+    nt.links.new(tc.outputs["Object"], gr.inputs["Vector"])
+    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.6; nt.links.new(gr.outputs["Fac"], pw.inputs[0])
+    oi = nt.nodes.new("ShaderNodeObjectInfo")
+    mu = nt.nodes.new("ShaderNodeMath"); mu.operation = "MULTIPLY"; nt.links.new(pw.outputs[0], mu.inputs[0]); nt.links.new(oi.outputs["Alpha"], mu.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; m2.inputs[1].default_value = 0.6; nt.links.new(mu.outputs[0], m2.inputs[0])
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = srgb("#28305A")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(m2.outputs[0], mx.inputs[0]); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs[0])
+    if hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED"     # smooth, not dithered
+    if hasattr(m, "blend_method"): m.blend_method = "BLEND"
+    return m
+M["cshadow"] = contact_shadow_mat()
+def contact_shadow(root, ground, size=1.15, start_z=3.0):
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=0.5, fill_type="NGON", location=(0, 0, start_z))
+    sh = bpy.context.object; sh.name = "ContactShadow_" + root.name; sh.data.materials.append(M["cshadow"]); sh.visible_shadow = False
+    sh.scale = (size, size * 0.75, 1)
+    c = sh.constraints.new("COPY_LOCATION"); c.target = root; c.use_z = False
+    w = sh.constraints.new("SHRINKWRAP"); w.target = ground; w.shrinkwrap_type = "PROJECT"; w.project_axis = "NEG_Z"; w.distance = 0.015
+    w.use_project_opposite = True
+    for i, expr in ((0, f"{size} * max(0.35, 1 - (z - 0.12) * 0.32)"), (1, f"{size * 0.75} * max(0.35, 1 - (z - 0.12) * 0.32)")):
+        d = sh.driver_add("scale", i).driver; d.type = "SCRIPTED"
+        v = d.variables.new(); v.name = "z"; v.type = "TRANSFORMS"; v.targets[0].id = root; v.targets[0].transform_type = "LOC_Z"; v.targets[0].transform_space = "WORLD_SPACE"
+        d.expression = expr
+    d = sh.driver_add("color", 3).driver; d.type = "SCRIPTED"
+    v = d.variables.new(); v.name = "z"; v.type = "TRANSFORMS"; v.targets[0].id = root; v.targets[0].transform_type = "LOC_Z"; v.targets[0].transform_space = "WORLD_SPACE"
+    d.expression = "max(0.0, min(1.0, 1 - (z - 0.3) / 2.2))"
+    return sh
 APPS = {}
 M["yt"] = solid("YouTubeBody", "#E81818", rough=0.25); M["ig"] = solid("InstagramBody", "#B6347F", rough=0.25); M["tt"] = solid("TikTokBody", "#16161A", rough=0.25)
 for nm, mat, icon in (("AppVideo", M["yt"], "youtube_red"), ("AppSocial", M["ig"], "instagram"), ("AppChat", M["tt"], "tiktok")):
     APPS[nm] = make_app(nm, mat, icon)
+for nm, (root, _l, _s) in APPS.items():                 # contact shadow follows the app and its visibility
+    _cs = contact_shadow(root, SNOWFIELD)
+    _d = _cs.driver_add("hide_render").driver; _d.type = "SCRIPTED"
+    _v = _d.variables.new(); _v.name = "h"; _v.type = "SINGLE_PROP"; _v.targets[0].id = root; _v.targets[0].data_path = "hide_render"
+    _d.expression = "h"
+contact_shadow(rig, bpy.data.objects["Rug"], size=0.95, start_z=0.7)       # Locky on the cabin floor
 # parachute for the chimney plan
 chute = bpy.data.objects.new("Parachute", None); link(chute); chute.parent = APPS["AppSocial"][0]; chute.location = (0, 0, 1.9)
 can = sphere("Canopy", 0.75, (0, 0, 0), M["red"], seg=12, parent=chute); can.scale = (1, 1, 0.45)
