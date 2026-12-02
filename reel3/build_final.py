@@ -16,23 +16,23 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 
 # (scene, file, in, out, speed, [(t0, t1, text, big)])  times of text are relative to the shot
 EDIT = [
-    (1, "s01_182524_0.mp4", 0.4, 1.6, 1, [(0.15, 1.2, "3 apps.", False)]),
-    (1, "s01_182524_6.mp4", 0.5, 2.0, 1, [(0.0, 1.5, "3 break-in plans.", False)]),
-    (1, "s01_183112_3.mp4", 0.3, 1.3, 1, [(0.0, 1.0, "0 notifications delivered.", True)]),
-    (2, "s02_182753_0.mp4", 0.5, 2.5, 1, [(0.15, 2.0, "Christmas at Locky's place.", False)]),
-    (3, "s03_182727_0.mp4", 1.55, 2.95, 1, [(0.15, 1.4, "Do not disturb.", False)]),
+    (1, "s01_182524_0.mp4", 0.3, 2.0, 1, [(0.15, 1.7, "3 apps.", False)]),
+    (1, "s01_182524_6.mp4", 0.3, 2.3, 1, [(0.0, 2.0, "3 break-in plans.", False)]),
+    (1, "s01_183112_3.mp4", 0.0, 1.9, 1, [(0.0, 1.9, "0 notifications delivered.", True)]),
+    (2, "s02_182753_0.mp4", 0.3, 2.9, 1, [(0.2, 2.6, "Christmas at Locky's place.", False)]),
+    (3, "s03_182727_0.mp4", 0.95, 2.95, 1, [(0.25, 2.0, "Do not disturb.", False)]),
     (4, "s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, "Plan A: the window.", False)]),
-    (5, "s02_175446_0.mp4", 1.5, 2.5, 1, []),
-    (6, "s06_184135_0.mp4", 0.6, 3.35, 1, [(0.1, 2.75, "Plan B: the chimney.", False)]),
-    (7, "s07_184712_0.mp4", 1.0, 2.0, 1, []),
-    (8, "s08_185119_0.mp4", 1.6, 5.04, 1.38, [(0.1, 2.5, "Plan C: the basement.", False)]),
-    (9, "s09_185207_final.mp4", 0.0, 2.75, 1, [(0.1, 1.35, "What's going on here?", False),
-                                               (1.35, 2.75, "We have 99+ notifications\nto deliver!", False)]),
-    (10, "s10_185647_medio.mp4", 0.0, 2.5, 1, [(0.4, 2.5, "Oh. That's why.", True)]),
-    (11, "s11_190048_final.mp4", 0.0, 1.5, 1, []),
+    (5, "s02_175446_0.mp4", 1.2, 3.0, 1, []),
+    (6, "s06_184135_0.mp4", 0.4, 3.4, 1, [(0.15, 3.0, "Plan B: the chimney.", False)]),
+    (7, "s07_184712_0.mp4", 0.8, 2.6, 1, []),
+    (8, "s08_185119_0.mp4", 1.4, 5.04, 1.2, [(0.1, 3.03, "Plan C: the basement.", False)]),
+    (9, "s09_185207_0.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False),
+                                            (1.55, 3.24, "We have 99+ notifications\nto deliver!", False)]),
+    (10, "s10_185647_0.mp4", 3.0, 6.2, 1, [(0.5, 3.2, "Oh. That's why.", True)]),
+    (11, "s11_190048_0.mp4", 6.4, 8.6, 1, []),
     (12, "s12_190728_card.mp4", 0.0, 3.5, 1, [(0.2, 3.3, "Even the apps\ntook the night off.", False, 1330)]),
 ]
-CLOSE_DUR = 3.2
+CLOSE_DUR = 3.6
 
 f800 = str(ASSETS / "Nunito800.ttf"); f900 = str(ASSETS / "Nunito900.ttf")
 
