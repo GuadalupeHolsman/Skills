@@ -222,3 +222,24 @@ ACTION: The three burglars happily flap their arms and legs making snow angels i
 
 ### Escena 13 · Cierre (24.5–27.5) — en CapCut
 Último cuadro de la escena 12 oscurecido y desenfocado + "This Christmas, be present." + logo loomlock + "Build a better day."
+
+---
+## Casa con guiños a "Mi pobre angelito" (Home Alone)
+
+### Casa · exterior
+```
+Environment design sheet, premium 3D animated Christmas movie style (Pixar / Illumination quality), night, vertical 9:16.
+A big glass snow globe on a dark wooden base. Inside: a cozy two-storey wooden log cabin with a thick snowy roof and icicles, a crooked stone chimney with soft grey smoke, warm glowing windows with green wooden shutters, multicolour Christmas bulbs along the roof, a big wreath with a red bow on the front door, a big shiny golden key ornament standing on the roof ridge.
+Warm 90s family Christmas movie mood: in one upstairs window, silhouettes of cardboard party figures and a mannequin behind the curtain lit as if a party is going on; a toy zip-line rope running from an upstairs window to a snowy treehouse; a wooden sled leaning by the door; a small basement window glowing orange from an old furnace; footprints in the snow.
+Snowy pine trees, soft deep snow, little wooden fence, deep blue starry sky with a big moon.
+Show: 1) the whole snow globe, 2) the cabin exterior closer, front three-quarter view. No characters, no text, no watermarks.
+```
+
+### Casa · interior
+```
+Interior design sheet, premium 3D animated Christmas movie style (Pixar / Illumination quality), cozy night, warm firelight, vertical 9:16.
+Inside a cozy wooden log cabin: a stone fireplace with a crackling fire and stockings, a big decorated Christmas tree with multicolour lights and red ornaments, a red rug, a wooden painting easel with a canvas, paint pots and a wooden palette in the middle of the room.
+Warm 90s family Christmas movie easter eggs, as small props: a wooden staircase with two paint cans hanging from ropes at the top, toy micro cars scattered on the floor by the front door, a half-eaten cheese pizza box on the table, an old wooden box TV showing a black-and-white gangster movie, a bottle of aftershave on a shelf, a clothes iron on a cord at the top of the stairs, a BB gun leaning in a corner, a family photo wall, a basket of Christmas ornaments on the floor, a sled under the stairs, a creepy old furnace peeking from the open basement door with an orange glow.
+Show: 1) the whole living room wide, 2) the corner with the easel, fireplace and Christmas tree (where the main character paints), 3) the staircase with the paint cans and the front door with the toy cars.
+No characters, no text, no watermarks.
+```
