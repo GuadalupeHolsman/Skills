@@ -20,13 +20,13 @@ O = "originales/"
 EDIT = [
     (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.0, 1.9, "3 apps.", True), (2.0, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
     (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("0", True), (" notifications delivered.", False)]}, True)], (O + "183112.mp4", 3.04)),
-    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nChristmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
+    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nChristmas at Locky's place.", False, 400)], (O + "182753.mp4", 0.0)),
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
-    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.0, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False)], (O + "183112.mp4", 0.0)),
-    (5, O + "175446.mp4", 0.0, 5.04, 1, [(0.8, 4.7, "Locky didn't notice a thing.", False)], (O + "175446.mp4", 0.0)),
-    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.2, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
+    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.0, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False, 380)], (O + "183112.mp4", 0.0)),
+    (5, O + "175446.mp4", 0.0, 5.04, 1, [(0.8, 4.7, "Locky didn't notice a thing.", False, 380)], (O + "175446.mp4", 0.0)),
+    (6, O + "184135.mp4", 0.0, 4.04, 1, [(2.25, 3.98, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False, 380)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
-    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.2, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
+    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.2, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False, 380)], (O + "185119.mp4", 0.0)),
     (9, O + "185207.mp4", 5.5, 10.04, 1, [(0.2, 2.1, "Why can't we get in?!", False),
                                           (2.2, 4.54, "99+ notifications\nto deliver!", False)], (O + "185207.mp4", 5.5)),
     (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 6.6, "Oh. That's why.", True)], (O + "185647.mp4", 0.0)),
@@ -242,6 +242,17 @@ def _lum(bgr):
     return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
 
 
+def saliency(f):
+    lab = cv2.cvtColor(cv2.resize(f, (270, 480)), cv2.COLOR_BGR2LAB).astype(np.float32)
+    d = np.linalg.norm(lab - cv2.GaussianBlur(lab, (0, 0), 25), axis=2)
+    return cv2.resize((d > 28).astype(np.float32), (f.shape[1], f.shape[0]), interpolation=cv2.INTER_NEAREST)
+
+
+def subject_under(frames_, ty, img):
+    hh, ww = img.shape[:2]; sl = (slice(max(0, ty - hh // 3), ty + hh // 3), slice(max(0, SAFE_CX - ww // 2 + 30), SAFE_CX + ww // 2 - 30))
+    return round(float(np.mean([saliency(f)[sl].mean() for f in frames_])), 3)
+
+
 def place_text(samples, img, prev_y):
     """samples: frames (with effects) during the text. Score every centre line inside the safe area:
     picture detail + saturated subjects (characters/effects) under the box + brightness, with a small pull
@@ -253,8 +264,7 @@ def place_text(samples, img, prev_y):
     for f in samples:
         g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32)
         edges.append(cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)))
-        hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)
-        sats.append(((hsv[..., 1] > 120) & (hsv[..., 2] > 70)).astype(np.float32))
+        sats.append(saliency(f))
         lums.append(_lum(f))
     E, S, L = np.mean(edges, 0), np.mean(sats, 0), np.mean(lums, 0)
     lo, hi = SAFE_TOP + bh // 2, SAFE_BOTTOM - bh // 2
@@ -293,13 +303,15 @@ def main():
         rendered = []
         for t0, t1, tx, big, *r in texts:
             img = rich_rgba(tx, big)
+            ks = np.linspace(t0, t1, 7)
+            smp = [apply_fx(fx2d.draw(frames[min(len(frames) - 1, int(round((a + k * speed) * sfps)))].copy(),
+                                     FX2D.get(si, []), k), FX.get(si), k, dur) for k in ks]
             if r:
-                ty, met = r[0], {}
+                ty, met = r[0], {"fijada": True}
             else:
-                ks = np.linspace(t0, t1, 7)
-                smp = [apply_fx(fx2d.draw(frames[min(len(frames) - 1, int(round((a + k * speed) * sfps)))].copy(),
-                                         FX2D.get(si, []), k), FX.get(si), k, dur) for k in ks]
-                ty, met = place_text(smp, img, PREV_Y[0]); PREV_Y[0] = ty
+                ty, met = place_text(smp, img, PREV_Y[0])
+            PREV_Y[0] = ty
+            met["sujeto"] = subject_under(smp, ty, img)
             # legibility under the final position
             ks = np.linspace(t0, t1, 5); hh, ww = img.shape[:2]
             lb = float(np.mean([np.percentile(_lum(frames[min(len(frames) - 1, int(round((a + k * speed) * sfps)))])[

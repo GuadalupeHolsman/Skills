@@ -39,7 +39,7 @@ SHOTS = [
 PRE, POST = 0.30, 0.20
 TAIL = 0.12          # each take's own sound trails 120 ms over the next shot (L-cut), no hard audio edges
 TAILS = {"9": 0.55}
-TRIM = {"2": +2.0, "11": -3.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
+TRIM = {"2": +2.0, "11": -3.0, "10": +4.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
 # hero hits realigned to the picture (QA pass 3): shot -> [(where the hit is in the take, where it must land)]
 REALIGN = {"6": [(3.30, 3.12)], "8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
@@ -64,7 +64,7 @@ EVENTS = [
     (SFXA / "logo.mp3", "close", 1.45, -4),        # logo
 ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
-DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 3.0, 3.6, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -5)]
+DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 3.0, 3.6, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
 
 
 def load(path, a=0.0, d=None):
@@ -216,7 +216,7 @@ def main(vin, vout):
     for fpath, name_, tt, db_ in EVENTS:
         z = load(fpath); z = hp(z, 90, 2)
         env = librosa.onset.onset_strength(y=z[: int(2.5 * SR)], sr=SR, hop_length=256)
-        on = int(np.argmax(env > 0.35 * env.max()) * 256)            # first strong transient
+        on = int(np.argmax(env) * 256)                                # the sound's strongest transient
         z = gain_to(z, -24 + db_)
         j = int((starts[name_] + tt) * SR) - on
         z = z[max(0, -j):]; j = max(0, j); z = z[: max(0, N - j)]
@@ -234,10 +234,10 @@ def main(vin, vout):
         w.writeframes((pcm * 32767).astype(np.int16).tobytes())
     # two-pass loudness (audio-mixing-mastering skill): measure, then apply a linear correction to -15 LUFS / -1.5 dBTP
     meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(wav), "-af",
-                           "loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                           "loudnorm=I=-14.5:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
                           capture_output=True, text=True).stderr
     m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
-    ln = ("loudnorm=I=-15:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
+    ln = ("loudnorm=I=-14.5:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
           "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**m)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
                     "-af", ln + ",alimiter=limit=0.84:level=disabled,aformat=channel_layouts=stereo",

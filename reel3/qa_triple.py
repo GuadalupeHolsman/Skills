@@ -50,7 +50,7 @@ ev = json.loads((HERE / "final" / "eventos_sfx.json").read_text()); sync = []
 for name, shot, t in ev:
     s = y[int((t - 0.25) * SR):int((t + 0.25) * SR)]
     env = librosa.onset.onset_strength(y=s, sr=SR, hop_length=128)
-    pk = librosa.util.peak_pick(env, pre_max=3, post_max=3, pre_avg=5, post_avg=5, delta=0.3 * env.max(), wait=5)
+    pk = librosa.util.peak_pick(env, pre_max=3, post_max=3, pre_avg=5, post_avg=5, delta=0.5 * env.max(), wait=5)
     if len(pk) == 0:
         pk = [int(np.argmax(env))]
     ts = t - 0.25 + np.array(pk) * 128 / SR; d = float(ts[np.argmin(np.abs(ts - t))] - t)
@@ -65,4 +65,4 @@ loc = np.sqrt(np.convolve(y ** 2, np.ones(480) / 480, "same")) + 1e-4
 clicks = int((np.abs(np.diff(y)) / loc[1:] > 6).sum())
 print(f"  {ok(-16.5 <= I <= -13.5)}loudness {I} LUFS (-16..-14)   {ok(TP <= -1.0)}pico {TP} dBTP (<= -1)   {ok(clicks == 0)}clics {clicks}")
 out["sonido"]["master"] = {"lufs": I, "pico_dbtp": TP, "clics": clicks}
-(HERE / "final" / "qa.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+(HERE / "final" / "qa.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float))
