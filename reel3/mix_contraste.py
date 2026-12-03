@@ -52,16 +52,16 @@ MUSIC_DB = -38   # background music: well under the scene (was the loudest thing
 # time = where the sound's transient must land; each file's own transient is detected and aligned to it.
 SFXA = HERE / "audio"; MK = SFXA / "mixkit_sfx"
 EVENTS = [
-    (SFXA / "puerta.mp3", "3", 0.10, -2),          # door latch + sign creak: Locky shuts the world out
+    (SFXA / "puerta.mp3", "3", 0.10, -8),          # door latch + sign creak: Locky shuts the world out
     (MK / "dazzle_birds.mp3", "4", 1.98, -6),      # dizzy stars after the smack
-    (MK / "pop.mp3", "9", 1.45, -12), (MK / "pop.mp3", "9", 1.65, -12), (MK / "pop.mp3", "9", 1.85, -12),   # "?" pops
+    (MK / "pop.mp3", "9", 1.45, -12), (MK / "pop.mp3", "9", 1.85, -13), (MK / "pop.mp3", "9", 2.25, -14),   # "?" pops
     (MK / "boing.mp3", "8", 3.52, -10),            # TikTok's legs sticking out
     (SFXA / "mareo.mp3", "8", 4.00, -9),           # the dizzy stars in the footage
-    (SFXA / "brillo.mp3", "10", 0.35, 0),          # the glow swells into the reveal
+    (SFXA / "brillo.mp3", "10", 0.35, -5),          # the glow swells into the reveal
     (MK / "fairy_sparkle.mp3", "10", 1.20, -10),   # first sparkles around the card
     (MK / "sparkle_touch.mp3", "11", 5.00, -8),    # Locky's happy blink + heart
     (MK / "glitter.mp3", "12", 3.30, -8),          # the card appears above the dome
-    (SFXA / "logo.mp3", "close", 1.45, -4),        # logo
+    (SFXA / "logo.mp3", "close", 1.45, -9),        # logo
 ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
 DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 3.0, 3.6, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
@@ -162,9 +162,24 @@ def main(vin, vout):
     mus, bed = np.zeros(N), np.zeros(N)
     for pl in ("out", "in", "fest"):
         m = music[pl]; m = m[np.argmax(np.abs(m) > 0.01):]
-        m = gain_to(np.tile(m, 3), MUSIC_DB + (2 if pl == "fest" else 0))   # the festive ending sits a bit forward
-        idx = np.clip(np.cumsum(menv[pl] > 0) - 1, 0, len(m) - 1)
-        mus += menv[pl] * m[idx]
+        m = np.tile(m, 3)
+        # slow level ride: each theme at a steady short-term level (stem QA C: up to 10 dB swings at re-entries)
+        win = int(1.5 * SR); e = np.sqrt(np.convolve(m ** 2, np.ones(win) / win, "same")) + 1e-6
+        edb = 20 * np.log10(e); ref = np.median(edb)
+        m = m * 10 ** (np.clip(ref - edb, -8, 8) * 0.8 / 20)
+        m = gain_to(m, MUSIC_DB + (2 if pl == "fest" else 0))   # the festive ending sits a bit forward
+        beats = librosa.frames_to_samples(librosa.beat.beat_track(y=m[::2][: 120 * SR // 2], sr=SR // 2)[1]) * 2
+        # each run of this zone resumes the theme on a beat, with the beat landing on the picture cut
+        on = menv[pl] > 0; d = np.diff(np.r_[0, on.astype(np.int8), 0]); runs = zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0])
+        ptr = 0
+        for r0, r1 in runs:
+            cut = r0 + int(PRE * SR) if r0 > 0 else r0
+            nb = beats[beats >= ptr + (cut - r0)]
+            if len(nb):
+                ptr = int(nb[0]) - (cut - r0)
+            seg = m[ptr:ptr + (r1 - r0)]
+            mus[r0:r0 + len(seg)] += menv[pl][r0:r0 + len(seg)] * seg
+            ptr += r1 - r0
     for pl in ("out", "in"):
         bed += env[pl] * gain_to(hp(bed_src[pl].copy(), 70, 4), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
     # closing: inside music a touch up, everything fades to silence at the very end
@@ -183,7 +198,7 @@ def main(vin, vout):
         if name in REALIGN:
             y = realign(y, REALIGN[name])
         H, P = librosa.effects.hpss(y, margin=2.0)
-        y = H * 10 ** (-20 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)
+        y = H * 10 ** (-35 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)   # -35: no per-take music left (stem QA B)
         y = hp(y, 70, 4)                                   # rumble out: phones can't play it, it only eats headroom
         y = lp(y, 6000, 2) if place == "in" else shelf_high(y)   # inside warm, outside a bit of cold air
         y = fade(y, 0.03, tail)                            # L-cut tail fades out over the next shot
@@ -222,8 +237,25 @@ def main(vin, vout):
         z = z[max(0, -j):]; j = max(0, j); z = z[: max(0, N - j)]
         sfx[j:j + len(z)] += fade(z.copy(), 0.002, 0.15)
         placed.append((fpath.name, name_, round(starts[name_] + tt, 2)))
+    # verify each event on the isolated SFX stem (same measure as QA) and nudge the residual offset
+    fixed = np.zeros(N)
+    for (fname, name_, tt0), (fpath, _n, tt, db_) in zip(placed, EVENTS):
+        w0 = int((tt0 - 0.3) * SR); w = sfx[w0:w0 + int(0.6 * SR)]
+        env = librosa.onset.onset_strength(y=w, sr=SR, hop_length=128)
+        off = int(round((tt0 - 0.3 + np.argmax(env) * 128 / SR - tt0) * SR))
+        z = load(fpath); z = hp(z, 90, 2); envz = librosa.onset.onset_strength(y=z[: int(2.5 * SR)], sr=SR, hop_length=256)
+        z = gain_to(z, -24 + db_); j = int(tt0 * SR) - int(np.argmax(envz) * 256) - off
+        z = z[max(0, -j):]; j = max(0, j); z = z[: max(0, N - j)]; fixed[j:j + len(z)] += fade(z.copy(), 0.002, 0.15)
+    sfx = fixed
     import json as _j
     (HERE / "final" / "eventos_sfx.json").write_text(_j.dumps(placed))
+    ceil = np.zeros(N)
+    for k in range(len(bounds) - 2):
+        a0, a1 = int(bounds[k] * SR), int(bounds[k + 1] * SR)
+        sc = 20 * np.log10(np.sqrt(np.mean((take[a0:a1] + foley[a0:a1]) ** 2)) + 1e-9)
+        mu = 20 * np.log10(np.sqrt(np.mean(mus[a0:a1] ** 2)) + 1e-9)
+        ceil[a0:a1] = np.clip((sc - 3) - mu, -6, 0)
+    sm = int(0.4 * SR); ceil = np.convolve(ceil, np.ones(sm) / sm, "same"); mus *= 10 ** (ceil / 20)
     mix = take + foley + bed + mus + sfx
     if len(sys.argv) > 3:   # optional: dump stems for analysis
         np.savez_compressed(sys.argv[3], take=take.astype(np.float32), foley=foley.astype(np.float32),
@@ -245,7 +277,7 @@ def main(vin, vout):
     ln = ("loudnorm=I=-14.5:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
           "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**m)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                    "-af", ln + ",alimiter=limit=0.84:level=disabled,aformat=channel_layouts=stereo",
+                    "-af", ln + ",aresample=192000,alimiter=limit=0.82:level=disabled,aresample=48000,aformat=channel_layouts=stereo",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", vout], check=True)
     wav.unlink()
     print("steps placed:", log, "->", vout)
