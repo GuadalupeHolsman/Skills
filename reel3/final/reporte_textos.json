@@ -5,15 +5,15 @@
   "inicio_s": 0.0,
   "dur_s": 1.9,
   "cps": 3.7,
-  "y": 404,
+  "y": 364,
   "alto_px": 145,
   "ancho_px": 356,
   "en_zona_segura": true,
-  "contraste": 15.2,
+  "contraste": 16.9,
   "sombra_detras": 0.0,
-  "detalle": 0.108,
-  "sujeto": 0.0,
-  "lum_fondo_p75": 0.017
+  "detalle": 0.126,
+  "sujeto": 0.004,
+  "lum_fondo_p75": 0.011
  },
  {
   "escena": 1,
@@ -21,15 +21,15 @@
   "inicio_s": 2.0,
   "dur_s": 2.2,
   "cps": 7.7,
-  "y": 383,
+  "y": 333,
   "alto_px": 139,
   "ancho_px": 590,
   "en_zona_segura": true,
-  "contraste": 14.9,
+  "contraste": 16.5,
   "sombra_detras": 0.0,
-  "detalle": 0.14,
-  "sujeto": 0.055,
-  "lum_fondo_p75": 0.018
+  "detalle": 0.144,
+  "sujeto": 0.015,
+  "lum_fondo_p75": 0.012
  },
  {
   "escena": 1,
@@ -37,15 +37,15 @@
   "inicio_s": 4.21,
   "dur_s": 2.0,
   "cps": 13.0,
-  "y": 341,
+  "y": 461,
   "alto_px": 135,
   "ancho_px": 951,
   "en_zona_segura": false,
-  "contraste": 4.5,
-  "sombra_detras": 0.36,
-  "detalle": 0.198,
-  "sujeto": 0.17,
-  "lum_fondo_p75": 0.145
+  "contraste": 5.8,
+  "sombra_detras": 0.0,
+  "detalle": 0.193,
+  "sujeto": 0.177,
+  "lum_fondo_p75": 0.095
  },
  {
   "escena": 2,
@@ -53,15 +53,14 @@
   "inicio_s": 6.51,
   "dur_s": 4.3,
   "cps": 8.8,
-  "y": 873,
+  "y": 400,
   "alto_px": 206,
   "ancho_px": 918,
   "en_zona_segura": false,
-  "contraste": 4.6,
-  "sombra_detras": 0.25,
-  "detalle": 0.3,
-  "sujeto": 0.605,
-  "lum_fondo_p75": 0.217
+  "contraste": 6.5,
+  "sombra_detras": 0.0,
+  "fijada": true,
+  "sujeto": 0.343
  },
  {
   "escena": 4,
@@ -69,15 +68,14 @@
   "inicio_s": 14.25,
   "dur_s": 2.42,
   "cps": 7.4,
-  "y": 365,
+  "y": 380,
   "alto_px": 180,
   "ancho_px": 503,
   "en_zona_segura": true,
-  "contraste": 4.8,
+  "contraste": 4.6,
   "sombra_detras": 0.0,
-  "detalle": 0.296,
-  "sujeto": 0.014,
-  "lum_fondo_p75": 0.13
+  "fijada": true,
+  "sujeto": 0.406
  },
  {
   "escena": 5,
@@ -85,31 +83,29 @@
   "inicio_s": 17.47,
   "dur_s": 3.9,
   "cps": 7.2,
-  "y": 1133,
+  "y": 380,
   "alto_px": 139,
   "ancho_px": 924,
   "en_zona_segura": false,
-  "contraste": 4.5,
-  "sombra_detras": 0.46,
-  "detalle": 0.302,
-  "sujeto": 0.406,
-  "lum_fondo_p75": 0.352
+  "contraste": 6.8,
+  "sombra_detras": 0.0,
+  "fijada": true,
+  "sujeto": 0.399
  },
  {
   "escena": 6,
   "texto": "PLAN B the chimney.",
-  "inicio_s": 21.91,
-  "dur_s": 3.75,
-  "cps": 5.1,
-  "y": 349,
+  "inicio_s": 23.96,
+  "dur_s": 1.73,
+  "cps": 11.0,
+  "y": 380,
   "alto_px": 192,
   "ancho_px": 525,
   "en_zona_segura": true,
-  "contraste": 6.6,
+  "contraste": 7.9,
   "sombra_detras": 0.0,
-  "detalle": 0.361,
-  "sujeto": 0.289,
-  "lum_fondo_p75": 0.109
+  "fijada": true,
+  "sujeto": 0.264
  },
  {
   "escena": 8,
@@ -117,15 +113,14 @@
   "inicio_s": 30.99,
   "dur_s": 4.6,
   "cps": 4.3,
-  "y": 925,
+  "y": 380,
   "alto_px": 178,
   "ancho_px": 574,
   "en_zona_segura": true,
-  "contraste": 4.5,
-  "sombra_detras": 0.41,
-  "detalle": 0.179,
-  "sujeto": 0.003,
-  "lum_fondo_p75": 0.305
+  "contraste": 5.0,
+  "sombra_detras": 0.25,
+  "fijada": true,
+  "sujeto": 0.437
  },
  {
   "escena": 9,
@@ -133,15 +128,15 @@
   "inicio_s": 36.03,
   "dur_s": 1.9,
   "cps": 11.1,
-  "y": 533,
+  "y": 463,
   "alto_px": 139,
   "ancho_px": 748,
   "en_zona_segura": true,
-  "contraste": 14.5,
+  "contraste": 13.1,
   "sombra_detras": 0.0,
-  "detalle": 0.046,
+  "detalle": 0.042,
   "sujeto": 0.0,
-  "lum_fondo_p75": 0.022
+  "lum_fondo_p75": 0.029
  },
  {
   "escena": 9,
@@ -149,15 +144,15 @@
   "inicio_s": 38.03,
   "dur_s": 2.34,
   "cps": 12.4,
-  "y": 560,
+  "y": 550,
   "alto_px": 195,
   "ancho_px": 599,
   "en_zona_segura": true,
-  "contraste": 10.7,
+  "contraste": 10.3,
   "sombra_detras": 0.0,
-  "detalle": 0.051,
+  "detalle": 0.052,
   "sujeto": 0.0,
-  "lum_fondo_p75": 0.127
+  "lum_fondo_p75": 0.13
  },
  {
   "escena": 10,
@@ -172,7 +167,7 @@
   "contraste": 6.9,
   "sombra_detras": 0.0,
   "detalle": 0.125,
-  "sujeto": 0.0,
+  "sujeto": 0.016,
   "lum_fondo_p75": 0.102
  },
  {
@@ -188,7 +183,7 @@
   "contraste": 12.4,
   "sombra_detras": 0.0,
   "detalle": 0.153,
-  "sujeto": 0.051,
+  "sujeto": 0.162,
   "lum_fondo_p75": 0.044
  },
  {
@@ -204,7 +199,7 @@
   "contraste": 4.5,
   "sombra_detras": 0.44,
   "detalle": 0.184,
-  "sujeto": 0.005,
+  "sujeto": 0.066,
   "lum_fondo_p75": 0.306
  }
 ]

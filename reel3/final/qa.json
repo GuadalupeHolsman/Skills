@@ -1,0 +1,420 @@
+{
+ "textos": [
+  {
+   "escena": 1,
+   "texto": "3 apps.",
+   "inicio_s": 0.0,
+   "dur_s": 1.9,
+   "cps": 3.7,
+   "y": 364,
+   "alto_px": 145,
+   "ancho_px": 356,
+   "en_zona_segura": true,
+   "contraste": 16.9,
+   "sombra_detras": 0.0,
+   "detalle": 0.126,
+   "sujeto": 0.004,
+   "lum_fondo_p75": 0.011,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 1,
+   "texto": "3 break-in plans.",
+   "inicio_s": 2.0,
+   "dur_s": 2.2,
+   "cps": 7.7,
+   "y": 333,
+   "alto_px": 139,
+   "ancho_px": 590,
+   "en_zona_segura": true,
+   "contraste": 16.5,
+   "sombra_detras": 0.0,
+   "detalle": 0.144,
+   "sujeto": 0.015,
+   "lum_fondo_p75": 0.012,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 1,
+   "texto": "0 notifications delivered.",
+   "inicio_s": 4.21,
+   "dur_s": 2.0,
+   "cps": 13.0,
+   "y": 461,
+   "alto_px": 135,
+   "ancho_px": 951,
+   "en_zona_segura": false,
+   "contraste": 5.8,
+   "sombra_detras": 0.0,
+   "detalle": 0.193,
+   "sujeto": 0.177,
+   "lum_fondo_p75": 0.095,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 2,
+   "texto": "Meanwhile, / Christmas at Locky's place.",
+   "inicio_s": 6.51,
+   "dur_s": 4.3,
+   "cps": 8.8,
+   "y": 400,
+   "alto_px": 206,
+   "ancho_px": 918,
+   "en_zona_segura": false,
+   "contraste": 6.5,
+   "sombra_detras": 0.0,
+   "fijada": true,
+   "sujeto": 0.343,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 4,
+   "texto": "PLAN A the window.",
+   "inicio_s": 14.25,
+   "dur_s": 2.42,
+   "cps": 7.4,
+   "y": 380,
+   "alto_px": 180,
+   "ancho_px": 503,
+   "en_zona_segura": true,
+   "contraste": 4.6,
+   "sombra_detras": 0.0,
+   "fijada": true,
+   "sujeto": 0.406,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 5,
+   "texto": "Locky didn't notice a thing.",
+   "inicio_s": 17.47,
+   "dur_s": 3.9,
+   "cps": 7.2,
+   "y": 380,
+   "alto_px": 139,
+   "ancho_px": 924,
+   "en_zona_segura": false,
+   "contraste": 6.8,
+   "sombra_detras": 0.0,
+   "fijada": true,
+   "sujeto": 0.399,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 6,
+   "texto": "PLAN B the chimney.",
+   "inicio_s": 23.96,
+   "dur_s": 1.73,
+   "cps": 11.0,
+   "y": 380,
+   "alto_px": 192,
+   "ancho_px": 525,
+   "en_zona_segura": true,
+   "contraste": 7.9,
+   "sombra_detras": 0.0,
+   "fijada": true,
+   "sujeto": 0.264,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 8,
+   "texto": "PLAN C the basement.",
+   "inicio_s": 30.99,
+   "dur_s": 4.6,
+   "cps": 4.3,
+   "y": 380,
+   "alto_px": 178,
+   "ancho_px": 574,
+   "en_zona_segura": true,
+   "contraste": 5.0,
+   "sombra_detras": 0.25,
+   "fijada": true,
+   "sujeto": 0.437,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 9,
+   "texto": "Why can't we get in?!",
+   "inicio_s": 36.03,
+   "dur_s": 1.9,
+   "cps": 11.1,
+   "y": 463,
+   "alto_px": 139,
+   "ancho_px": 748,
+   "en_zona_segura": true,
+   "contraste": 13.1,
+   "sombra_detras": 0.0,
+   "detalle": 0.042,
+   "sujeto": 0.0,
+   "lum_fondo_p75": 0.029,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 9,
+   "texto": "99+ notifications / to deliver!",
+   "inicio_s": 38.03,
+   "dur_s": 2.34,
+   "cps": 12.4,
+   "y": 550,
+   "alto_px": 195,
+   "ancho_px": 599,
+   "en_zona_segura": true,
+   "contraste": 10.3,
+   "sombra_detras": 0.0,
+   "detalle": 0.052,
+   "sujeto": 0.0,
+   "lum_fondo_p75": 0.13,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 10,
+   "texto": "Oh. That's why.",
+   "inicio_s": 41.88,
+   "dur_s": 5.1,
+   "cps": 2.9,
+   "y": 1046,
+   "alto_px": 149,
+   "ancho_px": 679,
+   "en_zona_segura": true,
+   "contraste": 6.9,
+   "sombra_detras": 0.0,
+   "detalle": 0.125,
+   "sujeto": 0.016,
+   "lum_fondo_p75": 0.102,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 11,
+   "texto": "A whole evening. / Zero pings.",
+   "inicio_s": 52.39,
+   "dur_s": 3.6,
+   "cps": 7.8,
+   "y": 353,
+   "alto_px": 206,
+   "ancho_px": 616,
+   "en_zona_segura": true,
+   "contraste": 12.4,
+   "sombra_detras": 0.0,
+   "detalle": 0.153,
+   "sujeto": 0.162,
+   "lum_fondo_p75": 0.044,
+   "1_contenido": true,
+   "2_ubicacion": false,
+   "3_legibilidad": true
+  },
+  {
+   "escena": 12,
+   "texto": "Even the apps / took the night off.",
+   "inicio_s": 57.17,
+   "dur_s": 4.8,
+   "cps": 6.9,
+   "y": 1182,
+   "alto_px": 203,
+   "ancho_px": 644,
+   "en_zona_segura": true,
+   "contraste": 4.5,
+   "sombra_detras": 0.44,
+   "detalle": 0.184,
+   "sujeto": 0.066,
+   "lum_fondo_p75": 0.306,
+   "1_contenido": true,
+   "2_ubicacion": true,
+   "3_legibilidad": true
+  }
+ ],
+ "sonido": {
+  "niveles": [
+   {
+    "toma": "1a",
+    "lugar": "out",
+    "nivel_db": -13.600000381469727,
+    "salto_db": null,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "1c",
+    "lugar": "out",
+    "nivel_db": -13.399999618530273,
+    "salto_db": 1.100000023841858,
+    "mismo_lugar": true
+   },
+   {
+    "toma": "2",
+    "lugar": "in",
+    "nivel_db": -15.100000381469727,
+    "salto_db": -4.199999809265137,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "3",
+    "lugar": "in",
+    "nivel_db": -18.700000762939453,
+    "salto_db": 1.2999999523162842,
+    "mismo_lugar": true
+   },
+   {
+    "toma": "4",
+    "lugar": "out",
+    "nivel_db": -17.200000762939453,
+    "salto_db": 2.5999999046325684,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "5",
+    "lugar": "in",
+    "nivel_db": -16.600000381469727,
+    "salto_db": 1.0,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "6",
+    "lugar": "out",
+    "nivel_db": -16.899999618530273,
+    "salto_db": 0.6000000238418579,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "7",
+    "lugar": "in",
+    "nivel_db": -16.700000762939453,
+    "salto_db": 2.4000000953674316,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "8",
+    "lugar": "out",
+    "nivel_db": -14.800000190734863,
+    "salto_db": -3.0,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "9",
+    "lugar": "out",
+    "nivel_db": -15.399999618530273,
+    "salto_db": -1.399999976158142,
+    "mismo_lugar": true
+   },
+   {
+    "toma": "10",
+    "lugar": "out",
+    "nivel_db": -17.100000381469727,
+    "salto_db": -6.900000095367432,
+    "mismo_lugar": true
+   },
+   {
+    "toma": "11",
+    "lugar": "in",
+    "nivel_db": -16.799999237060547,
+    "salto_db": 3.5999999046325684,
+    "mismo_lugar": false
+   },
+   {
+    "toma": "12",
+    "lugar": "out",
+    "nivel_db": -17.299999237060547,
+    "salto_db": 0.699999988079071,
+    "mismo_lugar": false
+   }
+  ],
+  "sincronia": [
+   {
+    "efecto": "puerta.mp3",
+    "toma": "3",
+    "t": 11.35,
+    "desfase_ms": -10
+   },
+   {
+    "efecto": "dazzle_birds.mp3",
+    "toma": "4",
+    "t": 16.23,
+    "desfase_ms": -122
+   },
+   {
+    "efecto": "pop.mp3",
+    "toma": "9",
+    "t": 37.28,
+    "desfase_ms": 166
+   },
+   {
+    "efecto": "pop.mp3",
+    "toma": "9",
+    "t": 37.48,
+    "desfase_ms": 166
+   },
+   {
+    "efecto": "pop.mp3",
+    "toma": "9",
+    "t": 37.68,
+    "desfase_ms": -34
+   },
+   {
+    "efecto": "boing.mp3",
+    "toma": "8",
+    "t": 34.31,
+    "desfase_ms": 3
+   },
+   {
+    "efecto": "mareo.mp3",
+    "toma": "8",
+    "t": 34.79,
+    "desfase_ms": 9
+   },
+   {
+    "efecto": "brillo.mp3",
+    "toma": "10",
+    "t": 40.72,
+    "desfase_ms": -226
+   },
+   {
+    "efecto": "fairy_sparkle.mp3",
+    "toma": "10",
+    "t": 41.58,
+    "desfase_ms": -226
+   },
+   {
+    "efecto": "sparkle_touch.mp3",
+    "toma": "11",
+    "t": 52.79,
+    "desfase_ms": -226
+   },
+   {
+    "efecto": "glitter.mp3",
+    "toma": "12",
+    "t": 59.47,
+    "desfase_ms": -85
+   },
+   {
+    "efecto": "logo.mp3",
+    "toma": "close",
+    "t": 63.66,
+    "desfase_ms": 3
+   }
+  ],
+  "master": {
+   "lufs": -16.1,
+   "pico_dbtp": -0.8,
+   "clics": 0
+  }
+ }
+}
