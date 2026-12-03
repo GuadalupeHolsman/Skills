@@ -38,6 +38,8 @@ SHOTS = [
 ]
 PRE, POST = 0.30, 0.20
 TAIL = 0.12          # each take's own sound trails 120 ms over the next shot (L-cut), no hard audio edges
+TAILS = {"9": 0.55}
+TRIM = {"2": +2.0, "11": -3.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
 # hero hits realigned to the picture (QA pass 3): shot -> [(where the hit is in the take, where it must land)]
 REALIGN = {"6": [(3.30, 3.12)], "8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
@@ -156,15 +158,18 @@ def main(vin, vout):
     # --- the takes: their own per-cut music removed, foley kept, levelled by role ----------------------
     log = []
     for (name, src, a, d_src, place, role, walking, speed), d, t0 in zip(SHOTS, durs, bounds):
-        y = gain_to(load(O / f"{src}.mp4", a, d_src), TARGET[role])
+        tail = TAILS.get(name, TAIL)
+        y = gain_to(load(O / f"{src}.mp4", a, d_src + tail * speed), TARGET[role] + TRIM.get(name, 0.0))  # level, then strip its music
         if speed != 1.0:
             y = librosa.effects.time_stretch(y, rate=speed)
-        n = int(round(d * SR)); y = np.pad(y, (0, max(0, n - len(y))))[:n]
+        n = int(round((d + tail) * SR)); y = np.pad(y, (0, max(0, n - len(y))))[:n]
+        if name in REALIGN:
+            y = realign(y, REALIGN[name])
         H, P = librosa.effects.hpss(y, margin=2.0)
         y = H * 10 ** (-20 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)
         y = hp(y, 70, 4)                                   # rumble out: phones can't play it, it only eats headroom
         y = lp(y, 6000, 2) if place == "in" else shelf_high(y)   # inside warm, outside a bit of cold air
-        y = fade(y, 0.03, TAIL)                            # L-cut tail fades out over the next shot
+        y = fade(y, 0.03, tail)                            # L-cut tail fades out over the next shot
         i0 = int(round(t0 * SR)); y = y[: max(0, N - i0)]; take[i0:i0 + len(y)] += y
         if walking:
             pl_t = [tp for tp in plants(src, a, d_src) if tp < d - 0.05]
@@ -176,6 +181,13 @@ def main(vin, vout):
                 j = max(0, int(round((t0 + tp) * SR)) - int(0.005 * SR))
                 foley[j:j + len(s)] += s[: max(0, N - j)]
             log.append((name, len(pl_t)))
+    # dialogue-style leveler on the takes stem: evens out quiet heads/loud tails across cuts (QA pass 1),
+    # corrects 60% of the deviation, max +-6 dB, slow (0.4 s window, 0.3 s smoothing) so hits keep their punch
+    win = int(0.4 * SR); e = np.sqrt(np.convolve(take ** 2, np.ones(win) / win, "same")) + 1e-6
+    edb = 20 * np.log10(e); ref = np.median(edb[edb > -60])
+    g = np.clip(0.6 * (ref - edb), -6, 6); g[edb < -60] = 0
+    sm = int(0.3 * SR); g = np.convolve(g, np.ones(sm) / sm, "same")
+    take *= 10 ** (g / 20)
     mix = take + foley + bed + mus
     # master: gentle bus level, then true-peak-safe limiting and loudness by ffmpeg
     wav = HERE / "final" / "_contraste.wav"
