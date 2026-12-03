@@ -20,23 +20,23 @@ HERE = pathlib.Path(__file__).resolve().parent
 SR, FPS = 48000, 24
 O = HERE / "originales"
 
-# name, source, in, dur(s), place (out/in), role, walking?
+# name, source, in, source dur(s), place (out/in), role, walking?, speed  -- must match build_final.py
 SHOTS = [
-    ("1a", "182524", 0.0, 4.21, "out", "walk_far", True),
-    ("1b", "182524", 6.96, 3.08, "out", "walk_close", True),
-    ("1c", "183112", 3.04, 2.00, "out", "walk_close", True),
-    ("2", "182753", 0.0, 5.04, "in", "room", False),
-    ("3", "182727", 0.0, 3.00, "in", "room", False),
-    ("4", "183112", 0.0, 2.42, "out", "hero", False),
-    ("5", "175446", 0.0, 5.04, "in", "room", False),
-    ("6", "184135", 0.0, 4.40, "out", "hero", False),
-    ("7", "184712", 0.0, 5.04, "in", "room", False),
-    ("8", "185119", 0.0, 5.04, "out", "hero", False),
-    ("9", "185207", 6.8, 3.24, "out", "bed", False),
-    ("10", "185647", 0.0, 10.04, "out", "bed", False),
-    ("11", "190048", 0.0, 10.04, "in", "room", False),
-    ("12", "190728", 0.0, 6.04, "out", "bed", False),
+    ("1a", "182524", 0.0, 4.20, "out", "walk_far", True, 1.0),
+    ("1c", "183112", 3.04, 2.00, "out", "walk_close", True, 1.0),
+    ("2", "182753", 0.0, 5.04, "in", "room", False, 1.0),
+    ("3", "182727", 0.0, 3.00, "in", "room", False, 1.0),
+    ("4", "183112", 0.0, 2.42, "out", "hero", False, 1.0),
+    ("5", "175446", 0.0, 5.04, "in", "room", False, 1.0),
+    ("6", "184135", 0.0, 4.04, "out", "hero", False, 1.0),
+    ("7", "184712", 0.0, 5.04, "in", "room", False, 1.0),
+    ("8", "185119", 0.0, 5.04, "out", "hero", False, 1.0),
+    ("9", "185207", 6.8, 3.24, "out", "bed", False, 1.0),
+    ("10", "185647", 0.0, 10.04, "out", "bed", False, 1.35),
+    ("11", "190048", 0.0, 10.04, "in", "room", False, 1.2),
+    ("12", "190728", 0.0, 6.04, "out", "bed", False, 1.0),
 ]
+PRE, POST = 0.30, 0.20   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
 TARGET = {"walk_far": -30, "walk_close": -29, "room": -22, "hero": -24, "bed": -29}
@@ -97,59 +97,60 @@ def plants(src, a, d):
 def main(vin, vout):
     rng = np.random.default_rng(7)
     steps = step_variants()
-    wind = load(HERE / "audio" / "viento.mp3")
-    durs = [round(s[3] * FPS) / FPS for s in SHOTS]
+    durs = [round(sh[3] / sh[7] * FPS) / FPS for sh in SHOTS]
     total = sum(durs) + CLOSE
     N = int(round(total * SR))
-    take, foley, bed = np.zeros(N), np.zeros(N), np.zeros(N)
-    wind_long = np.tile(wind, int(np.ceil(N / len(wind))) + 1)[:N]
-    wind_out = hp(wind_long, 80); wind_in = lp(wind_long, 350)
-    # two continuous music beds: one for OUTSIDE, one for INSIDE. Each resumes where it left off,
-    # so every shot in the same place shares the same running music.
+    take, foley = np.zeros(N), np.zeros(N)
+    # --- place envelopes with J/L-cut crossfades only where the place changes --------------------------
+    places = [sh[4] for sh in SHOTS] + ["in"]            # the closing card lives in Locky's warm world
+    bounds = np.cumsum([0.0] + durs + [CLOSE])
+    env = {"out": np.zeros(N), "in": np.zeros(N)}
+    for k, pl in enumerate(places):
+        env[pl][int(round(bounds[k] * SR)):int(round(bounds[k + 1] * SR))] = 1.0
+    for k in range(1, len(places)):
+        if places[k] != places[k - 1]:
+            c = int(round(bounds[k] * SR)); a0, a1 = c - int(PRE * SR), c + int(POST * SR)
+            ramp = np.linspace(0, 1, a1 - a0)
+            env[places[k]][a0:a1] = ramp; env[places[k - 1]][a0:a1] = 1 - ramp
+    # --- continuous beds: each place's music only advances while that place is heard ------------------
     music = {"out": load(HERE / "audio" / "Sneaky_Snitch.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3")}
-    for k in music:
-        m = music[k]; m = m[np.argmax(np.abs(m) > 0.01):]          # skip leading silence
-        music[k] = np.tile(m, 3)
-        music[k] = gain_to(music[k], MUSIC_DB)
-    ptr = {"out": 0, "in": 0}
-    mus = np.zeros(N)
-    t0 = 0.0
+    wind = load(HERE / "audio" / "viento.mp3"); wind = np.tile(wind, int(np.ceil(N / len(wind))) + 1)[:N]
+    bed_src = {"out": hp(wind, 80), "in": lp(wind, 350)}
+    mus, bed = np.zeros(N), np.zeros(N)
+    for pl in ("out", "in"):
+        m = music[pl]; m = m[np.argmax(np.abs(m) > 0.01):]
+        m = gain_to(np.tile(m, 3), MUSIC_DB)
+        idx = np.clip(np.cumsum(env[pl] > 0) - 1, 0, len(m) - 1)
+        mus += env[pl] * m[idx]
+        bed += env[pl] * gain_to(bed_src[pl].copy(), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
+    # closing: inside music a touch up, everything fades to silence at the very end
+    c0 = int(round(bounds[-2] * SR)); n = N - c0
+    lift = np.ones(N); lift[c0:] = np.linspace(1, 10 ** (3 / 20), n)
+    tailfade = np.ones(N); tailfade[-int(2.2 * SR):] = np.linspace(1, 0, int(2.2 * SR)) ** 1.3
+    mus *= lift * tailfade; bed *= tailfade
+    # --- the takes: their own per-cut music removed, foley kept, levelled by role ----------------------
     log = []
-    for (name, src, a, d0, place, role, walking), d in zip(SHOTS, durs):
-        y = gain_to(load(O / f"{src}.mp4", a, d), TARGET[role])   # level the take first, then strip its music
+    for (name, src, a, d_src, place, role, walking, speed), d, t0 in zip(SHOTS, durs, bounds):
+        y = gain_to(load(O / f"{src}.mp4", a, d_src), TARGET[role])
+        if speed != 1.0:
+            y = librosa.effects.time_stretch(y, rate=speed)
+        n = int(round(d * SR)); y = np.pad(y, (0, max(0, n - len(y))))[:n]
         H, P = librosa.effects.hpss(y, margin=2.0)
-        # H = the take's own (per-cut) music/tonal bed -> removed; P = foley, crackle, impacts -> kept
         y = H * 10 ** (-20 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)
         if place == "in":
-            y = lp(y, 6000, 2)     # warmer, closer
+            y = lp(y, 6000, 2)
         y = fade(y, 0.04, 0.04)
         i0 = int(round(t0 * SR)); take[i0:i0 + len(y)] += y
         if walking:
-            pl = plants(src, a, d)
-            for k, tp in enumerate(pl):
+            pl_t = [tp for tp in plants(src, a, d_src) if tp < d - 0.05]
+            for tp in pl_t:
                 s = steps[rng.integers(len(steps))].copy()
                 s = gain_to(s, STEP_DB[role] + rng.uniform(-2, 1.5))
                 if role == "walk_far":
                     s = lp(s, 4500)
-                j = int(round((t0 + tp) * SR)) - int(0.005 * SR)   # transient a hair before the contact frame
-                j = max(0, j); foley[j:j + len(s)] += s[: max(0, N - j)]
-            log.append((name, len(pl)))
-        # wind bed: open outside, occluded through the walls inside
-        seg = slice(i0, i0 + int(round(d * SR)))
-        w = wind_out[seg] if place == "out" else wind_in[seg]
-        w = fade(gain_to(w.copy(), WIND_OUT_DB if place == "out" else WIND_IN_DB), 0.12, 0.12)
-        bed[seg] += w
-        n = seg.stop - seg.start; m = music[place][ptr[place]:ptr[place] + n].copy(); ptr[place] += n
-        mus[seg] += fade(m, 0.15, 0.15)
-        t0 += d
-    # closing card: wind tail fades to silence
-    i0 = int(round(t0 * SR)); n = N - i0
-    tail = gain_to(wind_out[i0:N].copy(), WIND_OUT_DB - 4); tail *= np.linspace(1, 0, n) ** 1.5
-    bed[i0:] += tail
-    # closing card: Locky's warm inside music carries the message, then fades out
-    m = music["in"][ptr["in"]:ptr["in"] + n].copy() * 10 ** (3 / 20)
-    m[:int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR)); m[-int(2.2 * SR):] *= np.linspace(1, 0, int(2.2 * SR)) ** 1.3
-    mus[i0:] += m
+                j = max(0, int(round((t0 + tp) * SR)) - int(0.005 * SR))
+                foley[j:j + len(s)] += s[: max(0, N - j)]
+            log.append((name, len(pl_t)))
     mix = take + foley + bed + mus
     # master: gentle bus level, then true-peak-safe limiting and loudness by ffmpeg
     wav = HERE / "final" / "_contraste.wav"

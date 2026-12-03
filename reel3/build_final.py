@@ -18,20 +18,19 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 # (scene, video file, in, out, speed, texts, (audio source, audio in))  - whole takes, original audio
 O = "originales/"
 EDIT = [
-    (1, O + "182524.mp4", 0.0, 4.21, 1, [(0.3, 4.0, "3 apps.", False)], (O + "182524.mp4", 0.0)),
-    (1, O + "182524.mp4", 6.96, 10.04, 1, [(0.0, 3.0, "3 break-in plans.", False, 1560)], (O + "182524.mp4", 6.96)),
+    (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.3, 2.05, "3 apps.", False), (2.15, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
     (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, "0 notifications delivered.", True)], (O + "183112.mp4", 3.04)),
     (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.4, 4.6, "Christmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
-    (3, O + "182727.mp4", 0.0, 3.0, 1, [(0.4, 2.8, "Do not disturb.", False)], (O + "182727.mp4", 0.0)),
+    (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
     (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, "Plan A: the window.", False)], (O + "183112.mp4", 0.0)),
     (5, O + "175446.mp4", 0.0, 5.04, 1, [], (O + "175446.mp4", 0.0)),
-    (6, O + "184135.mp4", 0.0, 4.4, 1, [(0.3, 4.2, "Plan B: the chimney.", False)], (O + "184135.mp4", 0.0)),
+    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, "Plan B: the chimney.", False)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
     (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, "Plan C: the basement.", False)], (O + "185119.mp4", 0.0)),
     (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False),
                                           (1.55, 3.24, "We have 99+ notifications\nto deliver!", False)], (O + "185207.mp4", 6.8)),
-    (10, O + "185647.mp4", 0.0, 10.04, 1, [(2.0, 9.6, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
-    (11, O + "190048.mp4", 0.0, 10.04, 1, [], (O + "190048.mp4", 0.0)),
+    (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 7.2, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
+    (11, O + "190048.mp4", 0.0, 10.04, 1.2, [], (O + "190048.mp4", 0.0)),
     (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
 ]
 CLOSE_DUR = 3.6
