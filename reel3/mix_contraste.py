@@ -28,7 +28,7 @@ SHOTS = [
     ("3", "182727", 0.0, 3.00, "in", "room", False, 1.0),
     ("4", "183112", 0.0, 2.42, "out", "hero", False, 1.0),
     ("5", "175446", 0.0, 5.04, "in", "room", False, 1.0),
-    ("6", "184135", 0.0, 4.04, "out", "hero", False, 1.0),
+    ("6", "gem6", 0.0, 2.40, "out", "hero", False, 1.0),
     ("7", "184712", 0.0, 5.04, "in", "room", False, 1.0),
     ("8", "185119", 0.0, 5.04, "out", "hero", False, 1.0),
     ("9", "185207", 5.5, 4.54, "out", "bed", False, 1.0),
@@ -41,7 +41,7 @@ TAIL = 0.12          # each take's own sound trails 120 ms over the next shot (L
 TAILS = {"9": 0.55}
 TRIM = {"2": +2.0, "11": -3.0, "10": +4.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
 # hero hits realigned to the picture (QA pass 3): shot -> [(where the hit is in the take, where it must land)]
-REALIGN = {"6": [(3.30, 3.12)], "8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
+REALIGN = {"8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
 TARGET = {"walk_far": -29, "walk_close": -28, "room": -25, "hero": -26, "bed": -27}
@@ -64,7 +64,7 @@ EVENTS = [
     (SFXA / "logo.mp3", "close", 1.45, -9),        # logo
 ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
-DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 3.0, 3.6, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
+DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 1.85, 2.40, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
 
 
 def load(path, a=0.0, d=None):
