@@ -119,7 +119,7 @@ FX = {
 }
 
 
-import fx2d
+sys.path.insert(0, str(HERE)); import fx2d
 # cartoon 2D effects per shot index: (kind, t0, dur, x, y, scale) in the shot's own time, frame-0 pixel coords
 FX2D = {
     4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 520, 430, 1.0)],
