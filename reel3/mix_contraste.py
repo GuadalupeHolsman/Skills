@@ -65,6 +65,15 @@ EVENTS = [
 ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
 DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 1.85, 2.40, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
+# outside shots faster (client feedback); rescale every per-shot time that was authored at the old speed
+RESPEED = {"1a": 1.35, "1c": 1.1, "6": 1.6, "8": 1.4, "9": 1.2, "10": 1.8, "12": 1.3}
+_F = {}
+for _k, _sh in enumerate(SHOTS):
+    if _sh[0] in RESPEED:
+        _F[_sh[0]] = _sh[7] / RESPEED[_sh[0]]; SHOTS[_k] = _sh[:7] + (RESPEED[_sh[0]],)
+EVENTS = [(fp, n, tt * _F.get(n, 1.0), g) for fp, n, tt, g in EVENTS]
+DUCKS = [(n, a * _F.get(n, 1.0), b * _F.get(n, 1.0), g) for n, a, b, g in DUCKS]
+REALIGN = {n: [(a * _F.get(n, 1.0), b * _F.get(n, 1.0)) for a, b in v] for n, v in REALIGN.items()}
 
 
 def load(path, a=0.0, d=None):
@@ -204,7 +213,7 @@ def main(vin, vout):
         y = fade(y, 0.03, tail)                            # L-cut tail fades out over the next shot
         i0 = int(round(t0 * SR)); y = y[: max(0, N - i0)]; take[i0:i0 + len(y)] += y
         if walking:
-            pl_t = [tp for tp in plants(src, a, d_src) if tp < d - 0.05]
+            pl_t = [tp / speed for tp in plants(src, a, d_src) if tp / speed < d - 0.05]
             for tp in pl_t:
                 s = steps[rng.integers(len(steps))].copy()
                 s = gain_to(s, STEP_DB[role] + rng.uniform(-2, 1.5))

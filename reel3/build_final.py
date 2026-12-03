@@ -139,6 +139,20 @@ FX2D = {
          ("note", 0.9, 1.6, 380, 820, 0.8), ("note", 2.0, 1.6, 680, 820, 0.8)],
 }
 
+# Client feedback: "the video feels slow, mostly when the burglars come in" -> outside shots play faster
+# (whole takes kept). Times above were authored at each shot's previous speed; rescale them here.
+RESPEED = {0: 1.35, 1: 1.1, 6: 1.6, 8: 1.4, 9: 1.2, 10: 1.8, 12: 1.3}
+for _i, _new in RESPEED.items():
+    _e = list(EDIT[_i]); _f = _e[4] / _new; _e[4] = _new
+    _e[5] = [(t0 * _f, t1 * _f, *rest) for t0, t1, *rest in _e[5]]; EDIT[_i] = tuple(_e)
+    if _i in FX2D:
+        FX2D[_i] = [(k, t0 * _f, d * _f, x, y, sc) for k, t0, d, x, y, sc in FX2D[_i]]
+    if _i in FX:
+        if "zoom" in FX[_i]:
+            FX[_i]["zoom"] = [(t * _f, *r) for t, *r in FX[_i]["zoom"]]
+        if "shake" in FX[_i]:
+            FX[_i]["shake"] = [(a0 * _f, a1 * _f, amp) for a0, a1, amp in FX[_i]["shake"]]
+
 
 def apply_fx(f, fx, t, dur):
     if not fx:
