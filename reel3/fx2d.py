@@ -88,15 +88,18 @@ def draw(frame, effects, t):
                 a = 2 * math.pi * (i / 3 + t * 1.1)
                 cx, cy = x + s * 150 * math.cos(a), y + s * 45 * math.sin(a)
                 _poly(layer, _star_pts(cx, cy, s * 34, rot=t * 3), GOLD, fade)
-        elif kind == "puff":           # snow puff: circles expanding outward and up
+        elif kind == "puff":           # snow puff: one soft white cloud billowing out along the ground
             fade = 1 - _ease_out(k)
-            for i in range(9):
-                a = math.pi + i * math.pi / 8
-                d = s * (40 + 160 * _ease_out(k))
-                cx, cy = x + d * math.cos(a), y + 0.18 * d * math.sin(a) - 12 * s * k
-                r = int(s * (26 + 22 * (1 - k)) * (0.8 + 0.3 * ((i * 7) % 3)))
-                over = layer.copy(); cv2.circle(over, (int(cx), int(cy)), r, WHITE + (255,), -1, cv2.LINE_AA)
-                layer[:] = layer * (1 - fade * 0.9) + over * fade * 0.9
+            m = np.zeros((H, W), np.float32)
+            for i in range(11):
+                a = math.pi + i * math.pi / 10
+                dd = s * (30 + 170 * _ease_out(k)) * (0.75 + 0.25 * ((i * 5) % 3))
+                cx, cy = x + dd * math.cos(a), y + 0.22 * dd * math.sin(a) - 10 * s * k
+                r = int(s * (34 + 26 * (1 - k)))
+                cv2.circle(m, (int(cx), int(cy)), r, 1.0, -1, cv2.LINE_AA)
+            m = cv2.GaussianBlur(m, (0, 0), 6 * s)[..., None] * fade * 0.92
+            col = np.array(WHITE + (255,), np.float32)
+            layer[:] = layer * (1 - m) + col * m
         elif kind in ("q", "ex"):      # question / exclamation mark pop + bob
             ch, col = ("?", WHITE) if kind == "q" else ("!", GOLD)
             g = _glyph(ch, int(120 * s), col)
