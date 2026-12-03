@@ -95,22 +95,22 @@
  {
   "escena": 6,
   "texto": "PLAN B the chimney.",
-  "inicio_s": 23.96,
-  "dur_s": 1.73,
-  "cps": 11.0,
-  "y": 380,
+  "inicio_s": 21.91,
+  "dur_s": 2.15,
+  "cps": 8.8,
+  "y": 1130,
   "alto_px": 192,
   "ancho_px": 525,
   "en_zona_segura": true,
-  "contraste": 7.9,
-  "sombra_detras": 0.0,
+  "contraste": 4.5,
+  "sombra_detras": 0.54,
   "fijada": true,
-  "sujeto": 0.264
+  "sujeto": 0.747
  },
  {
   "escena": 8,
   "texto": "PLAN C the basement.",
-  "inicio_s": 30.99,
+  "inicio_s": 29.37,
   "dur_s": 4.6,
   "cps": 4.3,
   "y": 380,
@@ -125,7 +125,7 @@
  {
   "escena": 9,
   "texto": "Why can't we get in?!",
-  "inicio_s": 36.03,
+  "inicio_s": 34.41,
   "dur_s": 1.9,
   "cps": 11.1,
   "y": 463,
@@ -141,7 +141,7 @@
  {
   "escena": 9,
   "texto": "99+ notifications / to deliver!",
-  "inicio_s": 38.03,
+  "inicio_s": 36.41,
   "dur_s": 2.34,
   "cps": 12.4,
   "y": 550,
@@ -157,7 +157,7 @@
  {
   "escena": 10,
   "texto": "Oh. That's why.",
-  "inicio_s": 41.88,
+  "inicio_s": 40.25,
   "dur_s": 5.1,
   "cps": 2.9,
   "y": 1046,
@@ -173,7 +173,7 @@
  {
   "escena": 11,
   "texto": "A whole evening. / Zero pings.",
-  "inicio_s": 52.39,
+  "inicio_s": 50.77,
   "dur_s": 3.6,
   "cps": 7.8,
   "y": 353,
@@ -189,7 +189,7 @@
  {
   "escena": 12,
   "texto": "Even the apps / took the night off.",
-  "inicio_s": 57.17,
+  "inicio_s": 55.54,
   "dur_s": 4.8,
   "cps": 6.9,
   "y": 1182,
