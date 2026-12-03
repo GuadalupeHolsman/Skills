@@ -31,7 +31,7 @@ SHOTS = [
     ("6", "184135", 0.0, 4.04, "out", "hero", False, 1.0),
     ("7", "184712", 0.0, 5.04, "in", "room", False, 1.0),
     ("8", "185119", 0.0, 5.04, "out", "hero", False, 1.0),
-    ("9", "185207", 6.8, 3.24, "out", "bed", False, 1.0),
+    ("9", "185207", 5.5, 4.54, "out", "bed", False, 1.0),
     ("10", "185647", 0.0, 10.04, "out", "bed", False, 1.35),
     ("11", "190048", 0.0, 10.04, "in", "room", False, 1.2),
     ("12", "190728", 0.0, 6.04, "out", "bed", False, 1.0),
@@ -48,6 +48,23 @@ TARGET = {"walk_far": -29, "walk_close": -28, "room": -25, "hero": -26, "bed": -
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
 WIND_OUT_DB, WIND_IN_DB = -41, -50
 MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
+# Event SFX, one per visual event (benchmark: "SFX carry events"; restraint): (file, shot, time in shot, gain dB)
+# time = where the sound's transient must land; each file's own transient is detected and aligned to it.
+SFXA = HERE / "audio"; MK = SFXA / "mixkit_sfx"
+EVENTS = [
+    (SFXA / "puerta.mp3", "3", 0.10, -2),          # door latch + sign creak: Locky shuts the world out
+    (MK / "dazzle_birds.mp3", "4", 1.98, -6),      # dizzy stars after the smack
+    (MK / "pop.mp3", "9", 1.45, -12), (MK / "pop.mp3", "9", 1.65, -12), (MK / "pop.mp3", "9", 1.85, -12),   # "?" pops
+    (MK / "boing.mp3", "8", 3.52, -10),            # TikTok's legs sticking out
+    (SFXA / "mareo.mp3", "8", 4.00, -9),           # the dizzy stars in the footage
+    (SFXA / "brillo.mp3", "10", 0.35, 0),          # the glow swells into the reveal
+    (MK / "fairy_sparkle.mp3", "10", 1.20, -10),   # first sparkles around the card
+    (MK / "sparkle_touch.mp3", "11", 5.00, -8),    # Locky's happy blink + heart
+    (MK / "glitter.mp3", "12", 3.30, -8),          # the card appears above the dome
+    (SFXA / "logo.mp3", "close", 1.45, -4),        # logo
+]
+# music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
+DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 3.0, 3.6, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -5)]
 
 
 def load(path, a=0.0, d=None):
@@ -188,7 +205,26 @@ def main(vin, vout):
     g = np.clip(0.6 * (ref - edb), -6, 6); g[edb < -60] = 0
     sm = int(0.3 * SR); g = np.convolve(g, np.ones(sm) / sm, "same")
     take *= 10 ** (g / 20)
-    mix = take + foley + bed + mus
+    starts = {sh[0]: t for sh, t in zip(SHOTS, bounds)}; starts["close"] = bounds[-2]
+    # music ducks, smoothed
+    dk = np.zeros(N)
+    for name_, a_, b_, db_ in DUCKS:
+        dk[int((starts[name_] + a_) * SR):int((starts[name_] + b_) * SR)] = db_
+    sm = int(0.12 * SR); dk = np.convolve(dk, np.ones(sm) / sm, "same"); mus *= 10 ** (dk / 20)
+    # event SFX aligned on their own transient
+    sfx = np.zeros(N); placed = []
+    for fpath, name_, tt, db_ in EVENTS:
+        z = load(fpath); z = hp(z, 90, 2)
+        env = librosa.onset.onset_strength(y=z[: int(2.5 * SR)], sr=SR, hop_length=256)
+        on = int(np.argmax(env > 0.35 * env.max()) * 256)            # first strong transient
+        z = gain_to(z, -24 + db_)
+        j = int((starts[name_] + tt) * SR) - on
+        z = z[max(0, -j):]; j = max(0, j); z = z[: max(0, N - j)]
+        sfx[j:j + len(z)] += fade(z.copy(), 0.002, 0.15)
+        placed.append((fpath.name, name_, round(starts[name_] + tt, 2)))
+    import json as _j
+    (HERE / "final" / "eventos_sfx.json").write_text(_j.dumps(placed))
+    mix = take + foley + bed + mus + sfx
     # master: gentle bus level, then true-peak-safe limiting and loudness by ffmpeg
     wav = HERE / "final" / "_contraste.wav"
     import wave

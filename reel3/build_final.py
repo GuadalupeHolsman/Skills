@@ -18,25 +18,28 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 # (scene, video file, in, out, speed, texts, (audio source, audio in))  - whole takes, original audio
 O = "originales/"
 EDIT = [
-    (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.3, 2.05, "3 apps.", False), (2.15, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
+    (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.0, 1.9, "3 apps.", True), (2.0, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
     (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("0", True), (" notifications delivered.", False)]}, True)], (O + "183112.mp4", 3.04)),
-    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.4, 4.6, "Christmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
+    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nChristmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
-    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False)], (O + "183112.mp4", 0.0)),
-    (5, O + "175446.mp4", 0.0, 5.04, 1, [], (O + "175446.mp4", 0.0)),
-    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
+    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.0, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False)], (O + "183112.mp4", 0.0)),
+    (5, O + "175446.mp4", 0.0, 5.04, 1, [(0.8, 4.7, "Locky didn't notice a thing.", False)], (O + "175446.mp4", 0.0)),
+    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.2, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
-    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
-    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False, 480),
-                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False, 480)], (O + "185207.mp4", 6.8)),
-    (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 7.2, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
-    (11, O + "190048.mp4", 0.0, 10.04, 1.2, [], (O + "190048.mp4", 0.0)),
-    (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
+    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.2, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
+    (9, O + "185207.mp4", 5.5, 10.04, 1, [(0.2, 2.1, "Why can't we get in?!", False),
+                                          (2.2, 4.54, "99+ notifications\nto deliver!", False)], (O + "185207.mp4", 5.5)),
+    (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 6.6, "Oh. That's why.", True)], (O + "185647.mp4", 0.0)),
+    (11, O + "190048.mp4", 0.0, 10.04, 1.2, [(4.6, 8.2, "A whole evening.\nZero pings.", False)], (O + "190048.mp4", 0.0)),
+    (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False)], (O + "190728.mp4", 0.0)),
 ]
 CLOSE_DUR = 3.6
 
 f800 = str(ASSETS / "Montserrat800.ttf"); f900 = str(ASSETS / "Montserrat900.ttf")
-MAXW = 940   # widest a text line may be (Reels side margins)
+MAXW = 880   # widest a text line may be (Reels safe area is 895 px wide)
+# Reels safe area (benchmark): 270 px top, 670 px bottom, 65 px left, 120 px right reserved
+SAFE_TOP, SAFE_BOTTOM, SAFE_CX = 290, 1250, (65 + 1080 - 120) // 2
+SCRIM = (38, 16, 12)   # BGR deep navy behind text when the background is too bright
 
 
 def text_rgba(text, big=False, size=None):
@@ -127,8 +130,8 @@ FX2D = {
         ("note", 3.5, 1.5, 810, 540, 0.8)],
     6: [("puff", 3.08, 0.60, 410, 1400, 1.1)],
     8: [("burst", 3.48, 0.45, 430, 1000, 0.85), ("puff", 3.48, 0.60, 430, 800, 1.2)],
-    9: [("q", 0.15, 1.35, 130, 740, 1.0), ("q", 0.35, 1.15, 560, 690, 1.1), ("q", 0.55, 0.95, 930, 740, 1.0),
-        ("ex", 1.60, 1.60, 130, 740, 1.0), ("ex", 1.66, 1.54, 560, 690, 1.1), ("ex", 1.72, 1.48, 930, 740, 1.0)],
+    9: [("q", 1.45, 1.35, 130, 740, 1.0), ("q", 1.65, 1.15, 560, 690, 1.1), ("q", 1.85, 0.95, 930, 740, 1.0),
+        ("ex", 2.90, 1.60, 130, 740, 1.0), ("ex", 2.96, 1.54, 560, 690, 1.1), ("ex", 3.02, 1.48, 930, 740, 1.0)],
     10: [("sparkle", 0.9 + 0.55 * i, 0.7, x, y, 1.0) for i, (x, y) in enumerate(
         [(180, 360), (920, 330), (960, 640), (140, 700), (560, 250), (820, 860), (250, 880), (700, 300), (990, 470), (110, 520)])],
     11: [("sparkle", 5.0, 0.7, 440, 760, 1.1), ("heart", 5.1, 1.5, 560, 640, 0.9), ("sparkle", 5.35, 0.7, 250, 700, 0.9)],
@@ -233,24 +236,100 @@ def pop(img, k):
     return cv2.resize(img, (max(2, int(w * sc)), max(2, int(h * sc))), interpolation=cv2.INTER_LINEAR)
 
 
+def _lum(bgr):
+    c = bgr[..., ::-1].astype(np.float32) / 255
+    c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+
+
+def place_text(samples, img, prev_y):
+    """samples: frames (with effects) during the text. Score every centre line inside the safe area:
+    picture detail + saturated subjects (characters/effects) under the box + brightness, with a small pull
+    towards the previous text position for consistency. Returns y, metrics."""
+    h, w = img.shape[:2]; bh, bw = int(h * 0.62), int(w * 0.9)
+    x0 = max(0, SAFE_CX - bw // 2)
+    best = None
+    edges, sats, lums = [], [], []
+    for f in samples:
+        g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        edges.append(cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)))
+        hsv = cv2.cvtColor(f, cv2.COLOR_BGR2HSV)
+        sats.append(((hsv[..., 1] > 120) & (hsv[..., 2] > 70)).astype(np.float32))
+        lums.append(_lum(f))
+    E, S, L = np.mean(edges, 0), np.mean(sats, 0), np.mean(lums, 0)
+    lo, hi = SAFE_TOP + bh // 2, SAFE_BOTTOM - bh // 2
+    for y in range(lo, hi + 1, 10):
+        sl = (slice(y - bh // 2, y + bh // 2), slice(x0, x0 + bw))
+        det = float(np.mean(E[sl])) / 60; subj = float(np.mean(S[sl])); bri = float(np.percentile(L[sl], 75))
+        cost = det + 3.0 * subj + 0.6 * bri + (0.25 * abs(y - prev_y) / 1000 if prev_y else 0)
+        if best is None or cost < best[0]:
+            best = (cost, y, det, subj, bri)
+    return best[1], {"detalle": round(best[2], 3), "sujeto": round(best[3], 3), "lum_fondo_p75": round(best[4], 3)}
+
+
+def scrim_for(img, lum_bg):
+    """Soft dark plate behind the text if white-on-background contrast is under WCAG 4.5:1."""
+    cr = 1.05 / (lum_bg + 0.05)
+    if cr >= 4.5:
+        return None, round(cr, 1), 0.0
+    a = float(np.clip(1 - (1.05 / 4.5 - 0.05) / max(lum_bg, 1e-3), 0.25, 0.72))
+    h, w = img.shape[:2]; pad = 46
+    m = np.zeros((h + 2 * pad, w + 2 * pad), np.float32)
+    cv2.rectangle(m, (pad + 10, pad + 18), (w + pad - 10, h + pad - 18), 1.0, -1)
+    m = cv2.GaussianBlur(m, (0, 0), 26) * a
+    eff = lum_bg * (1 - a)
+    return m, round(1.05 / (eff + 0.05), 1), a
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     wt, wc = writer(OUT / "_v_textos.mp4"), writer(OUT / "_v_limpio.mp4")
     t_global, last, audio = 0.0, None, []
+    global REPORT, PREV_Y
+    REPORT, PREV_Y = [], [None]
     for si, (scene, name, a, b, speed, texts, (asrc, ain)) in enumerate(EDIT):
         frames, sfps = read_frames(HERE / name)
         dur = (b - a) / speed
-        rendered = [(t0, t1, rich_rgba(tx, big), (r[0] if r else TEXT_Y)) for t0, t1, tx, big, *r in texts]
+        rendered = []
+        for t0, t1, tx, big, *r in texts:
+            img = rich_rgba(tx, big)
+            if r:
+                ty, met = r[0], {}
+            else:
+                ks = np.linspace(t0, t1, 7)
+                smp = [apply_fx(fx2d.draw(frames[min(len(frames) - 1, int(round((a + k * speed) * sfps)))].copy(),
+                                         FX2D.get(si, []), k), FX.get(si), k, dur) for k in ks]
+                ty, met = place_text(smp, img, PREV_Y[0]); PREV_Y[0] = ty
+            # legibility under the final position
+            ks = np.linspace(t0, t1, 5); hh, ww = img.shape[:2]
+            lb = float(np.mean([np.percentile(_lum(frames[min(len(frames) - 1, int(round((a + k * speed) * sfps)))])[
+                max(0, ty - hh // 3): ty + hh // 3, max(0, SAFE_CX - ww // 3): SAFE_CX + ww // 3], 75) for k in ks]))
+            sc, cr, alpha = scrim_for(img, lb)
+            txt = tx if isinstance(tx, str) else (tx.get("text") or tx.get("main") or "".join(p for p, _ in tx.get("parts", [])))
+            if isinstance(tx, dict) and tx.get("label"):
+                txt = tx["label"] + " " + txt
+            nch = len(txt.replace("\n", " "))
+            REPORT.append({"escena": scene, "texto": txt.replace("\n", " / "), "inicio_s": round(t_global + t0, 2),
+                           "dur_s": round(t1 - t0, 2), "cps": round(nch / max(0.01, t1 - t0), 1), "y": int(ty),
+                           "alto_px": int(hh), "ancho_px": int(ww),
+                           "en_zona_segura": bool(ty - hh / 2 >= SAFE_TOP - 40 and ty + hh / 2 <= SAFE_BOTTOM + 40 and ww <= 900),
+                           "contraste": cr, "sombra_detras": round(alpha, 2), **met})
+            rendered.append((t0, t1, img, ty, sc))
         n = int(round(dur * FPS))
         for k in range(n):
             t = k / FPS
             idx = min(len(frames) - 1, int(round((a + t * speed) * sfps)))
             f = apply_fx(fx2d.draw(frames[idx].copy(), FX2D.get(si, []), t), FX.get(si), t, n / FPS)
             wc.stdin.write(f.tobytes())
-            for t0, t1, img, ty in rendered:
+            for t0, t1, img, ty, sc in rendered:
                 k_in, fade_out = (t - t0) / 0.30, ease((t1 - t) / 0.18)
                 al = min(ease(k_in / 0.6), fade_out) if t0 <= t <= t1 else 0
-                f = overlay(f, pop(img, k_in), W / 2, ty, al)
+                if sc is not None and al > 0:
+                    sh, sw = sc.shape; y0 = int(ty - sh / 2); x0 = int(SAFE_CX - sw / 2)
+                    ys, xs = max(0, y0), max(0, x0); ye, xe = min(H, y0 + sh), min(W, x0 + sw)
+                    m = sc[ys - y0:ye - y0, xs - x0:xe - x0][..., None] * al
+                    f[ys:ye, xs:xe] = (f[ys:ye, xs:xe] * (1 - m) + np.array(SCRIM, np.float32) * m).astype(np.uint8)
+                f = overlay(f, pop(img, k_in), SAFE_CX, ty, al)
             wt.stdin.write(f.tobytes())
             last = frames[idx]
         audio.append((asrc, ain, n / FPS))
@@ -272,7 +351,7 @@ def main():
         f = (base * (1 - m) + blurred * m).clip(0, 255).astype(np.uint8)
         wc.stdin.write(f.tobytes())
         g = f.copy()
-        for t0, img, y in ((0.45, l1, 760), (0.85, l2, 870), (1.45, logo, 1060), (1.9, l3, 1210)):
+        for t0, img, y in ((0.45, l1, 690), (0.85, l2, 800), (1.45, logo, 990), (1.9, l3, 1140)):
             al = ease((t - t0) / 0.35)
             g = overlay(g, img, W / 2, y + 16 * (1 - al), al)
         wt.stdin.write(g.tobytes())
@@ -280,6 +359,8 @@ def main():
     print(f"scene 13 cierre                           {CLOSE_DUR:5.2f}s  ends {t_global:5.2f}s")
     for p in (wt, wc):
         p.stdin.close(); p.wait()
+    import json
+    (OUT / "reporte_textos.json").write_text(json.dumps(REPORT, ensure_ascii=False, indent=1))
     # original audio of every take, back to back, with tiny fades at the cuts; silence-ish tail on the close
     ins, ch = [], []
     for i, (src, ain, d) in enumerate(audio):
