@@ -28,7 +28,7 @@ SHOTS = [
     ("3", "182727", 0.0, 3.00, "in", "room", False, 1.0),
     ("4", "183112", 0.0, 2.42, "out", "hero", False, 1.0),
     ("5", "175446", 0.0, 5.04, "in", "room", False, 1.0),
-    ("6", "gem6", 0.0, 2.40, "out", "hero", False, 1.0),
+    ("6", "gem6", 0.0, 10.0, "out", "hero", False, 1.0),
     ("7", "184712", 0.0, 5.04, "in", "room", False, 1.0),
     ("8", "185119", 0.0, 5.04, "out", "hero", False, 1.0),
     ("9", "185207", 5.5, 4.54, "out", "bed", False, 1.0),
@@ -39,7 +39,7 @@ SHOTS = [
 PRE, POST = 0.30, 0.20
 TAIL = 0.12          # each take's own sound trails 120 ms over the next shot (L-cut), no hard audio edges
 TAILS = {"9": 0.55}
-TRIM = {"2": +2.0, "11": -3.0, "10": +4.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
+TRIM = {"2": +2.0, "11": -3.0, "10": +4.0, "3": -6.0}   # per-take level trims from QA pass 1 (inside stays ~3 dB under outside)  # 9 -> 10: the apps' murmur dissolves with the warm glow into the hush before the reveal
 # hero hits realigned to the picture (QA pass 3): shot -> [(where the hit is in the take, where it must land)]
 REALIGN = {"8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
@@ -249,12 +249,21 @@ def main(vin, vout):
     sfx = fixed
     import json as _j
     (HERE / "final" / "eventos_sfx.json").write_text(_j.dumps(placed))
-    ceil = np.zeros(N)
+    ceil = np.zeros(N); gk, lv = [], []
     for k in range(len(bounds) - 2):
         a0, a1 = int(bounds[k] * SR), int(bounds[k + 1] * SR)
         sc = 20 * np.log10(np.sqrt(np.mean((take[a0:a1] + foley[a0:a1]) ** 2)) + 1e-9)
         mu = 20 * np.log10(np.sqrt(np.mean(mus[a0:a1] ** 2)) + 1e-9)
-        ceil[a0:a1] = np.clip((sc - 3) - mu, -6, 0)
+        gk.append(float(np.clip((sc - 3) - mu, -6, 0))); lv.append(mu)
+    # music level continuity across cuts (stem QA C): resulting levels may differ <= 3 dB shot to shot;
+    # only ever lowers the louder side, so the music still never rises above the scene
+    for _ in range(20):
+        for k in range(1, len(gk)):
+            a, b = lv[k - 1] + gk[k - 1], lv[k] + gk[k]
+            if a - b > 3: gk[k - 1] -= (a - b - 3)
+            elif b - a > 3: gk[k] -= (b - a - 3)
+    for k in range(len(gk)):
+        ceil[int(bounds[k] * SR):int(bounds[k + 1] * SR)] = max(gk[k], -10)
     sm = int(0.4 * SR); ceil = np.convolve(ceil, np.ones(sm) / sm, "same"); mus *= 10 ** (ceil / 20)
     mix = take + foley + bed + mus + sfx
     if len(sys.argv) > 3:   # optional: dump stems for analysis

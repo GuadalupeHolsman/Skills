@@ -24,7 +24,7 @@ EDIT = [
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
     (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.0, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False, 380)], (O + "183112.mp4", 0.0)),
     (5, O + "175446.mp4", 0.0, 5.04, 1, [(0.8, 4.7, "Locky didn't notice a thing.", False, 380)], (O + "175446.mp4", 0.0)),
-    (6, "tomas/s06_gem_card.mp4", 0.0, 2.4, 1, [(0.2, 2.35, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False, 1130)], (O + "gem6.mp4", 0.0)),
+    (6, "tomas/s06_gem_card.mp4", 0.0, 10.0, 1, [(0.2, 2.4, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False, 1130)], (O + "gem6.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
     (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.2, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False, 380)], (O + "185119.mp4", 0.0)),
     (9, O + "185207.mp4", 5.5, 10.04, 1, [(0.2, 2.1, "Why can't we get in?!", False),
