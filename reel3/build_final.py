@@ -27,8 +27,8 @@ EDIT = [
     (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
     (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
-    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False, 860),
-                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False, 860)], (O + "185207.mp4", 6.8)),
+    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False, 480),
+                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False, 480)], (O + "185207.mp4", 6.8)),
     (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 7.2, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
     (11, O + "190048.mp4", 0.0, 10.04, 1.2, [], (O + "190048.mp4", 0.0)),
     (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
@@ -116,6 +116,24 @@ FX = {
     10: {"in": ("glow", 0.40)},
     11: {"zoom": [(0, 1.0, 540, 1000), (8.4, 1.05, 540, 1000)], "out": ("black", 0.18)},
     12: {"in": ("black", 0.28)},
+}
+
+
+import fx2d
+# cartoon 2D effects per shot index: (kind, t0, dur, x, y, scale) in the shot's own time, frame-0 pixel coords
+FX2D = {
+    4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 520, 430, 1.0)],
+    5: [("note", 0.4, 1.6, 760, 520, 1.0), ("note", 1.5, 1.6, 830, 560, 0.85), ("note", 2.6, 1.6, 740, 500, 1.0),
+        ("note", 3.5, 1.5, 810, 540, 0.8)],
+    6: [("puff", 3.08, 0.60, 410, 1400, 1.1)],
+    8: [("burst", 3.48, 0.45, 430, 1000, 0.85), ("puff", 3.48, 0.60, 430, 800, 1.2)],
+    9: [("q", 0.15, 1.35, 130, 740, 1.0), ("q", 0.35, 1.15, 560, 690, 1.1), ("q", 0.55, 0.95, 930, 740, 1.0),
+        ("ex", 1.60, 1.60, 130, 740, 1.0), ("ex", 1.66, 1.54, 560, 690, 1.1), ("ex", 1.72, 1.48, 930, 740, 1.0)],
+    10: [("sparkle", 0.9 + 0.55 * i, 0.7, x, y, 1.0) for i, (x, y) in enumerate(
+        [(180, 360), (920, 330), (960, 640), (140, 700), (560, 250), (820, 860), (250, 880), (700, 300), (990, 470), (110, 520)])],
+    11: [("sparkle", 5.0, 0.7, 440, 760, 1.1), ("heart", 5.1, 1.5, 560, 640, 0.9), ("sparkle", 5.35, 0.7, 250, 700, 0.9)],
+    12: [("heart", 0.6, 1.6, 520, 820, 1.2), ("heart", 1.2, 1.6, 240, 840, 1.0), ("heart", 1.7, 1.6, 820, 840, 1.0),
+         ("note", 0.9, 1.6, 380, 820, 0.8), ("note", 2.0, 1.6, 680, 820, 0.8)],
 }
 
 
@@ -227,7 +245,7 @@ def main():
         for k in range(n):
             t = k / FPS
             idx = min(len(frames) - 1, int(round((a + t * speed) * sfps)))
-            f = apply_fx(frames[idx].copy(), FX.get(si), t, n / FPS)
+            f = apply_fx(fx2d.draw(frames[idx].copy(), FX2D.get(si, []), t), FX.get(si), t, n / FPS)
             wc.stdin.write(f.tobytes())
             for t0, t1, img, ty in rendered:
                 k_in, fade_out = (t - t0) / 0.30, ease((t1 - t) / 0.18)
