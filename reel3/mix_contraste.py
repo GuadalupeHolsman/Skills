@@ -36,10 +36,13 @@ SHOTS = [
     ("11", "190048", 0.0, 10.04, "in", "room", False, 1.2),
     ("12", "190728", 0.0, 6.04, "out", "bed", False, 1.0),
 ]
-PRE, POST = 0.30, 0.20   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
+PRE, POST = 0.30, 0.20
+TAIL = 0.12          # each take's own sound trails 120 ms over the next shot (L-cut), no hard audio edges
+# hero hits realigned to the picture (QA pass 3): shot -> [(where the hit is in the take, where it must land)]
+REALIGN = {"6": [(3.30, 3.12)], "8": [(3.17, 3.50)]}   # J/L-cut: next place's music+ambience leads the picture cut, the old one trails it
 CLOSE = 3.6
 # RMS targets (dBFS) per role: quiet beds, hero hits louder but never jumping
-TARGET = {"walk_far": -30, "walk_close": -29, "room": -22, "hero": -24, "bed": -29}
+TARGET = {"walk_far": -29, "walk_close": -28, "room": -25, "hero": -26, "bed": -27}
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
 WIND_OUT_DB, WIND_IN_DB = -41, -50
 MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
@@ -74,6 +77,20 @@ def fade(y, a=0.03, b=0.03):
     na, nb = int(a * SR), int(b * SR)
     if na: y[:na] *= np.linspace(0, 1, na)
     if nb: y[-nb:] *= np.linspace(1, 0, nb)
+    return y
+
+
+def shelf_high(y, hz=7000, db=2.5):
+    return y + (10 ** (db / 20) - 1) * hp(y, hz, 2)
+
+
+def realign(y, moves, win=0.22):
+    """Move a hit inside the take: lift a window around src, duck it there, drop it at dst (same sound, on the frame)."""
+    for src, dst in moves:
+        a0, a1 = int((src - win / 2) * SR), int((src + win / 2) * SR)
+        seg = y[a0:a1].copy(); env = np.hanning(len(seg)) ** 0.5
+        y[a0:a1] -= seg * env * 0.85
+        b0 = int((dst - win / 2) * SR); y[b0:b0 + len(seg)] += (seg * env)[: max(0, len(y) - b0)]
     return y
 
 
@@ -130,7 +147,7 @@ def main(vin, vout):
         idx = np.clip(np.cumsum(menv[pl] > 0) - 1, 0, len(m) - 1)
         mus += menv[pl] * m[idx]
     for pl in ("out", "in"):
-        bed += env[pl] * gain_to(bed_src[pl].copy(), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
+        bed += env[pl] * gain_to(hp(bed_src[pl].copy(), 70, 4), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
     # closing: inside music a touch up, everything fades to silence at the very end
     c0 = int(round(bounds[-2] * SR)); n = N - c0
     lift = np.ones(N); lift[c0:] = np.linspace(1, 10 ** (3 / 20), n)
@@ -145,10 +162,10 @@ def main(vin, vout):
         n = int(round(d * SR)); y = np.pad(y, (0, max(0, n - len(y))))[:n]
         H, P = librosa.effects.hpss(y, margin=2.0)
         y = H * 10 ** (-20 / 20) + P * (10 ** (-15 / 20) if walking else 1.0)
-        if place == "in":
-            y = lp(y, 6000, 2)
-        y = fade(y, 0.04, 0.04)
-        i0 = int(round(t0 * SR)); take[i0:i0 + len(y)] += y
+        y = hp(y, 70, 4)                                   # rumble out: phones can't play it, it only eats headroom
+        y = lp(y, 6000, 2) if place == "in" else shelf_high(y)   # inside warm, outside a bit of cold air
+        y = fade(y, 0.03, TAIL)                            # L-cut tail fades out over the next shot
+        i0 = int(round(t0 * SR)); y = y[: max(0, N - i0)]; take[i0:i0 + len(y)] += y
         if walking:
             pl_t = [tp for tp in plants(src, a, d_src) if tp < d - 0.05]
             for tp in pl_t:

@@ -29,13 +29,13 @@ def artwork():
     ih = int(h * S * 0.92); iw = int(icon.width * ih / icon.height)
     icon = icon.resize((iw, ih), Image.LANCZOS)
     ink = (58, 34, 20)
-    font = ImageFont.truetype(str(HERE / "assets" / "Nunito900.ttf"), int(h * S * 0.40))
+    font = ImageFont.truetype(str(HERE / "assets" / "Montserrat900.ttf"), int(h * S * 0.40))
     lines = ["DO NOT", "DISTURB"]
     tx0 = iw + int(0.06 * w * S)
     # fit text width
     maxw = w * S - tx0
     while max(d.textlength(t, font=font) for t in lines) > maxw:
-        font = ImageFont.truetype(str(HERE / "assets" / "Nunito900.ttf"), int(font.size * 0.95))
+        font = ImageFont.truetype(str(HERE / "assets" / "Montserrat900.ttf"), int(font.size * 0.95))
     lh = font.size * 1.02
     ty0 = (h * S - lh * 2) / 2
     def paint(dx, dy, col, a):

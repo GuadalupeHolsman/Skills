@@ -27,20 +27,24 @@ EDIT = [
     (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
     (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
-    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, {"kind": "bubble", "text": "What's going on here?"}, False, 950),
-                                          (1.55, 3.24, {"kind": "bubble", "text": "We have 99+ notifications\nto deliver!"}, False, 950)], (O + "185207.mp4", 6.8)),
+    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False, 950),
+                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False, 950)], (O + "185207.mp4", 6.8)),
     (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 7.2, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
     (11, O + "190048.mp4", 0.0, 10.04, 1.2, [], (O + "190048.mp4", 0.0)),
     (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
 ]
 CLOSE_DUR = 3.6
 
-f800 = str(ASSETS / "Nunito800.ttf"); f900 = str(ASSETS / "Nunito900.ttf")
+f800 = str(ASSETS / "Montserrat800.ttf"); f900 = str(ASSETS / "Montserrat900.ttf")
+MAXW = 940   # widest a text line may be (Reels side margins)
 
 
 def text_rgba(text, big=False, size=None):
-    size = size or (78 if big else 66)
+    size = size or (72 if big else 58)
     font = ImageFont.truetype(f900 if big else f800, size)
+    _m = ImageDraw.Draw(Image.new("L", (1, 1)))
+    while _m.multiline_textbbox((0, 0), text, font=font, spacing=10)[2] > MAXW and size > 30:
+        size -= 2; font = ImageFont.truetype(f900 if big else f800, size)
     pad = 40
     tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
     bb = tmp.multiline_textbbox((0, 0), text, font=font, align="center", spacing=10)
@@ -106,8 +110,8 @@ FX = {
         "shake": [(1.84, 2.02, 9)]},
     5: {"zoom": [(0, 1.0, 560, 820), (5.04, 1.08, 560, 820)]},
     7: {"zoom": [(0, 1.0, 540, 1000), (5.04, 1.06, 540, 1000)]},
-    8: {"zoom": [(0, 1.0, 540, 1150), (2.95, 1.0, 540, 1150), (3.03, 1.09, 540, 1150), (5.04, 1.11, 540, 1150)],
-        "shake": [(2.98, 3.14, 7)]},
+    8: {"zoom": [(0, 1.0, 540, 1150), (3.46, 1.0, 540, 1150), (3.54, 1.09, 540, 1150), (5.04, 1.11, 540, 1150)],
+        "shake": [(3.48, 3.64, 7)]},
     9: {"out": ("glow", 0.22)},
     10: {"in": ("glow", 0.40)},
     11: {"zoom": [(0, 1.0, 540, 1000), (8.4, 1.05, 540, 1000)], "out": ("black", 0.18)},
@@ -151,7 +155,7 @@ def rich_rgba(spec, big=False):
         return text_rgba(spec, big)
     kind = spec["kind"]
     if kind == "plan":
-        lab = ImageFont.truetype(f900, 42); main = text_rgba(spec["main"], False, size=70)
+        lab = ImageFont.truetype(f900, 38); main = text_rgba(spec["main"], False, size=64)
         tmp = ImageDraw.Draw(Image.new("L", (1, 1))); bb = [int(round(v)) for v in tmp.textbbox((0, 0), spec["label"], font=lab)]
         pw, ph = bb[2] - bb[0] + 44, bb[3] - bb[1] + 26
         pill = Image.new("RGBA", (pw + 20, ph + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(pill)
@@ -167,8 +171,10 @@ def rich_rgba(spec, big=False):
         put(main, pill.shape[0] - 26); put(pill, 0)
         return out
     if kind == "emph":
-        font = ImageFont.truetype(f900, 74); pad = 40
+        size = 66; font = ImageFont.truetype(f900, size); pad = 40
         tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+        while sum(tmp.textlength(t, font=font) for t, _ in spec["parts"]) > MAXW and size > 30:
+            size -= 2; font = ImageFont.truetype(f900, size)
         widths = [tmp.textlength(t, font=font) for t, _ in spec["parts"]]
         bb = [int(round(v)) for v in tmp.textbbox((0, 0), "".join(t for t, _ in spec["parts"]), font=font)]
         w, h = int(sum(widths)) + 2 * pad, bb[3] - bb[1] + 2 * pad
@@ -236,8 +242,8 @@ def main():
     # Scene 13: last frame of 12, darkened and blurred, with the closing line and the logo
     base = last.astype(np.float32)
     blurred = cv2.GaussianBlur(last, (0, 0), 14).astype(np.float32) * 0.42
-    l1, l2 = text_rgba("This Christmas,", size=74), text_rgba("be present.", big=True, size=96)
-    l3 = text_rgba("Build a better day.", size=56)
+    l1, l2 = text_rgba("This Christmas,", size=66), text_rgba("be present.", big=True, size=86)
+    l3 = text_rgba("Build a better day.", size=48)
     logo = Image.open(ASSETS / "logo_white.png").convert("RGBA")
     lw = 560; logo = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
     logo = np.asarray(logo).astype(np.float32)
