@@ -115,8 +115,8 @@
    "escena": 6,
    "texto": "PLAN B the chimney.",
    "inicio_s": 21.91,
-   "dur_s": 2.15,
-   "cps": 8.8,
+   "dur_s": 2.2,
+   "cps": 8.6,
    "y": 1130,
    "alto_px": 192,
    "ancho_px": 525,
@@ -132,7 +132,7 @@
   {
    "escena": 8,
    "texto": "PLAN C the basement.",
-   "inicio_s": 29.37,
+   "inicio_s": 36.95,
    "dur_s": 4.6,
    "cps": 4.3,
    "y": 380,
@@ -150,7 +150,7 @@
   {
    "escena": 9,
    "texto": "Why can't we get in?!",
-   "inicio_s": 34.41,
+   "inicio_s": 41.99,
    "dur_s": 1.9,
    "cps": 11.1,
    "y": 463,
@@ -169,7 +169,7 @@
   {
    "escena": 9,
    "texto": "99+ notifications / to deliver!",
-   "inicio_s": 36.41,
+   "inicio_s": 43.99,
    "dur_s": 2.34,
    "cps": 12.4,
    "y": 550,
@@ -188,7 +188,7 @@
   {
    "escena": 10,
    "texto": "Oh. That's why.",
-   "inicio_s": 40.25,
+   "inicio_s": 47.83,
    "dur_s": 5.1,
    "cps": 2.9,
    "y": 1046,
@@ -207,7 +207,7 @@
   {
    "escena": 11,
    "texto": "A whole evening. / Zero pings.",
-   "inicio_s": 50.77,
+   "inicio_s": 58.35,
    "dur_s": 3.6,
    "cps": 7.8,
    "y": 353,
@@ -226,7 +226,7 @@
   {
    "escena": 12,
    "texto": "Even the apps / took the night off.",
-   "inicio_s": 55.54,
+   "inicio_s": 63.12,
    "dur_s": 4.8,
    "cps": 6.9,
    "y": 1182,
@@ -248,92 +248,92 @@
    {
     "toma": "1a",
     "lugar": "out",
-    "nivel_db": -13.899999618530273,
+    "nivel_db": -14.100000381469727,
     "salto_db": null,
     "mismo_lugar": false
    },
    {
     "toma": "1c",
     "lugar": "out",
-    "nivel_db": -13.800000190734863,
-    "salto_db": 0.699999988079071,
+    "nivel_db": -14.899999618530273,
+    "salto_db": 0.10000000149011612,
     "mismo_lugar": true
    },
    {
     "toma": "2",
     "lugar": "in",
-    "nivel_db": -17.5,
-    "salto_db": -4.699999809265137,
+    "nivel_db": -18.100000381469727,
+    "salto_db": -4.900000095367432,
     "mismo_lugar": false
    },
    {
     "toma": "3",
     "lugar": "in",
-    "nivel_db": -19.200000762939453,
-    "salto_db": 1.600000023841858,
+    "nivel_db": -19.600000381469727,
+    "salto_db": 1.899999976158142,
     "mismo_lugar": true
    },
    {
     "toma": "4",
     "lugar": "out",
-    "nivel_db": -16.0,
-    "salto_db": 4.800000190734863,
+    "nivel_db": -16.399999618530273,
+    "salto_db": 5.400000095367432,
     "mismo_lugar": false
    },
    {
     "toma": "5",
     "lugar": "in",
-    "nivel_db": -17.200000762939453,
+    "nivel_db": -17.100000381469727,
     "salto_db": 0.699999988079071,
     "mismo_lugar": false
    },
    {
     "toma": "6",
     "lugar": "out",
-    "nivel_db": -16.100000381469727,
-    "salto_db": 1.7999999523162842,
+    "nivel_db": -15.0,
+    "salto_db": 3.4000000953674316,
     "mismo_lugar": false
    },
    {
     "toma": "7",
     "lugar": "in",
     "nivel_db": -18.5,
-    "salto_db": -2.799999952316284,
+    "salto_db": -0.30000001192092896,
     "mismo_lugar": false
    },
    {
     "toma": "8",
     "lugar": "out",
-    "nivel_db": -14.899999618530273,
-    "salto_db": 2.799999952316284,
+    "nivel_db": -15.5,
+    "salto_db": -1.5,
     "mismo_lugar": false
    },
    {
     "toma": "9",
     "lugar": "out",
-    "nivel_db": -16.100000381469727,
-    "salto_db": -2.5999999046325684,
+    "nivel_db": -15.699999809265137,
+    "salto_db": -2.0999999046325684,
     "mismo_lugar": true
    },
    {
     "toma": "10",
     "lugar": "out",
-    "nivel_db": -16.600000381469727,
-    "salto_db": -1.399999976158142,
+    "nivel_db": -16.299999237060547,
+    "salto_db": -2.0999999046325684,
     "mismo_lugar": true
    },
    {
     "toma": "11",
     "lugar": "in",
-    "nivel_db": -17.799999237060547,
-    "salto_db": -0.30000001192092896,
+    "nivel_db": -17.899999618530273,
+    "salto_db": 1.899999976158142,
     "mismo_lugar": false
    },
    {
     "toma": "12",
     "lugar": "out",
-    "nivel_db": -16.5,
-    "salto_db": 3.9000000953674316,
+    "nivel_db": -16.299999237060547,
+    "salto_db": 2.799999952316284,
     "mismo_lugar": false
    }
   ],
@@ -353,67 +353,67 @@
    {
     "efecto": "pop.mp3",
     "toma": "9",
-    "t": 35.66,
-    "desfase_ms": 9
-   },
-   {
-    "efecto": "pop.mp3",
-    "toma": "9",
-    "t": 36.06,
+    "t": 43.24,
     "desfase_ms": 6
    },
    {
     "efecto": "pop.mp3",
     "toma": "9",
-    "t": 36.46,
-    "desfase_ms": 11
+    "t": 43.64,
+    "desfase_ms": 6
+   },
+   {
+    "efecto": "pop.mp3",
+    "toma": "9",
+    "t": 44.04,
+    "desfase_ms": 6
    },
    {
     "efecto": "boing.mp3",
     "toma": "8",
-    "t": 32.69,
+    "t": 40.27,
     "desfase_ms": -226
    },
    {
     "efecto": "mareo.mp3",
     "toma": "8",
-    "t": 33.17,
+    "t": 40.75,
     "desfase_ms": -226
    },
    {
     "efecto": "brillo.mp3",
     "toma": "10",
-    "t": 39.1,
+    "t": 46.68,
     "desfase_ms": -226
    },
    {
     "efecto": "fairy_sparkle.mp3",
     "toma": "10",
-    "t": 39.95,
+    "t": 47.53,
     "desfase_ms": -226
    },
    {
     "efecto": "sparkle_touch.mp3",
     "toma": "11",
-    "t": 51.17,
+    "t": 58.75,
     "desfase_ms": -226
    },
    {
     "efecto": "glitter.mp3",
     "toma": "12",
-    "t": 57.84,
-    "desfase_ms": 3
+    "t": 65.42,
+    "desfase_ms": 1
    },
    {
     "efecto": "logo.mp3",
     "toma": "close",
-    "t": 62.03,
-    "desfase_ms": 190
+    "t": 69.62,
+    "desfase_ms": 198
    }
   ],
   "master": {
-   "lufs": -16.2,
-   "pico_dbtp": -2.7,
+   "lufs": -16.1,
+   "pico_dbtp": -1.2,
    "clics": 0
   }
  }
