@@ -225,6 +225,11 @@ def main(vin, vout):
     import json as _j
     (HERE / "final" / "eventos_sfx.json").write_text(_j.dumps(placed))
     mix = take + foley + bed + mus + sfx
+    if len(sys.argv) > 3:   # optional: dump stems for analysis
+        np.savez_compressed(sys.argv[3], take=take.astype(np.float32), foley=foley.astype(np.float32),
+                            bed=bed.astype(np.float32), mus=mus.astype(np.float32), sfx=sfx.astype(np.float32),
+                            bounds=np.array(bounds), menv_out=menv["out"].astype(np.float32),
+                            menv_in=menv["in"].astype(np.float32), menv_fest=menv["fest"].astype(np.float32))
     # master: gentle bus level, then true-peak-safe limiting and loudness by ffmpeg
     wav = HERE / "final" / "_contraste.wav"
     import wave
