@@ -19,8 +19,8 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 O = "originales/"
 EDIT = [
     (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.0, 1.9, "3 apps.", True), (2.0, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
-    (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("0", True), (" notifications delivered.", False)]}, True)], (O + "183112.mp4", 3.04)),
-    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nChristmas at Locky's place.", False, 400)], (O + "182753.mp4", 0.0)),
+    (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("Mission: more ", False), ("screen time.", True)]}, True)], (O + "183112.mp4", 3.04)),
+    (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nLocky's phone is in a drawer.", False, 400)], (O + "182753.mp4", 0.0)),
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
     (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.0, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False, 380)], (O + "183112.mp4", 0.0)),
     (5, O + "175446.mp4", 0.0, 5.04, 1, [(0.8, 4.7, "Locky didn't notice a thing.", False, 380)], (O + "175446.mp4", 0.0)),
@@ -28,9 +28,9 @@ EDIT = [
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
     (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.2, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False, 380)], (O + "185119.mp4", 0.0)),
     (9, O + "185207.mp4", 5.5, 10.04, 1, [(0.2, 2.1, "Why can't we get in?!", False),
-                                          (2.2, 4.54, "99+ notifications\nto deliver!", False)], (O + "185207.mp4", 5.5)),
+                                          (2.2, 4.54, "He hasn't touched\nhis phone!", False)], (O + "185207.mp4", 5.5)),
     (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 6.6, "Oh. That's why.", True)], (O + "185647.mp4", 0.0)),
-    (11, O + "190048.mp4", 0.0, 10.04, 1.2, [(4.6, 8.2, "A whole evening.\nZero pings.", False)], (O + "190048.mp4", 0.0)),
+    (11, O + "190048.mp4", 0.0, 10.04, 1.2, [(4.6, 8.2, "A whole evening.\nZero screens.", False)], (O + "190048.mp4", 0.0)),
     (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False)], (O + "190728.mp4", 0.0)),
 ]
 CLOSE_DUR = 3.6
