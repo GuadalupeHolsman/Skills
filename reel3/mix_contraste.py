@@ -102,26 +102,34 @@ def main(vin, vout):
     N = int(round(total * SR))
     take, foley = np.zeros(N), np.zeros(N)
     # --- place envelopes with J/L-cut crossfades only where the place changes --------------------------
-    places = [sh[4] for sh in SHOTS] + ["in"]            # the closing card lives in Locky's warm world
+    places = [sh[4] for sh in SHOTS] + ["out"]           # ambience: the close fades out on the snowy night
+    # music zones: outside sneaky / inside cozy / festive from the snow angels to the end
+    mzones = [("fest" if sh[0] == "12" else sh[4]) for sh in SHOTS] + ["fest"]
     bounds = np.cumsum([0.0] + durs + [CLOSE])
-    env = {"out": np.zeros(N), "in": np.zeros(N)}
-    for k, pl in enumerate(places):
-        env[pl][int(round(bounds[k] * SR)):int(round(bounds[k + 1] * SR))] = 1.0
-    for k in range(1, len(places)):
-        if places[k] != places[k - 1]:
-            c = int(round(bounds[k] * SR)); a0, a1 = c - int(PRE * SR), c + int(POST * SR)
-            ramp = np.linspace(0, 1, a1 - a0)
-            env[places[k]][a0:a1] = ramp; env[places[k - 1]][a0:a1] = 1 - ramp
+    def envelopes(zs, keys):
+        e = {k: np.zeros(N) for k in keys}
+        for k, pl in enumerate(zs):
+            e[pl][int(round(bounds[k] * SR)):int(round(bounds[k + 1] * SR))] = 1.0
+        for k in range(1, len(zs)):
+            if zs[k] != zs[k - 1]:
+                c = int(round(bounds[k] * SR)); a0, a1 = c - int(PRE * SR), c + int(POST * SR)
+                ramp = np.linspace(0, 1, a1 - a0)
+                e[zs[k]][a0:a1] = ramp; e[zs[k - 1]][a0:a1] = 1 - ramp
+        return e
+    env = envelopes(places, ("out", "in"))
+    menv = envelopes(mzones, ("out", "in", "fest"))
     # --- continuous beds: each place's music only advances while that place is heard ------------------
-    music = {"out": load(HERE / "audio" / "Sneaky_Snitch.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3")}
+    music = {"out": load(HERE / "audio" / "Sneaky_Snitch.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3"),
+             "fest": load(HERE / "audio" / "mixkit_510.mp3")}
     wind = load(HERE / "audio" / "viento.mp3"); wind = np.tile(wind, int(np.ceil(N / len(wind))) + 1)[:N]
     bed_src = {"out": hp(wind, 80), "in": lp(wind, 350)}
     mus, bed = np.zeros(N), np.zeros(N)
-    for pl in ("out", "in"):
+    for pl in ("out", "in", "fest"):
         m = music[pl]; m = m[np.argmax(np.abs(m) > 0.01):]
-        m = gain_to(np.tile(m, 3), MUSIC_DB)
-        idx = np.clip(np.cumsum(env[pl] > 0) - 1, 0, len(m) - 1)
-        mus += env[pl] * m[idx]
+        m = gain_to(np.tile(m, 3), MUSIC_DB + (2 if pl == "fest" else 0))   # the festive ending sits a bit forward
+        idx = np.clip(np.cumsum(menv[pl] > 0) - 1, 0, len(m) - 1)
+        mus += menv[pl] * m[idx]
+    for pl in ("out", "in"):
         bed += env[pl] * gain_to(bed_src[pl].copy(), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
     # closing: inside music a touch up, everything fades to silence at the very end
     c0 = int(round(bounds[-2] * SR)); n = N - c0

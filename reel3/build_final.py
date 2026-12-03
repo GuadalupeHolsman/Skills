@@ -19,16 +19,16 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 O = "originales/"
 EDIT = [
     (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.3, 2.05, "3 apps.", False), (2.15, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
-    (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, "0 notifications delivered.", True)], (O + "183112.mp4", 3.04)),
+    (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("0", True), (" notifications delivered.", False)]}, True)], (O + "183112.mp4", 3.04)),
     (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.4, 4.6, "Christmas at Locky's place.", False)], (O + "182753.mp4", 0.0)),
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
-    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, "Plan A: the window.", False)], (O + "183112.mp4", 0.0)),
+    (4, "tomas/s04_183112_0_sinmancha.mp4", 0.0, 2.42, 1, [(0.1, 2.42, {"kind": "plan", "label": "PLAN A", "main": "the window."}, False)], (O + "183112.mp4", 0.0)),
     (5, O + "175446.mp4", 0.0, 5.04, 1, [], (O + "175446.mp4", 0.0)),
-    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, "Plan B: the chimney.", False)], (O + "184135.mp4", 0.0)),
+    (6, O + "184135.mp4", 0.0, 4.04, 1, [(0.3, 3.95, {"kind": "plan", "label": "PLAN B", "main": "the chimney."}, False)], (O + "184135.mp4", 0.0)),
     (7, O + "184712.mp4", 0.0, 5.04, 1, [], (O + "184712.mp4", 0.0)),
-    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, "Plan C: the basement.", False)], (O + "185119.mp4", 0.0)),
-    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, "What's going on here?", False),
-                                          (1.55, 3.24, "We have 99+ notifications\nto deliver!", False)], (O + "185207.mp4", 6.8)),
+    (8, O + "185119.mp4", 0.0, 5.04, 1, [(0.3, 4.8, {"kind": "plan", "label": "PLAN C", "main": "the basement."}, False)], (O + "185119.mp4", 0.0)),
+    (9, O + "185207.mp4", 6.8, 10.04, 1, [(0.15, 1.55, {"kind": "bubble", "text": "What's going on here?"}, False, 950),
+                                          (1.55, 3.24, {"kind": "bubble", "text": "We have 99+ notifications\nto deliver!"}, False, 950)], (O + "185207.mp4", 6.8)),
     (10, "tomas/s10_card.mp4", 0.0, 10.04, 1.35, [(1.5, 7.2, "Oh. That's why.", True, 1250)], (O + "185647.mp4", 0.0)),
     (11, O + "190048.mp4", 0.0, 10.04, 1.2, [], (O + "190048.mp4", 0.0)),
     (12, "tomas/s12_190728_card_full.mp4", 0.0, 6.04, 1, [(1.0, 5.8, "Even the apps\ntook the night off.", False, 1330)], (O + "190728.mp4", 0.0)),
@@ -97,24 +97,136 @@ def writer(path):
                              str(path)], stdin=subprocess.PIPE)
 
 
+ACCENT = (226, 87, 58)   # the card's orange (RGB)
+
+# per-shot effects, by index in EDIT: zoom keyframes (t_out, scale, cx, cy), shake windows, dip in/out
+FX = {
+    2: {"zoom": [(0, 1.0, 560, 900), (5.04, 1.04, 560, 900)]},
+    4: {"zoom": [(0, 1.0, 540, 820), (1.80, 1.0, 540, 820), (1.88, 1.13, 540, 820), (2.42, 1.09, 540, 820)],
+        "shake": [(1.84, 2.02, 9)]},
+    5: {"zoom": [(0, 1.0, 560, 820), (5.04, 1.08, 560, 820)]},
+    7: {"zoom": [(0, 1.0, 540, 1000), (5.04, 1.06, 540, 1000)]},
+    8: {"zoom": [(0, 1.0, 540, 1150), (2.95, 1.0, 540, 1150), (3.03, 1.09, 540, 1150), (5.04, 1.11, 540, 1150)],
+        "shake": [(2.98, 3.14, 7)]},
+    9: {"out": ("glow", 0.22)},
+    10: {"in": ("glow", 0.40)},
+    11: {"zoom": [(0, 1.0, 540, 1000), (8.4, 1.05, 540, 1000)], "out": ("black", 0.18)},
+    12: {"in": ("black", 0.28)},
+}
+
+
+def apply_fx(f, fx, t, dur):
+    if not fx:
+        return f
+    z = fx.get("zoom")
+    if z:
+        ts = [k[0] for k in z]
+        sc = np.interp(t, ts, [k[1] for k in z]); cx = np.interp(t, ts, [k[2] for k in z]); cy = np.interp(t, ts, [k[3] for k in z])
+        dx = dy = 0.0
+        for a0, a1, amp in fx.get("shake", []):
+            if a0 <= t <= a1:
+                dx, dy = amp * np.sin(t * 97.0), amp * np.cos(t * 83.0)
+        M = np.float32([[sc, 0, (1 - sc) * cx + dx], [0, sc, (1 - sc) * cy + dy]])
+        f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    for side in ("in", "out"):
+        if side in fx:
+            kind, d = fx[side]
+            k = (1 - t / d) if side == "in" else (1 - (dur - t) / d)
+            k = float(np.clip(k, 0, 1)) ** 1.5
+            if k > 0:
+                col = np.array([170, 225, 255], np.float32) if kind == "glow" else np.zeros(3, np.float32)
+                amt = k * (0.85 if kind == "glow" else 1.0)
+                f = (f.astype(np.float32) * (1 - amt) + col * amt).clip(0, 255).astype(np.uint8)
+    return f
+
+
+def back_ease(x):
+    x = min(max(x, 0.0), 1.0); c = 1.70158
+    return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+
+
+def rich_rgba(spec, big=False):
+    """Text kinds: plain string, plan (orange pill label + main line), emph (accent parts), bubble (speech bubble)."""
+    if isinstance(spec, str):
+        return text_rgba(spec, big)
+    kind = spec["kind"]
+    if kind == "plan":
+        lab = ImageFont.truetype(f900, 42); main = text_rgba(spec["main"], False, size=70)
+        tmp = ImageDraw.Draw(Image.new("L", (1, 1))); bb = [int(round(v)) for v in tmp.textbbox((0, 0), spec["label"], font=lab)]
+        pw, ph = bb[2] - bb[0] + 44, bb[3] - bb[1] + 26
+        pill = Image.new("RGBA", (pw + 20, ph + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(pill)
+        d.rounded_rectangle((10, 12, 10 + pw, 12 + ph), radius=ph // 2, fill=(20, 16, 40, 90))
+        d.rounded_rectangle((10, 8, 10 + pw, 8 + ph), radius=ph // 2, fill=ACCENT + (255,))
+        d.text((10 + 22 - bb[0], 8 + 13 - bb[1]), spec["label"], font=lab, fill=(255, 255, 255, 255))
+        pill = np.asarray(pill).astype(np.float32)
+        w = max(pill.shape[1], main.shape[1]); h = pill.shape[0] + main.shape[0] - 26
+        out = np.zeros((h, w, 4), np.float32)
+        def put(img, y):
+            x = (w - img.shape[1]) // 2; sub = out[y:y + img.shape[0], x:x + img.shape[1]]
+            a = img[..., 3:4] / 255; sub[..., :3] = sub[..., :3] * (1 - a) + img[..., :3] * a; sub[..., 3:4] = np.maximum(sub[..., 3:4], img[..., 3:4])
+        put(main, pill.shape[0] - 26); put(pill, 0)
+        return out
+    if kind == "emph":
+        font = ImageFont.truetype(f900, 74); pad = 40
+        tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+        widths = [tmp.textlength(t, font=font) for t, _ in spec["parts"]]
+        bb = [int(round(v)) for v in tmp.textbbox((0, 0), "".join(t for t, _ in spec["parts"]), font=font)]
+        w, h = int(sum(widths)) + 2 * pad, bb[3] - bb[1] + 2 * pad
+        sh = Image.new("L", (w, h), 0); dd = ImageDraw.Draw(sh); x = pad
+        for (t, _), tw in zip(spec["parts"], widths):
+            dd.text((x, pad - bb[1] + 4), t, font=font, fill=255, stroke_width=10, stroke_fill=255); x += tw
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0)); shade = Image.new("RGBA", (w, h), (12, 16, 38, 0))
+        shade.putalpha(sh.point(lambda v: int(v * 0.75))); img.alpha_composite(shade)
+        d = ImageDraw.Draw(img); x = pad
+        for (t, acc), tw in zip(spec["parts"], widths):
+            d.text((x, pad - bb[1]), t, font=font, fill=(ACCENT if acc else (255, 255, 255)) + (255,),
+                   stroke_width=3, stroke_fill=(20, 24, 50, 255)); x += tw
+        return np.asarray(img).astype(np.float32)
+    if kind == "bubble":
+        font = ImageFont.truetype(f800, 56); tmp = ImageDraw.Draw(Image.new("L", (1, 1)))
+        bb = [int(round(v)) for v in tmp.multiline_textbbox((0, 0), spec["text"], font=font, align="center", spacing=8)]
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]; px, py, tail = 44, 30, 34
+        w, h = tw + 2 * px + 24, th + 2 * py + tail + 24
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+        sh = Image.new("RGBA", (w, h), (0, 0, 0, 0)); ds = ImageDraw.Draw(sh)
+        ds.rounded_rectangle((12, 18, w - 12, h - tail - 6), radius=40, fill=(10, 14, 40, 110))
+        img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(8)))
+        d.rounded_rectangle((12, 12, w - 12, h - tail - 12), radius=40, fill=(255, 255, 255, 255))
+        cx = w // 2; d.polygon([(cx - 26, h - tail - 14), (cx + 26, h - tail - 14), (cx + 4, h - 10)], fill=(255, 255, 255, 255))
+        d.multiline_text((12 + px - bb[0], 12 + py - bb[1]), spec["text"], font=font, fill=(28, 30, 52, 255),
+                         align="center", spacing=8)
+        return np.asarray(img).astype(np.float32)
+    raise ValueError(kind)
+
+
+def pop(img, k):
+    """Scale-in with a soft overshoot (cartoon pop)."""
+    sc = 0.82 + 0.18 * back_ease(k)
+    if abs(sc - 1) < 1e-3:
+        return img
+    h, w = img.shape[:2]
+    return cv2.resize(img, (max(2, int(w * sc)), max(2, int(h * sc))), interpolation=cv2.INTER_LINEAR)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     wt, wc = writer(OUT / "_v_textos.mp4"), writer(OUT / "_v_limpio.mp4")
     t_global, last, audio = 0.0, None, []
-    for scene, name, a, b, speed, texts, (asrc, ain) in EDIT:
+    for si, (scene, name, a, b, speed, texts, (asrc, ain)) in enumerate(EDIT):
         frames, sfps = read_frames(HERE / name)
         dur = (b - a) / speed
-        rendered = [(t0, t1, text_rgba(tx, big), (r[0] if r else TEXT_Y)) for t0, t1, tx, big, *r in texts]
+        rendered = [(t0, t1, rich_rgba(tx, big), (r[0] if r else TEXT_Y)) for t0, t1, tx, big, *r in texts]
         n = int(round(dur * FPS))
         for k in range(n):
             t = k / FPS
             idx = min(len(frames) - 1, int(round((a + t * speed) * sfps)))
-            f = frames[idx].copy()
+            f = apply_fx(frames[idx].copy(), FX.get(si), t, n / FPS)
             wc.stdin.write(f.tobytes())
             for t0, t1, img, ty in rendered:
-                fade_in, fade_out = ease((t - t0) / 0.22), ease((t1 - t) / 0.18)
-                al = min(fade_in, fade_out) if t0 <= t <= t1 else 0
-                f = overlay(f, img, W / 2, ty + 14 * (1 - fade_in), al)
+                k_in, fade_out = (t - t0) / 0.30, ease((t1 - t) / 0.18)
+                al = min(ease(k_in / 0.6), fade_out) if t0 <= t <= t1 else 0
+                f = overlay(f, pop(img, k_in), W / 2, ty, al)
             wt.stdin.write(f.tobytes())
             last = frames[idx]
         audio.append((asrc, ain, n / FPS))
