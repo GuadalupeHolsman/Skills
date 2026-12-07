@@ -214,11 +214,11 @@
    "alto_px": 195,
    "ancho_px": 616,
    "en_zona_segura": true,
-   "contraste": 12.5,
+   "contraste": 12.8,
    "sombra_detras": 0.0,
-   "detalle": 0.139,
-   "sujeto": 0.157,
-   "lum_fondo_p75": 0.043,
+   "detalle": 0.146,
+   "sujeto": 0.242,
+   "lum_fondo_p75": 0.04,
    "1_contenido": true,
    "2_ubicacion": false,
    "3_legibilidad": true
@@ -248,92 +248,92 @@
    {
     "toma": "1a",
     "lugar": "out",
-    "nivel_db": -13.699999809265137,
+    "nivel_db": -13.800000190734863,
     "salto_db": null,
     "mismo_lugar": false
    },
    {
     "toma": "1c",
     "lugar": "out",
-    "nivel_db": -13.699999809265137,
-    "salto_db": -2.799999952316284,
+    "nivel_db": -12.800000190734863,
+    "salto_db": 0.4000000059604645,
     "mismo_lugar": true
    },
    {
     "toma": "2",
     "lugar": "in",
-    "nivel_db": -12.699999809265137,
-    "salto_db": -0.6000000238418579,
+    "nivel_db": -13.800000190734863,
+    "salto_db": -0.20000000298023224,
     "mismo_lugar": false
    },
    {
     "toma": "3",
     "lugar": "in",
-    "nivel_db": -17.899999618530273,
-    "salto_db": -3.0,
+    "nivel_db": -18.299999237060547,
+    "salto_db": -4.699999809265137,
     "mismo_lugar": true
    },
    {
     "toma": "4",
     "lugar": "out",
     "nivel_db": -13.899999618530273,
-    "salto_db": 7.400000095367432,
+    "salto_db": 9.5,
     "mismo_lugar": false
    },
    {
     "toma": "5",
     "lugar": "in",
-    "nivel_db": -13.0,
-    "salto_db": -1.2999999523162842,
+    "nivel_db": -14.0,
+    "salto_db": -1.7000000476837158,
     "mismo_lugar": false
    },
    {
     "toma": "6",
     "lugar": "out",
     "nivel_db": -14.0,
-    "salto_db": -1.7999999523162842,
+    "salto_db": 1.2000000476837158,
     "mismo_lugar": false
    },
    {
     "toma": "7",
     "lugar": "in",
-    "nivel_db": -12.899999618530273,
-    "salto_db": 1.2000000476837158,
+    "nivel_db": -13.899999618530273,
+    "salto_db": 13.800000190734863,
     "mismo_lugar": false
    },
    {
     "toma": "8",
     "lugar": "out",
-    "nivel_db": -13.899999618530273,
-    "salto_db": -3.5,
+    "nivel_db": -13.0,
+    "salto_db": -3.9000000953674316,
     "mismo_lugar": false
    },
    {
     "toma": "9",
     "lugar": "out",
-    "nivel_db": -14.699999809265137,
-    "salto_db": -3.299999952316284,
+    "nivel_db": -13.800000190734863,
+    "salto_db": -2.299999952316284,
     "mismo_lugar": true
    },
    {
     "toma": "10",
     "lugar": "out",
-    "nivel_db": -15.100000381469727,
-    "salto_db": 3.5999999046325684,
+    "nivel_db": -15.800000190734863,
+    "salto_db": -0.6000000238418579,
     "mismo_lugar": true
    },
    {
     "toma": "11",
     "lugar": "in",
-    "nivel_db": -13.600000381469727,
-    "salto_db": 0.8999999761581421,
+    "nivel_db": -15.300000190734863,
+    "salto_db": 0.4000000059604645,
     "mismo_lugar": false
    },
    {
     "toma": "12",
     "lugar": "out",
     "nivel_db": -13.300000190734863,
-    "salto_db": 1.5,
+    "salto_db": -0.5,
     "mismo_lugar": false
    }
   ],
@@ -342,49 +342,49 @@
     "efecto": "puerta.mp3",
     "toma": "3",
     "t": 10.1,
-    "desfase_ms": -13
+    "desfase_ms": -5
    },
    {
     "efecto": "dazzle_birds.mp3",
     "toma": "4",
     "t": 14.98,
-    "desfase_ms": 147
+    "desfase_ms": -135
    },
    {
     "efecto": "pop.mp3",
     "toma": "9",
     "t": 36.54,
-    "desfase_ms": 6
+    "desfase_ms": 11
    },
    {
     "efecto": "pop.mp3",
     "toma": "9",
     "t": 36.88,
-    "desfase_ms": 3
+    "desfase_ms": 11
    },
    {
     "efecto": "pop.mp3",
     "toma": "9",
     "t": 37.21,
-    "desfase_ms": 9
+    "desfase_ms": 11
    },
    {
     "efecto": "boing.mp3",
     "toma": "8",
     "t": 34.26,
-    "desfase_ms": 3
+    "desfase_ms": 6
    },
    {
     "efecto": "mareo.mp3",
     "toma": "8",
     "t": 34.61,
-    "desfase_ms": -226
+    "desfase_ms": 171
    },
    {
     "efecto": "brillo.mp3",
     "toma": "10",
     "t": 39.39,
-    "desfase_ms": -85
+    "desfase_ms": -111
    },
    {
     "efecto": "fairy_sparkle.mp3",
@@ -419,31 +419,37 @@
    {
     "efecto": "paracaidas.mp3",
     "toma": "6",
-    "t": 20.9,
+    "t": 20.93,
+    "desfase_ms": 153
+   },
+   {
+    "efecto": "soft_impact_heavy.wav",
+    "toma": "6",
+    "t": 22.18,
+    "desfase_ms": 110
+   },
+   {
+    "efecto": "slide_whistle.wav",
+    "toma": "6",
+    "t": 25.8,
     "desfase_ms": -226
    },
    {
     "efecto": "soft_impact_heavy.wav",
     "toma": "6",
-    "t": 21.71,
-    "desfase_ms": -226
-   },
-   {
-    "efecto": "whoosh.mp3",
-    "toma": "6",
-    "t": 22.08,
+    "t": 26.27,
     "desfase_ms": -226
    },
    {
     "efecto": "soft_impact_heavy.wav",
     "toma": "8",
     "t": 34.25,
-    "desfase_ms": 11
+    "desfase_ms": 14
    }
   ],
   "master": {
-   "lufs": -14.7,
-   "pico_dbtp": -4.6,
+   "lufs": -14.9,
+   "pico_dbtp": -3.2,
    "clics": 0
   }
  }
