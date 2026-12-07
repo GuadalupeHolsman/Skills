@@ -2,242 +2,163 @@
  "capas": [
   {
    "toma": "1a",
-   "take": -62.900001525878906,
-   "foley": -36.099998474121094,
+   "take": -180.0,
+   "foley": -180.0,
    "bed": -39.20000076293945,
-   "mus": -40.900001525878906,
+   "mus": -26.600000381469727,
    "sfx": -180.0,
-   "musica_vs_escena": -4.800000190734863
+   "musica_vs_escena": 153.39999389648438
   },
   {
    "toma": "1c",
-   "take": -46.5,
-   "foley": -34.099998474121094,
-   "bed": -40.79999923706055,
-   "mus": -43.900001525878906,
+   "take": -180.0,
+   "foley": -180.0,
+   "bed": -40.29999923706055,
+   "mus": -28.600000381469727,
    "sfx": -180.0,
-   "musica_vs_escena": -10.0
+   "musica_vs_escena": 151.39999389648438
   },
   {
    "toma": "2",
-   "take": -41.29999923706055,
-   "foley": -48.0,
-   "bed": -50.400001525878906,
-   "mus": -47.0,
+   "take": -180.0,
+   "foley": -180.0,
+   "bed": -50.099998474121094,
+   "mus": -26.899999618530273,
    "sfx": -42.20000076293945,
-   "musica_vs_escena": -8.699999809265137
+   "musica_vs_escena": 15.300000190734863
   },
   {
    "toma": "3",
-   "take": -51.5,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -50.900001525878906,
-   "mus": -50.099998474121094,
+   "bed": -51.0,
+   "mus": -32.79999923706055,
    "sfx": -30.200000762939453,
-   "musica_vs_escena": -19.899999618530273
+   "musica_vs_escena": -2.5999999046325684
   },
   {
    "toma": "4",
-   "take": -40.599998474121094,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -42.599998474121094,
-   "mus": -46.900001525878906,
-   "sfx": -31.5,
-   "musica_vs_escena": -15.899999618530273
+   "bed": -43.0,
+   "mus": -28.899999618530273,
+   "sfx": -27.799999237060547,
+   "musica_vs_escena": -1.100000023841858
   },
   {
    "toma": "5",
-   "take": -42.79999923706055,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -50.400001525878906,
-   "mus": -44.0,
-   "sfx": -44.5,
-   "musica_vs_escena": -3.4000000953674316
+   "bed": -50.70000076293945,
+   "mus": -26.899999618530273,
+   "sfx": -43.0,
+   "musica_vs_escena": 16.200000762939453
   },
   {
    "toma": "6",
-   "take": -37.400001525878906,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -40.0,
-   "mus": -41.099998474121094,
-   "sfx": -180.0,
-   "musica_vs_escena": -3.700000047683716
+   "bed": -40.70000076293945,
+   "mus": -27.600000381469727,
+   "sfx": -36.70000076293945,
+   "musica_vs_escena": 9.100000381469727
   },
   {
    "toma": "7",
-   "take": -40.900001525878906,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -50.5,
-   "mus": -43.900001525878906,
-   "sfx": -180.0,
-   "musica_vs_escena": -3.0
+   "bed": -49.20000076293945,
+   "mus": -27.0,
+   "sfx": -67.19999694824219,
+   "musica_vs_escena": 40.29999923706055
   },
   {
    "toma": "8",
-   "take": -42.099998474121094,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -42.29999923706055,
-   "mus": -44.5,
-   "sfx": -36.20000076293945,
-   "musica_vs_escena": -9.399999618530273
+   "bed": -41.5,
+   "mus": -27.200000762939453,
+   "sfx": -33.5,
+   "musica_vs_escena": 6.300000190734863
   },
   {
    "toma": "9",
-   "take": -44.400001525878906,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -41.79999923706055,
-   "mus": -43.900001525878906,
-   "sfx": -33.5,
-   "musica_vs_escena": -10.699999809265137
+   "bed": -42.5,
+   "mus": -27.200000762939453,
+   "sfx": -32.79999923706055,
+   "musica_vs_escena": 5.599999904632568
   },
   {
    "toma": "10",
-   "take": -44.900001525878906,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -39.900001525878906,
-   "mus": -44.29999923706055,
-   "sfx": -30.399999618530273,
-   "musica_vs_escena": -14.100000381469727
+   "bed": -42.20000076293945,
+   "mus": -27.399999618530273,
+   "sfx": -29.100000381469727,
+   "musica_vs_escena": 1.7000000476837158
   },
   {
    "toma": "11",
-   "take": -45.20000076293945,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -50.099998474121094,
-   "mus": -43.900001525878906,
+   "bed": -49.70000076293945,
+   "mus": -26.899999618530273,
    "sfx": -37.599998474121094,
-   "musica_vs_escena": -7.0
+   "musica_vs_escena": 10.699999809265137
   },
   {
    "toma": "12",
-   "take": -43.79999923706055,
+   "take": -180.0,
    "foley": -180.0,
-   "bed": -42.20000076293945,
-   "mus": -43.599998474121094,
-   "sfx": -36.20000076293945,
-   "musica_vs_escena": -8.100000381469727
+   "bed": -40.5,
+   "mus": -26.799999237060547,
+   "sfx": -35.099998474121094,
+   "musica_vs_escena": 8.199999809265137
   },
   {
    "toma": "close",
    "take": -180.0,
    "foley": -180.0,
-   "bed": -44.29999923706055,
-   "mus": -39.0,
+   "bed": -44.20000076293945,
+   "mus": -27.799999237060547,
    "sfx": -33.79999923706055,
-   "musica_vs_escena": -5.199999809265137
+   "musica_vs_escena": 6.0
   }
  ],
- "musica_colada": [
-  {
-   "toma": "1a",
-   "tonal_pct": 48,
-   "croma": 1.9,
-   "musica_colada": false
-  },
-  {
-   "toma": "1c",
-   "tonal_pct": 7,
-   "croma": 3.2,
-   "musica_colada": false
-  },
-  {
-   "toma": "2",
-   "tonal_pct": 21,
-   "croma": 1.8,
-   "musica_colada": false
-  },
-  {
-   "toma": "3",
-   "tonal_pct": 51,
-   "croma": 3.0,
-   "musica_colada": false
-  },
-  {
-   "toma": "4",
-   "tonal_pct": 0,
-   "croma": 2.1,
-   "musica_colada": false
-  },
-  {
-   "toma": "5",
-   "tonal_pct": 30,
-   "croma": 1.9,
-   "musica_colada": false
-  },
-  {
-   "toma": "6",
-   "tonal_pct": 1,
-   "croma": 2.6,
-   "musica_colada": false
-  },
-  {
-   "toma": "7",
-   "tonal_pct": 7,
-   "croma": 2.4,
-   "musica_colada": false
-  },
-  {
-   "toma": "8",
-   "tonal_pct": 5,
-   "croma": 2.3,
-   "musica_colada": false
-  },
-  {
-   "toma": "9",
-   "tonal_pct": 56,
-   "croma": 1.9,
-   "musica_colada": false
-  },
-  {
-   "toma": "10",
-   "tonal_pct": 42,
-   "croma": 2.1,
-   "musica_colada": false
-  },
-  {
-   "toma": "11",
-   "tonal_pct": 16,
-   "croma": 2.1,
-   "musica_colada": false
-  },
-  {
-   "toma": "12",
-   "tonal_pct": 22,
-   "croma": 1.5,
-   "musica_colada": false
-  }
- ],
+ "musica_colada": [],
  "cambios_musica": [
   {
-   "t": 6.16,
-   "salto_db": -0.6000000238418579
+   "t": 4.91,
+   "salto_db": 4.400000095367432
   },
   {
-   "t": 14.2,
-   "salto_db": 2.700000047683716
+   "t": 12.95,
+   "salto_db": 7.400000095367432
   },
   {
-   "t": 16.62,
-   "salto_db": 9.0
+   "t": 15.37,
+   "salto_db": 3.700000047683716
   },
   {
-   "t": 21.66,
-   "salto_db": 6.599999904632568
+   "t": 20.41,
+   "salto_db": -1.2999999523162842
   },
   {
-   "t": 31.66,
-   "salto_db": 4.0
+   "t": 26.66,
+   "salto_db": 3.4000000953674316
   },
   {
-   "t": 36.7,
-   "salto_db": -0.20000000298023224
+   "t": 31.7,
+   "salto_db": -2.5999999046325684
   },
   {
-   "t": 53.7,
-   "salto_db": 8.199999809265137
+   "t": 44.66,
+   "salto_db": 2.799999952316284
   },
   {
-   "t": 62.07,
+   "t": 53.03,
    "salto_db": 2.299999952316284
   }
  ],
@@ -250,7 +171,7 @@
   {
    "efecto": "dazzle_birds.mp3",
    "toma": "4",
-   "desfase_ms": -1
+   "desfase_ms": 140
   },
   {
    "efecto": "pop.mp3",
@@ -260,27 +181,27 @@
   {
    "efecto": "pop.mp3",
    "toma": "9",
-   "desfase_ms": -1
+   "desfase_ms": 156
   },
   {
    "efecto": "pop.mp3",
    "toma": "9",
-   "desfase_ms": -4
+   "desfase_ms": 1
   },
   {
    "efecto": "boing.mp3",
    "toma": "8",
-   "desfase_ms": -1
+   "desfase_ms": -4
   },
   {
    "efecto": "mareo.mp3",
    "toma": "8",
-   "desfase_ms": -1
+   "desfase_ms": 180
   },
   {
    "efecto": "brillo.mp3",
    "toma": "10",
-   "desfase_ms": -4
+   "desfase_ms": 1
   },
   {
    "efecto": "fairy_sparkle.mp3",
@@ -290,17 +211,42 @@
   {
    "efecto": "sparkle_touch.mp3",
    "toma": "11",
-   "desfase_ms": -1
+   "desfase_ms": 1
   },
   {
    "efecto": "glitter.mp3",
    "toma": "12",
-   "desfase_ms": -7
+   "desfase_ms": -4
   },
   {
    "efecto": "logo.mp3",
    "toma": "close",
+   "desfase_ms": 1
+  },
+  {
+   "efecto": "splat.mp3",
+   "toma": "4",
+   "desfase_ms": 281
+  },
+  {
+   "efecto": "paracaidas.mp3",
+   "toma": "6",
    "desfase_ms": 4
+  },
+  {
+   "efecto": "soft_impact_heavy.wav",
+   "toma": "6",
+   "desfase_ms": -276
+  },
+  {
+   "efecto": "whoosh.mp3",
+   "toma": "6",
+   "desfase_ms": 172
+  },
+  {
+   "efecto": "soft_impact_heavy.wav",
+   "toma": "8",
+   "desfase_ms": 7
   }
  ]
 }
