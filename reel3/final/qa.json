@@ -12,8 +12,8 @@
    "en_zona_segura": true,
    "contraste": 16.9,
    "sombra_detras": 0.0,
-   "detalle": 0.126,
-   "sujeto": 0.004,
+   "detalle": 0.127,
+   "sujeto": 0.006,
    "lum_fondo_p75": 0.011,
    "1_contenido": true,
    "2_ubicacion": true,
@@ -29,11 +29,11 @@
    "alto_px": 139,
    "ancho_px": 590,
    "en_zona_segura": true,
-   "contraste": 16.5,
+   "contraste": 16.9,
    "sombra_detras": 0.0,
-   "detalle": 0.144,
-   "sujeto": 0.015,
-   "lum_fondo_p75": 0.012,
+   "detalle": 0.146,
+   "sujeto": 0.005,
+   "lum_fondo_p75": 0.011,
    "1_contenido": true,
    "2_ubicacion": true,
    "3_legibilidad": true
@@ -88,7 +88,7 @@
    "contraste": 4.6,
    "sombra_detras": 0.0,
    "fijada": true,
-   "sujeto": 0.406,
+   "sujeto": 0.405,
    "1_contenido": true,
    "2_ubicacion": false,
    "3_legibilidad": true
@@ -106,7 +106,7 @@
    "contraste": 6.8,
    "sombra_detras": 0.0,
    "fijada": true,
-   "sujeto": 0.399,
+   "sujeto": 0.393,
    "1_contenido": true,
    "2_ubicacion": false,
    "3_legibilidad": true
@@ -248,92 +248,92 @@
    {
     "toma": "1a",
     "lugar": "out",
-    "nivel_db": -13.800000190734863,
+    "nivel_db": -15.0,
     "salto_db": null,
     "mismo_lugar": false
    },
    {
     "toma": "1c",
     "lugar": "out",
-    "nivel_db": -12.800000190734863,
+    "nivel_db": -13.699999809265137,
     "salto_db": 0.4000000059604645,
     "mismo_lugar": true
    },
    {
     "toma": "2",
     "lugar": "in",
-    "nivel_db": -13.800000190734863,
-    "salto_db": -0.20000000298023224,
+    "nivel_db": -15.0,
+    "salto_db": 0.10000000149011612,
     "mismo_lugar": false
    },
    {
     "toma": "3",
     "lugar": "in",
-    "nivel_db": -18.299999237060547,
-    "salto_db": -4.699999809265137,
+    "nivel_db": -18.899999618530273,
+    "salto_db": -3.299999952316284,
     "mismo_lugar": true
    },
    {
     "toma": "4",
     "lugar": "out",
-    "nivel_db": -13.899999618530273,
-    "salto_db": 9.5,
+    "nivel_db": -15.199999809265137,
+    "salto_db": 12.0,
     "mismo_lugar": false
    },
    {
     "toma": "5",
     "lugar": "in",
-    "nivel_db": -14.0,
-    "salto_db": -1.7000000476837158,
+    "nivel_db": -15.300000190734863,
+    "salto_db": -2.700000047683716,
     "mismo_lugar": false
    },
    {
     "toma": "6",
     "lugar": "out",
-    "nivel_db": -14.0,
-    "salto_db": 1.2000000476837158,
+    "nivel_db": -15.5,
+    "salto_db": 1.7999999523162842,
     "mismo_lugar": false
    },
    {
     "toma": "7",
     "lugar": "in",
-    "nivel_db": -13.899999618530273,
-    "salto_db": 13.800000190734863,
+    "nivel_db": -15.300000190734863,
+    "salto_db": 15.5,
     "mismo_lugar": false
    },
    {
     "toma": "8",
     "lugar": "out",
-    "nivel_db": -13.0,
-    "salto_db": -3.9000000953674316,
+    "nivel_db": -14.100000381469727,
+    "salto_db": -3.0999999046325684,
     "mismo_lugar": false
    },
    {
     "toma": "9",
     "lugar": "out",
-    "nivel_db": -13.800000190734863,
-    "salto_db": -2.299999952316284,
+    "nivel_db": -15.100000381469727,
+    "salto_db": -2.5,
     "mismo_lugar": true
    },
    {
     "toma": "10",
     "lugar": "out",
-    "nivel_db": -15.800000190734863,
-    "salto_db": -0.6000000238418579,
+    "nivel_db": -17.100000381469727,
+    "salto_db": -0.699999988079071,
     "mismo_lugar": true
    },
    {
     "toma": "11",
     "lugar": "in",
-    "nivel_db": -15.300000190734863,
+    "nivel_db": -17.899999618530273,
     "salto_db": 0.4000000059604645,
     "mismo_lugar": false
    },
    {
     "toma": "12",
     "lugar": "out",
-    "nivel_db": -13.300000190734863,
-    "salto_db": -0.5,
+    "nivel_db": -15.300000190734863,
+    "salto_db": -0.6000000238418579,
     "mismo_lugar": false
    }
   ],
@@ -342,7 +342,7 @@
     "efecto": "puerta.mp3",
     "toma": "3",
     "t": 10.1,
-    "desfase_ms": -5
+    "desfase_ms": -7
    },
    {
     "efecto": "dazzle_birds.mp3",
@@ -354,7 +354,7 @@
     "efecto": "pop.mp3",
     "toma": "9",
     "t": 36.54,
-    "desfase_ms": 11
+    "desfase_ms": 9
    },
    {
     "efecto": "pop.mp3",
@@ -384,7 +384,7 @@
     "efecto": "brillo.mp3",
     "toma": "10",
     "t": 39.39,
-    "desfase_ms": -111
+    "desfase_ms": -114
    },
    {
     "efecto": "fairy_sparkle.mp3",
@@ -414,7 +414,7 @@
     "efecto": "splat.mp3",
     "toma": "4",
     "t": 14.84,
-    "desfase_ms": 6
+    "desfase_ms": 3
    },
    {
     "efecto": "paracaidas.mp3",
@@ -426,7 +426,7 @@
     "efecto": "soft_impact_heavy.wav",
     "toma": "6",
     "t": 22.18,
-    "desfase_ms": 110
+    "desfase_ms": 22
    },
    {
     "efecto": "slide_whistle.wav",
@@ -448,8 +448,8 @@
    }
   ],
   "master": {
-   "lufs": -14.9,
-   "pico_dbtp": -3.2,
+   "lufs": -16.2,
+   "pico_dbtp": -3.8,
    "clics": 0
   }
  }

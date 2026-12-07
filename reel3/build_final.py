@@ -125,9 +125,9 @@ FX = {
 sys.path.insert(0, str(HERE)); import fx2d
 # cartoon 2D effects per shot index: (kind, t0, dur, x, y, scale) in the shot's own time, frame-0 pixel coords
 FX2D = {
-    4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 560, 470, 1.0)],
-    5: [("note", 0.4, 1.6, 720, 780, 0.9), ("note", 1.5, 1.6, 760, 800, 0.8), ("note", 2.6, 1.6, 710, 770, 0.9),
-        ("note", 3.5, 1.5, 750, 790, 0.75)],   # beside Locky's shackle, below the caption
+    4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 560, 580, 1.2)],
+    5: [("note", 0.4, 1.6, 720, 800, 1.35), ("note", 1.5, 1.6, 770, 820, 1.2), ("note", 2.6, 1.6, 710, 790, 1.35),
+        ("note", 3.5, 1.5, 760, 810, 1.15)],   # beside Locky's shackle, below the caption
     # Instagram: bump on the glass (2.75), "!" when it starts slipping (8.0), crash puff + rays where it drops out (9.4)
     6: [("burst", 2.72, 0.40, 690, 880, 0.35), ("ex", 7.95, 1.10, 930, 1160, 1.25),
         ("burst", 9.28, 0.60, 1075, 1850, 0.60), ("puff", 9.30, 0.70, 1060, 1880, 1.7)],
