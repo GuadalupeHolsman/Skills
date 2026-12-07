@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111;font-family:Montserrat,sans-serif}
+.layer{position:absolute;inset:0;display:none;overflow:hidden}
+.layer.on{display:block}
+.mv{position:absolute;inset:0;transform-origin:50% 50%}
+.mv svg,.mv video{width:100%;height:100%;display:block;object-fit:cover}
+.tag{position:absolute;left:40px;top:40px;font:700 30px Montserrat;color:#fff;background:rgba(0,0,0,.55);padding:10px 20px;border-radius:12px;letter-spacing:.02em}
+.tag.real{background:#C8102E}
+#txt{position:absolute;left:70px;right:70px;top:1400px;text-align:center;color:#fff;font-weight:800;font-size:68px;line-height:1.15;text-wrap:balance;}
+#txt span{background:rgba(18,20,46,.72);padding:6px 22px;border-radius:18px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.5}
+/* end card */
+.end{background:#303BB1}
+.end .pat{position:absolute;inset:-200px;background:url(gfx/assets/pattern-cream.png) center/1300px auto repeat;opacity:.08}
+.end .logos{position:absolute;left:0;right:0;top:600px;display:flex;justify-content:center;align-items:center;gap:34px}
+.end .logos img.ll{height:96px}.end .logos img.jv{height:74px}
+.end .logos span{color:#fff;font-weight:700;font-size:46px;opacity:.85}
+.end .line{position:absolute;left:80px;right:80px;top:820px;text-align:center;color:#FDEE21;font-weight:800;font-size:92px;line-height:1.08}
+.end .sub{position:absolute;left:0;right:0;top:1110px;text-align:center;color:#fff;font-weight:700;font-size:46px;letter-spacing:.02em}
+/* notifications */
+.notif{background:radial-gradient(circle at 50% 35%,#3a46c4,#151a5c 75%)}
+.phone{position:absolute;left:260px;top:170px;width:560px;height:1080px;border-radius:72px;background:#0d0f24;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.screen{position:absolute;inset:18px;border-radius:56px;overflow:hidden;background:linear-gradient(180deg,#2b3299,#1a1f63)}
+.clock{position:absolute;top:90px;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:96px;opacity:.95}
+.n{position:absolute;left:28px;right:28px;height:118px;border-radius:30px;background:rgba(255,255,255,.92);display:flex;align-items:center;gap:20px;padding:0 24px;box-sizing:border-box}
+.n i{width:64px;height:64px;border-radius:16px;flex:none}
+.n b{display:block;height:16px;border-radius:8px;background:#c9cbe0;margin:8px 0}
+.n div{flex:1}
+.scan{position:absolute;z-index:3;left:50%;top:430px;width:150px;margin-left:-75px}
+.scanglow{position:absolute;z-index:2;left:50%;top:400px;width:360px;height:360px;margin-left:-180px;border-radius:50%;background:radial-gradient(circle,rgba(253,238,33,.35),transparent 70%)}
+/* real key stand-in */
+.keyshot{background:radial-gradient(circle at 50% 40%,#5a3a2c,#2a1612 80%)}
+.keyshot img{position:absolute;left:90px;top:520px;width:900px;border-radius:40px;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const MV={push:[[1,0,0],[1.14,0,0]],pull:[[1.2,0,0],[1,0,0]],pan:[[1.12,5,0],[1.12,-5,0]],tilt:[[1.12,0,5],[1.12,0,-5]],fall:[[1.04,0,-2],[1.1,0,2]],hold:[[1.03,0,0],[1.05,0,0]]};
+const TAG={ai:'IA · pendiente',stock:'STOCK · pendiente',real:'LLAVE REAL · filmar'};
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=clamp(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const q=new URLSearchParams(location.search);
+let SHOTS=[],LAYERS=[],TOTAL=0;
+const stage=document.getElementById('stage');
+const NOTIF_COLORS=['#E1306C','#25D366','#FF0050','#1DA1F2','#FF9900','#7B61FF'];
+
+function endCard(){return `<div class="pat"></div>
+<div class="logos"><img class="ll" src="gfx/assets/loomlock-logo-white.png"><span>×</span><img class="jv" src="gfx/assets/jv-word-white.png"></div>
+<div class="line">The feed can wait.<br>Your coffee won’t.</div>
+<div class="sub">Coffee tasting · Dubai</div>`}
+function notif(){let h=`<div class="phone"><div class="screen"><div class="clock">9:41</div><div class="scanglow"></div><img class="scan" src="gfx/assets/scan-white.png">`;
+ for(let i=0;i<6;i++)h+=`<div class="n" data-i="${i}"><i style="background:${NOTIF_COLORS[i]}"></i><div><b style="width:${55+((i*37)%35)}%"></b><b style="width:${70+((i*23)%25)}%"></b></div></div>`;
+ return h+`</div></div>`}
+
+function setup(reel,clips,clean){
+ SHOTS=reel.shots;TOTAL=SHOTS.reduce((a,s)=>a+s.d,0);let t0=0;
+ SHOTS.forEach((s,i)=>{s.t0=t0;t0+=s.d;
+  const L=document.createElement('div');L.className='layer';let inner='';
+  if(s.sc==='end'){L.classList.add('end');inner=endCard()}
+  else if(s.sc==='notif'){L.classList.add('notif');inner=notif()}
+  else if(clips&&clips[i]){inner=`<div class="mv"><video src="${clips[i]}" muted playsinline preload="auto"></video></div>`}
+  else if(s.src==='real'){L.classList.add('keyshot');inner=`<div class="mv"><img src="gfx/assets/key-back.jpg"></div>`+(clean?'':`<div class="tag real">${TAG.real}</div>`)}
+  else{inner=`<div class="mv">${s.svg}</div>`+(clean?'':`<div class="tag">${TAG[s.src]||''}</div>`)}
+  L.innerHTML=inner;stage.appendChild(L);LAYERS.push(L)});
+ if(!clean){const tx=document.createElement('div');tx.id='txt';stage.appendChild(tx)}
+}
+async function render(t){
+ let i=SHOTS.findIndex(s=>t>=s.t0&&t<s.t0+s.d);if(i<0)i=SHOTS.length-1;
+ const s=SHOTS[i],L=LAYERS[i],k=clamp((t-s.t0)/s.d),lt=t-s.t0;
+ LAYERS.forEach((l,j)=>l.classList.toggle('on',j===i));
+ const mv=L.querySelector('.mv');
+ if(mv){const m=MV[s.cam[0]]||MV.hold,e=ease(k);
+  const sc=lerp(m[0][0],m[1][0],e),x=lerp(m[0][1],m[1][1],e),y=lerp(m[0][2],m[1][2],e);
+  mv.style.transform=`scale(${mv.querySelector('video')?1+(sc-1)*.3:sc}) translate(${x}%,${y}%)`;
+  const v=mv.querySelector('video');
+  if(v){const tt=Math.min(lt,(v.duration||s.d)-0.04);if(Math.abs(v.currentTime-tt)>0.001){await new Promise(r=>{v.onseeked=r;v.currentTime=tt;setTimeout(r,1500)})}}}
+ if(s.sc==='end'){const f=(a,b)=>ease((lt-a)/(b-a));
+  const lg=L.querySelector('.logos'),ln=L.querySelector('.line'),sb=L.querySelector('.sub');
+  lg.style.opacity=f(0,.4);lg.style.transform=`translateY(${(1-f(0,.4))*30}px)`;
+  ln.style.opacity=f(.25,.65);ln.style.transform=`scale(${.94+.06*f(.25,.65)})`;
+  sb.style.opacity=f(.55,.9);
+  L.querySelector('.pat').style.transform=`translateY(${-lt*20}px)`}
+ if(s.sc==='notif'){const ns=L.querySelectorAll('.n');
+  ns.forEach((n,j)=>{const a=.08+j*.16,inK=ease((lt-a)/.18),out=ease((lt-1.3-j*.03)/.35);
+   n.style.top=(300+j*120)+'px';n.style.opacity=inK*(1-out);
+   n.style.transform=`translateY(${(1-inK)*-60-out*260}px) scale(${.96+.04*inK})`});
+  const sc=L.querySelector('.scan'),g=L.querySelector('.scanglow');const p=ease((lt-1.1)/.3);
+  sc.style.opacity=p;sc.style.transform=`scale(${.6+.4*p})`;g.style.opacity=p*(.7+.3*Math.sin(lt*8));
+  L.querySelector('.clock').style.opacity=.3+.65*ease((lt-1.5)/.4)}
+ const tx=document.getElementById('txt');
+ if(tx){tx.innerHTML=s.txt?'<span>'+s.txt+'</span>':'';tx.style.opacity=s.txt?ease(lt/.25):0;tx.style.transform=`translateY(${(1-ease(lt/.25))*20}px)`;
+  if(s.sc==='notif'){tx.style.top='1330px'}else tx.style.top='1400px'}
+}
+window.__setup=setup;window.__render=render;window.__total=()=>TOTAL;
+</script></body></html>
