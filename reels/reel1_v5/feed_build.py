@@ -1,0 +1,72 @@
+"""Reel 1 v5 · feed of real stock clips (Mixkit) for the animatic in reel/index.html.
+
+Writes reel/feed.js (the scroll schedule) and extracts, for each slot of the feed, the frames it shows
+(vertical centre-crop, 702x1482 = 1.5x the phone screen) into reel/feed/<slot>/NNNN.jpg.
+Frames are not committed (Mixkit license): run this before rendering.
+    python3 feed_build.py
+"""
+import json, os, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
+import stock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "reel", "feed")
+FPS, W, H = 30, 702, 1482
+BEAT = 60 / 124
+DROP = 9.4
+# crop centre (fraction of the frame width) so the subject stays in the vertical crop
+CLIPS = {51295: 0.50, 1494: 0.46, 42910: 0.50, 34382: 0.55, 46874: 0.50, 51314: 0.46}
+DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21.9}
+
+# Swipes: (beat the content lands on, gesture length s, next clip, start in the clip s).
+# Uneven on purpose: quick flicks, clips that hold for several beats, one "peek" that springs back.
+SWIPES = [
+    (1, 0.40, 1494, 0.2),     # dog in the river
+    (3, 0.46, 42910, 6.4),    # omelette: the flip lands around "Oh my god."
+    (9, 0.42, 34382, 0.6),    # skate, after "Good news."
+    (12, 0.50, 46874, 1.0),   # party
+    (14, 0.36, 51314, 0.4),   # dancer on the court
+    (15, 0.32, 51295, 8.0),   # quick flick: street dance
+    (17, 0.40, 1494, 4.6),    # dog again
+    (18, 0.34, 46874, 5.5),
+    (19, 0.32, 34382, 4.2),
+]
+PEEKS = [(2.55, 0.55, 0.16)]  # (start, length, how far the drag goes before springing back)
+FIRST = (51295, 2.0)
+
+
+def schedule():
+    slots = [dict(clip=FIRST[0], src=FIRST[1], t_in=-1.0)]
+    sw = []
+    for beat, d, clip, src in SWIPES:
+        land = beat * BEAT; t0 = land - d
+        sw.append(dict(t0=round(t0, 4), d=d))
+        slots.append(dict(clip=clip, src=src, t_in=round(t0, 4)))
+    for i, s in enumerate(slots):
+        s["t_out"] = sw[i]["t0"] + sw[i]["d"] if i < len(sw) else DROP + 0.4
+        s["len"] = DUR[s["clip"]]
+    return slots, sw
+
+
+def main():
+    slots, sw = schedule()
+    for i, s in enumerate(slots):
+        d = os.path.join(OUT, str(i)); os.makedirs(d, exist_ok=True)
+        start = s["src"] + max(0, -s["t_in"] - 1.0) if s["t_in"] < 0 else s["src"]
+        t_from = max(0.0, s["t_in"]) if s["t_in"] >= 0 else 0.0
+        s["t_from"] = t_from  # frame 0 of the folder is shown at t_from
+        dur = s["t_out"] - t_from + 0.2
+        cx = CLIPS[s["clip"]]
+        src = stock.video(s["clip"], 1080)
+        vf = (f"crop=ih*{W}/{H}:ih:max(0\\,min(iw-ih*{W}/{H}\\,iw*{cx}-ih*{W}/{H}/2)):0,"
+              f"scale={W}:{H}:flags=lanczos,fps={FPS}")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-t", f"{dur:.3f}", "-i", src,
+                        "-vf", vf, "-q:v", "3", os.path.join(d, "%04d.jpg")], check=True)
+        s["n"] = len(os.listdir(d))
+        print(i, s)
+    with open(os.path.join(HERE, "reel", "feed.js"), "w") as f:
+        f.write("window.FEED=" + json.dumps(dict(slots=slots, swipes=sw, peeks=PEEKS)) + ";\n")
+
+
+if __name__ == "__main__":
+    main()

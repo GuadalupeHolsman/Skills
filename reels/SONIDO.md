@@ -26,6 +26,25 @@ El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe
 
 Modelos y texturas 3D: Poly Haven (CC0) — pinos `fir_sapling_medium`, sofá `Sofa_01`, texturas `snow_02`, `white_planks_clean`, `grey_roof_tiles`, `brick_wall_02`, `oak_wood_planks`, `wool_boucle`, `clay_plaster`, cielo `kloppenheim_02_puresky`.
 
+## Reel 1 · Autoplay con advertencia (v5)
+
+La música ya no es un tema de Mixkit: se sintetiza en `reel1_v5/sound_v5.py` (original, sin licencia), como el diseño sonoro de un spot de producto. Los golpes siguen saliendo de Mixkit.
+
+| Momento | Sonido |
+|---|---|
+| Gancho, 0–3,43 s | Drone grave frío (re) + pulso sub en cada pulso de 124 BPM |
+| Cada swipe del feed | Soplido de aire al soltar el dedo + tic suave al asentar el clip (sintetizados, sincronizados con `reel/feed.js`) |
+| La etiqueta se estampa, 1,6 s | Boom sub con cola + *Quick zoom impact* [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) + *Paper slide* [1530](https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3) |
+| "Oh my god.", 3,43 s | Corte total + *Hard pop click* [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
+| "Good news.", 4,15 s | Pad cálido en re mayor que se abre + tres campanitas |
+| Entra la key, 5,2 s | Vuelven los pulsos, cada vez más fuertes |
+| 7,3–9,4 s | Riser sintetizado + *Cinematic trailer riser* [790](https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3); 0,14 s de silencio justo antes del drop |
+| Drop / escaneo, 9,4 s | Boom + [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) + *Magic notification ring* [2344](https://assets.mixkit.co/active_storage/sfx/2344/2344-preview.mp3); la etiqueta se arranca con *Duct tape* [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3) |
+| Después del drop | Tema cálido a 124 BPM: re – la – si m – sol, pad + arpegio + bajo + bombo |
+| Placa final, 14 s | *Sweeping sparkle* [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3) + pop + campana |
+
+Master −14 LUFS, pico real −1,5 dBTP. `_sin_musica` = solo los efectos (para usar un tema en tendencia de Instagram con el drop en 9,4 s).
+
 ## Reel 1 · Autoplay con advertencia (v4)
 
 | Momento | Sonido | Mixkit |
