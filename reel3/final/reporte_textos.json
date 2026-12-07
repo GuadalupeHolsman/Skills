@@ -11,8 +11,8 @@
   "en_zona_segura": true,
   "contraste": 16.9,
   "sombra_detras": 0.0,
-  "detalle": 0.126,
-  "sujeto": 0.004,
+  "detalle": 0.127,
+  "sujeto": 0.006,
   "lum_fondo_p75": 0.011
  },
  {
@@ -25,11 +25,11 @@
   "alto_px": 139,
   "ancho_px": 590,
   "en_zona_segura": true,
-  "contraste": 16.5,
+  "contraste": 16.9,
   "sombra_detras": 0.0,
-  "detalle": 0.144,
-  "sujeto": 0.015,
-  "lum_fondo_p75": 0.012
+  "detalle": 0.146,
+  "sujeto": 0.005,
+  "lum_fondo_p75": 0.011
  },
  {
   "escena": 1,
@@ -75,7 +75,7 @@
   "contraste": 4.6,
   "sombra_detras": 0.0,
   "fijada": true,
-  "sujeto": 0.406
+  "sujeto": 0.405
  },
  {
   "escena": 5,
@@ -90,7 +90,7 @@
   "contraste": 6.8,
   "sombra_detras": 0.0,
   "fijada": true,
-  "sujeto": 0.399
+  "sujeto": 0.393
  },
  {
   "escena": 6,
