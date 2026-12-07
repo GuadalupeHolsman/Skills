@@ -180,11 +180,11 @@
   "alto_px": 195,
   "ancho_px": 616,
   "en_zona_segura": true,
-  "contraste": 12.5,
+  "contraste": 12.8,
   "sombra_detras": 0.0,
-  "detalle": 0.139,
-  "sujeto": 0.157,
-  "lum_fondo_p75": 0.043
+  "detalle": 0.146,
+  "sujeto": 0.242,
+  "lum_fondo_p75": 0.04
  },
  {
   "escena": 12,

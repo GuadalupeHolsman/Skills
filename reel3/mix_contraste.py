@@ -75,13 +75,17 @@ if CLEAN:   # actions that only the take audio used to carry (times measured on 
     VQ = SFXA / "vidiq"
     EVENTS += [
         (SFXA / "splat.mp3", "4", 1.84, -7),           # YouTube smacks into the window (motion stops at 1.86)
-        (SFXA / "paracaidas.mp3", "6", 0.70, -15),     # parachute canopy opens
-        (VQ / "soft_impact_heavy.wav", "6", 2.00, -12), # Instagram bumps the glass dome
-        (SFXA / "whoosh.mp3", "6", 2.60, -16),         # slides off the side of the dome
+        (SFXA / "paracaidas.mp3", "6", 0.75, -15),     # parachute canopy opens (closed at 0.5 s, open at 1.0 s)
+        (VQ / "soft_impact_heavy.wav", "6", 2.75, -13), # Instagram bumps the glass dome (arms up, canopy collapses)
+        (VQ / "slide_whistle.wav", "6", 8.55, -15),    # slips off the side of the dome...
+        (VQ / "soft_impact_heavy.wav", "6", 9.30, -9), # ...and drops out of frame into the snow
         (VQ / "soft_impact_heavy.wav", "8", 3.50, -7), # TikTok hits the ground (motion peak 3.50)
     ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
 DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 1.85, 2.40, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
+if CLEAN:   # dips only where a hit must read; the door hush stays
+    DUCKS = [("3", 0.0, 3.0, -5), ("4", 1.75, 2.35, -4), ("6", 2.65, 3.10, -4), ("6", 9.15, 9.85, -4),
+             ("8", 3.4, 4.0, -4)]
 # outside shots faster (client feedback); rescale every per-shot time that was authored at the old speed
 RESPEED = {"1a": 1.35, "1c": 1.1, "6": 1.6, "8": 1.4, "9": 1.2, "10": 1.8, "12": 1.3}
 _F = {}
@@ -167,8 +171,11 @@ def main(vin, vout):
     places = [sh[4] for sh in SHOTS] + ["out"]           # ambience: the close fades out on the snowy night
     # music zones: outside sneaky / inside cozy / festive from the snow angels to the end
     mzones = [("fest" if sh[0] == "12" else sh[4]) for sh in SHOTS] + ["fest"]
+    if CLEAN:   # client: "still ugly" -> the theme switching on every in/out cut (8 switches) was the main offender
+        names_ = [sh[0] for sh in SHOTS]; rv = names_.index("10")
+        mzones = ["out"] * rv + ["fest"] * (len(SHOTS) - rv) + ["fest"]
     bounds = np.cumsum([0.0] + durs + [CLOSE])
-    def envelopes(zs, keys):
+    def envelopes(zs, keys, PRE=PRE, POST=POST):
         e = {k: np.zeros(N) for k in keys}
         for k, pl in enumerate(zs):
             e[pl][int(round(bounds[k] * SR)):int(round(bounds[k + 1] * SR))] = 1.0
@@ -179,7 +186,7 @@ def main(vin, vout):
                 e[zs[k]][a0:a1] = ramp; e[zs[k - 1]][a0:a1] = 1 - ramp
         return e
     env = envelopes(places, ("out", "in"))
-    menv = envelopes(mzones, ("out", "in", "fest"))
+    menv = envelopes(mzones, ("out", "in", "fest"), *((1.0, 0.6) if CLEAN else (PRE, POST)))
     # --- continuous beds: each place's music only advances while that place is heard ------------------
     music = {"out": load(HERE / "audio" / "Sneaky_Snitch.mp3"), "in": load(HERE / "audio" / "mixkit_503.mp3"),
              "fest": load(HERE / "audio" / "mixkit_510.mp3")}
@@ -192,14 +199,14 @@ def main(vin, vout):
         # slow level ride: each theme at a steady short-term level (stem QA C: up to 10 dB swings at re-entries)
         win = int(1.5 * SR); e = np.sqrt(np.convolve(m ** 2, np.ones(win) / win, "same")) + 1e-6
         edb = 20 * np.log10(e); ref = np.median(edb)
-        m = m * 10 ** (np.clip(ref - edb, -8, 8) * 0.8 / 20)
+        m = m * 10 ** (np.clip(ref - edb, -8, 8) * (0.3 if CLEAN else 0.8) / 20)
         m = gain_to(m, MUSIC_DB + (2 if pl == "fest" else 0))   # the festive ending sits a bit forward
         beats = librosa.frames_to_samples(librosa.beat.beat_track(y=m[::2][: 120 * SR // 2], sr=SR // 2)[1]) * 2
         # each run of this zone resumes the theme on a beat, with the beat landing on the picture cut
         on = menv[pl] > 0; d = np.diff(np.r_[0, on.astype(np.int8), 0]); runs = zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0])
         ptr = 0
         for r0, r1 in runs:
-            cut = r0 + int(PRE * SR) if r0 > 0 else r0
+            cut = r0 + int((1.0 if CLEAN else PRE) * SR) if r0 > 0 else r0
             nb = beats[beats >= ptr + (cut - r0)]
             if len(nb):
                 ptr = int(nb[0]) - (cut - r0)
@@ -207,7 +214,8 @@ def main(vin, vout):
             mus[r0:r0 + len(seg)] += menv[pl][r0:r0 + len(seg)] * seg
             ptr += r1 - r0
     for pl in ("out", "in"):
-        bed += env[pl] * gain_to(hp(bed_src[pl].copy(), 70, 4), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
+        if not CLEAN:   # the wind bed is a constant hiss: out in the clean mix
+            bed += env[pl] * gain_to(hp(bed_src[pl].copy(), 70, 4), WIND_OUT_DB if pl == "out" else WIND_IN_DB)
     # closing: inside music a touch up, everything fades to silence at the very end
     c0 = int(round(bounds[-2] * SR)); n = N - c0
     lift = np.ones(N); lift[c0:] = np.linspace(1, 10 ** (3 / 20), n)
