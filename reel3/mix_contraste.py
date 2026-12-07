@@ -247,14 +247,7 @@ def main(vin, vout):
     # --- the takes: their own per-cut music removed, foley kept, levelled by role ----------------------
     log = []
     for (name, src, a, d_src, place, role, walking, speed), d, t0 in zip(SHOTS, durs, bounds):
-        if CLEAN:
-            if walking:   # client: "un poquito de pisaditas": dry, soft, on the detected foot plants
-                pl_t = [tp / speed for tp in plants(src, a, d_src) if tp / speed < d - 0.05]
-                for tp in pl_t:
-                    st_ = gain_to(steps[rng.integers(len(steps))].copy(), STEP_DB[role] - 2 + rng.uniform(-1.5, 1.0))
-                    j = max(0, int(round((t0 + tp) * SR)))
-                    foley[j:j + len(st_)] += st_[: max(0, N - j)]
-                log.append((name, len(pl_t)))
+        if CLEAN:   # client: the steps sounded bad -> no footsteps at all in the clean mix
             continue
         tail = TAILS.get(name, TAIL)
         y = gain_to(load(O / f"{src}.mp4", a, d_src + tail * speed), TARGET[role] + TRIM.get(name, 0.0))  # level, then strip its music
