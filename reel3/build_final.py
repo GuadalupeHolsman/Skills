@@ -18,7 +18,7 @@ TEXT_Y = 250  # centre line of on-screen text, clear of the Reels top bar and of
 # (scene, video file, in, out, speed, texts, (audio source, audio in))  - whole takes, original audio
 O = "originales/"
 EDIT = [
-    (1, "tomas/s01a_card.mp4", 0.0, 4.20, 1, [(0.0, 1.9, "3 apps.", True), (2.0, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
+    (1, "tomas/s01a_planted.mp4", 0.0, 4.20, 1, [(0.0, 1.9, "3 apps.", True), (2.0, 4.2, "3 break-in plans.", False)], (O + "182524.mp4", 0.0)),
     (1, O + "183112.mp4", 3.04, 5.04, 1, [(0.0, 2.0, {"kind": "emph", "parts": [("Mission: more ", False), ("screen time.", True)]}, True)], (O + "183112.mp4", 3.04)),
     (2, O + "182753.mp4", 0.0, 5.04, 1, [(0.3, 4.6, "Meanwhile,\nLocky's phone is in a drawer.", False, 400)], (O + "182753.mp4", 0.0)),
     (3, "tomas/s03_cartel.mp4", 0.0, 3.0, 1, [], (O + "182727.mp4", 0.0)),
@@ -125,13 +125,13 @@ FX = {
 sys.path.insert(0, str(HERE)); import fx2d
 # cartoon 2D effects per shot index: (kind, t0, dur, x, y, scale) in the shot's own time, frame-0 pixel coords
 FX2D = {
-    4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 520, 430, 1.0)],
-    5: [("note", 0.4, 1.6, 760, 520, 1.0), ("note", 1.5, 1.6, 830, 560, 0.85), ("note", 2.6, 1.6, 740, 500, 1.0),
-        ("note", 3.5, 1.5, 810, 540, 0.8)],
+    4: [("burst", 1.84, 0.50, 520, 700, 1.0), ("stars", 1.98, 0.44, 560, 470, 1.0)],
+    5: [("note", 0.4, 1.6, 720, 780, 0.9), ("note", 1.5, 1.6, 760, 800, 0.8), ("note", 2.6, 1.6, 710, 770, 0.9),
+        ("note", 3.5, 1.5, 750, 790, 0.75)],   # beside Locky's shackle, below the caption
     # Instagram: bump on the glass (2.75), "!" when it starts slipping (8.0), crash puff + rays where it drops out (9.4)
     6: [("burst", 2.72, 0.40, 690, 880, 0.35), ("ex", 7.95, 1.10, 930, 1160, 1.25),
         ("burst", 9.28, 0.60, 1075, 1850, 0.60), ("puff", 9.30, 0.70, 1060, 1880, 1.7)],
-    8: [("burst", 3.48, 0.45, 430, 1000, 0.85), ("puff", 3.48, 0.60, 430, 800, 1.2)],
+    8: [("burst", 3.48, 0.45, 430, 1000, 0.85)],
     9: [("q", 1.45, 1.35, 130, 740, 1.0), ("q", 1.65, 1.15, 560, 690, 1.1), ("q", 1.85, 0.95, 930, 740, 1.0),
         ("ex", 2.90, 1.60, 130, 740, 1.0), ("ex", 2.96, 1.54, 560, 690, 1.1), ("ex", 3.02, 1.48, 930, 740, 1.0)],
     10: [("sparkle", 0.9 + 0.55 * i, 0.7, x, y, 1.0) for i, (x, y) in enumerate(

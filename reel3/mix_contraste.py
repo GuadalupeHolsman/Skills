@@ -54,8 +54,9 @@ MUSIC_DB = -38   # background music: well under the scene (was the loudest thing
 import os as _os
 CLEAN = _os.environ.get("CLEAN", "1") == "1"
 NOMUSIC = _os.environ.get("NOMUSIC", "0") == "1"
+LUFS = -16.0 if CLEAN else -14.5
 if CLEAN:
-    MUSIC_DB = -27
+    MUSIC_DB = -30   # client: still too loud -> music further under, master at -16 LUFS
 # Event SFX, one per visual event (benchmark: "SFX carry events"; restraint): (file, shot, time in shot, gain dB)
 # time = where the sound's transient must land; each file's own transient is detected and aligned to it.
 SFXA = HERE / "audio"; MK = SFXA / "mixkit_sfx"
@@ -71,6 +72,9 @@ EVENTS = [
     (MK / "glitter.mp3", "12", 3.30, -8),          # the card appears above the dome
     (SFXA / "logo.mp3", "close", 1.45, -9),        # logo
 ]
+if NOMUSIC:   # client: "no le sacaste toda la música" -> the tonal jingles go too
+    EVENTS = [e for e in EVENTS if e[0].name not in ("brillo.mp3", "logo.mp3", "glitter.mp3", "fairy_sparkle.mp3",
+                                                      "sparkle_touch.mp3")]
 if CLEAN:   # actions that only the take audio used to carry (times measured on the picture, at authored speed)
     VQ = SFXA / "vidiq"
     EVENTS += [
@@ -160,6 +164,19 @@ def step_variants():
     return v
 
 
+def snow_pats(n=6, seed=3):
+    """Dry little snow steps (no room, no hiss): a 70 ms band-passed noise crunch over a tiny low 'pat'."""
+    r = np.random.default_rng(seed); out = []
+    for k in range(n):
+        L = int(0.09 * SR); t = np.arange(L) / SR
+        env = (1 - np.exp(-t / 0.003)) * np.exp(-t / (0.022 + 0.006 * r.random()))
+        grain = r.standard_normal(L) * (r.random(L) < 0.35)                  # granular = crunchy snow
+        crunch = lp(hp(grain, 900 + 300 * r.random(), 2), 4200 + 800 * r.random(), 2) * env
+        pat = np.sin(2 * np.pi * (110 + 25 * r.random()) * t) * np.exp(-t / 0.018) * 0.6
+        out.append(fade(crunch + pat, 0.001, 0.02))
+    return out
+
+
 def plants(src, a, d):
     out = subprocess.run([sys.executable, "-I", str(HERE / "pasos_detect.py"), str(O / f"{src}.mp4"), str(a), str(d)],
                          capture_output=True, text=True, check=True).stdout
@@ -168,7 +185,7 @@ def plants(src, a, d):
 
 def main(vin, vout):
     rng = np.random.default_rng(7)
-    steps = step_variants()
+    steps = snow_pats() if CLEAN else step_variants()
     durs = [round(sh[3] / sh[7] * FPS) / FPS for sh in SHOTS]
     total = sum(durs) + CLOSE
     N = int(round(total * SR))
@@ -231,6 +248,13 @@ def main(vin, vout):
     log = []
     for (name, src, a, d_src, place, role, walking, speed), d, t0 in zip(SHOTS, durs, bounds):
         if CLEAN:
+            if walking:   # client: "un poquito de pisaditas": dry, soft, on the detected foot plants
+                pl_t = [tp / speed for tp in plants(src, a, d_src) if tp / speed < d - 0.05]
+                for tp in pl_t:
+                    st_ = gain_to(steps[rng.integers(len(steps))].copy(), STEP_DB[role] - 2 + rng.uniform(-1.5, 1.0))
+                    j = max(0, int(round((t0 + tp) * SR)))
+                    foley[j:j + len(st_)] += st_[: max(0, N - j)]
+                log.append((name, len(pl_t)))
             continue
         tail = TAILS.get(name, TAIL)
         y = gain_to(load(O / f"{src}.mp4", a, d_src + tail * speed), TARGET[role] + TRIM.get(name, 0.0))  # level, then strip its music
@@ -328,10 +352,10 @@ def main(vin, vout):
         w.writeframes((pcm * 32767).astype(np.int16).tobytes())
     # two-pass loudness (audio-mixing-mastering skill): measure, then apply a linear correction to -15 LUFS / -1.5 dBTP
     meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(wav), "-af",
-                           "loudnorm=I=-14.5:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                           "loudnorm=I=%s:TP=-1.5:LRA=11:print_format=json" % LUFS + "", "-f", "null", "-"],
                           capture_output=True, text=True).stderr
     m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
-    ln = ("loudnorm=I=-14.5:TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
+    ln = ("loudnorm=I=" + str(LUFS) + ":TP=-1.5:LRA=11:linear=true:measured_I={input_i}:measured_TP={input_tp}:"
           "measured_LRA={input_lra}:measured_thresh={input_thresh}:offset={target_offset}").format(**m)
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", vin, "-i", str(wav), "-map", "0:v", "-map", "1:a",
                     "-af", ln + ",aresample=192000,alimiter=limit=0.82:level=disabled,aresample=48000,aformat=channel_layouts=stereo",
