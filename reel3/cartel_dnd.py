@@ -67,28 +67,38 @@ def main(src, dst):
     out = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", dst],
                            stdin=subprocess.PIPE)
-    prev_g, prev_p, ref_p = g0, p0, p0.copy()
-    Hs = np.eye(3); f = f0; n = 0; Hprev = np.eye(3)
+    # tracking: frame-to-frame homography (handles the push-in), then each frame is REFINED against frame 0 with
+    # ECC so error never accumulates -> the paint stays locked to the wood grain
+    SC = 0.5; S = np.diag([SC, SC, 1.0]); Si = np.linalg.inv(S)
+    t0 = cv2.resize(g0, None, fx=SC, fy=SC).astype(np.float32)
+    m0 = cv2.resize(m, None, fx=SC, fy=SC, interpolation=cv2.INTER_NEAREST)
+    Hs = np.eye(3); f = f0; n = 0; HS = []; prev_g = g0; refined = 0
     while True:
         if n > 0:
             ok, f = cap.read()
             if not ok:
                 break
             g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
-            p1, st, _ = cv2.calcOpticalFlowPyrLK(prev_g, g, prev_p, None, winSize=(31, 31), maxLevel=4)
-            good = st.reshape(-1) == 1
-            prev_p, ref_p = p1[good], ref_p[good]; prev_g = g
-            Hn = None
-            if len(ref_p) >= 8:
-                Hn, inl = cv2.findHomography(ref_p, prev_p, cv2.RANSAC, 2.0)
-            if Hn is not None:
-                Hs = Hprev * 0.35 + Hn * 0.65; Hprev = Hs
-            if len(ref_p) < 150:                                  # re-seed points on the plank where it is now
-                mw = cv2.warpPerspective(m, Hs, (W, H))
-                new = cv2.goodFeaturesToTrack(g, 400, 0.005, 9, mask=mw)
-                if new is not None:
-                    prev_p = new.astype(np.float32)
-                    ref_p = cv2.perspectiveTransform(prev_p, np.linalg.inv(Hs)).astype(np.float32)
+            mp = cv2.warpPerspective(m, Hs, (W, H), flags=cv2.INTER_NEAREST)
+            pp = cv2.goodFeaturesToTrack(prev_g, 400, 0.005, 9, mask=mp)
+            if pp is not None and len(pp) >= 12:
+                p1, st, _ = cv2.calcOpticalFlowPyrLK(prev_g, g, pp, None, winSize=(31, 31), maxLevel=4)
+                good = st.reshape(-1) == 1
+                if good.sum() >= 12:
+                    Hstep, _ = cv2.findHomography(pp[good], p1[good], cv2.RANSAC, 1.5)
+                    if Hstep is not None:
+                        Hs = Hstep @ Hs
+            # refine against frame 0 (half resolution)
+            Wm = (S @ Hs @ Si).astype(np.float32)
+            try:
+                _, Wm = cv2.findTransformECC(t0, cv2.resize(g, None, fx=SC, fy=SC).astype(np.float32), Wm,
+                                             cv2.MOTION_HOMOGRAPHY,
+                                             (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 60, 1e-5), m0, 5)
+                Hs = Si @ Wm.astype(np.float64) @ S; refined += 1
+            except cv2.error:
+                pass
+            prev_g = g
+        HS.append(Hs.copy())
         warped_rgb = cv2.warpPerspective(rgb, Hs, (W, H), flags=cv2.INTER_LINEAR)
         warped_a = cv2.warpPerspective(a, Hs, (W, H), flags=cv2.INTER_LINEAR)[..., None]
         ff = f.astype(np.float32) / 255.0
@@ -97,7 +107,8 @@ def main(src, dst):
         out.stdin.write((res * 255).clip(0, 255).astype(np.uint8).tobytes())
         n += 1
     out.stdin.close(); out.wait()
-    print("frames", n, "tracked points left", len(ref_p), "->", dst)
+    np.save(dst + ".H.npy", np.array(HS))
+    print("frames", n, "refined", refined, "->", dst)
 
 
 if __name__ == "__main__":

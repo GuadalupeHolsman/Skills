@@ -48,6 +48,14 @@ TARGET = {"walk_far": -29, "walk_close": -28, "room": -25, "hero": -26, "bed": -
 STEP_DB = {"walk_far": -36, "walk_close": -32}   # synced snow steps: soft, under everything else
 WIND_OUT_DB, WIND_IN_DB = -41, -50
 MUSIC_DB = -38   # background music: well under the scene (was the loudest thing)
+# CLEAN mode (client feedback, Dec 4): the takes' own AI audio sounded echoey/phasey ("novelita de TikTok") and the
+# synthetic snow steps sounded wrong -> no take audio and no steps. Clean bed = instrumental music + very low
+# ambience, and one clean designed SFX per action. NOMUSIC=1 leaves the music out (to add Home Alone in Instagram).
+import os as _os
+CLEAN = _os.environ.get("CLEAN", "1") == "1"
+NOMUSIC = _os.environ.get("NOMUSIC", "0") == "1"
+if CLEAN:
+    MUSIC_DB = -27
 # Event SFX, one per visual event (benchmark: "SFX carry events"; restraint): (file, shot, time in shot, gain dB)
 # time = where the sound's transient must land; each file's own transient is detected and aligned to it.
 SFXA = HERE / "audio"; MK = SFXA / "mixkit_sfx"
@@ -63,6 +71,15 @@ EVENTS = [
     (MK / "glitter.mp3", "12", 3.30, -8),          # the card appears above the dome
     (SFXA / "logo.mp3", "close", 1.45, -9),        # logo
 ]
+if CLEAN:   # actions that only the take audio used to carry (times measured on the picture, at authored speed)
+    VQ = SFXA / "vidiq"
+    EVENTS += [
+        (SFXA / "splat.mp3", "4", 1.84, -7),           # YouTube smacks into the window (motion stops at 1.86)
+        (SFXA / "paracaidas.mp3", "6", 0.70, -15),     # parachute canopy opens
+        (VQ / "soft_impact_heavy.wav", "6", 2.00, -12), # Instagram bumps the glass dome
+        (SFXA / "whoosh.mp3", "6", 2.60, -16),         # slides off the side of the dome
+        (VQ / "soft_impact_heavy.wav", "8", 3.50, -7), # TikTok hits the ground (motion peak 3.50)
+    ]
 # music dips (shot, t0, t1, dB): hits read through, "do not disturb" hush, the reveal breathes
 DUCKS = [("3", 0.0, 3.0, -6), ("4", 1.75, 2.35, -6), ("6", 1.85, 2.40, -5), ("8", 3.4, 4.0, -5), ("10", 0.0, 1.4, -2)]
 # outside shots faster (client feedback); rescale every per-shot time that was authored at the old speed
@@ -199,6 +216,8 @@ def main(vin, vout):
     # --- the takes: their own per-cut music removed, foley kept, levelled by role ----------------------
     log = []
     for (name, src, a, d_src, place, role, walking, speed), d, t0 in zip(SHOTS, durs, bounds):
+        if CLEAN:
+            continue
         tail = TAILS.get(name, TAIL)
         y = gain_to(load(O / f"{src}.mp4", a, d_src + tail * speed), TARGET[role] + TRIM.get(name, 0.0))  # level, then strip its music
         if speed != 1.0:
@@ -228,7 +247,7 @@ def main(vin, vout):
     edb = 20 * np.log10(e); ref = np.median(edb[edb > -60])
     g = np.clip(0.6 * (ref - edb), -6, 6); g[edb < -60] = 0
     sm = int(0.3 * SR); g = np.convolve(g, np.ones(sm) / sm, "same")
-    take *= 10 ** (g / 20)
+    take *= 10 ** (g / 20) if not CLEAN else 1.0
     starts = {sh[0]: t for sh, t in zip(SHOTS, bounds)}; starts["close"] = bounds[-2]
     # music ducks, smoothed
     dk = np.zeros(N)
@@ -272,8 +291,10 @@ def main(vin, vout):
             if a - b > 3: gk[k - 1] -= (a - b - 3)
             elif b - a > 3: gk[k] -= (b - a - 3)
     for k in range(len(gk)):
-        ceil[int(bounds[k] * SR):int(bounds[k + 1] * SR)] = max(gk[k], -10)
+        ceil[int(bounds[k] * SR):int(bounds[k + 1] * SR)] = max(gk[k], -10) if not CLEAN else 0.0
     sm = int(0.4 * SR); ceil = np.convolve(ceil, np.ones(sm) / sm, "same"); mus *= 10 ** (ceil / 20)
+    if NOMUSIC:
+        mus[:] = 0.0
     mix = take + foley + bed + mus + sfx
     if len(sys.argv) > 3:   # optional: dump stems for analysis
         np.savez_compressed(sys.argv[3], take=take.astype(np.float32), foley=foley.astype(np.float32),
