@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juan Valdez × loomlock · Dubai v2</title>
+<meta name="claude:search" content="An Instagram content plan for a coffee tasting: three Reel storyboards with camera moves, sound and on-screen text for every shot, a playable draft video for each Reel and a shot list grouped by setup, plus three designed feed posts with captions to copy. Brand-blue and coffee-red pages built around real key card art. Also called a social media brief, storyboard, animatic or content deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, café-table calm. The feed is the rival, never people.
+   IDEA: a director's tasting kit: the real collab keys, a storyboard you can play like an animatic, finished feed posts.
+   PICTURE: the art team's keys fanned on brand blue; storyboard frames with camera marks; 4:5 posts in a feed frame.
+   COLOUR and TYPE: loomlock blue #303BB1 leads, Juan Valdez red #C8102E and cream #FBF4E6 on collab surfaces, yellow #FDEE21 accent only; Montserrat, max 800.
+   LAYOUT: blue hero, a band per Reel (player + timeline + shot strip), setup list, posts, changes, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#F5F3EE,#12142E);--card:light-dark(#FFFFFF,#1C1F45);--ink:light-dark(#1A1B3A,#EEEEF8);--soft:light-dark(#4D4F6E,#B8BADB);--line:light-dark(#E2DFD7,#2E3263);--blue:#303BB1;--red:#C8102E;--cream:#FBF4E6;--coffee:#3A1F1A;--yel:#FDEE21;--lk:light-dark(#303BB1,#A9B0F5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;font-weight:500;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:800}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.kick{font-size:14px;font-weight:700;color:var(--lk);margin:0}
+.scroll{overflow-x:auto}html{scroll-padding-top:20px}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:url(assets/pattern-cream.png) center/1100px auto repeat;opacity:.07;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.logos{display:flex;align-items:center;gap:16px;margin-bottom:26px}.logos img{height:34px;width:auto}.logos span{font-weight:700;font-size:20px;opacity:.8}
+.hero h1{font-size:clamp(34px,5vw,58px);margin:0 0 18px}
+.hero p{max-width:58ch;color:#E3E6FF;font-size:17px;margin:0 0 14px}
+.hero .line{font-weight:800;font-size:clamp(22px,2.6vw,30px);color:var(--yel);margin:8px 0 24px;max-width:none}
+.nav{display:flex;flex-wrap:wrap;gap:10px}.nav a{color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:9px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{background:#fff;color:var(--blue)}
+.hero .status{font-size:13px;color:#C9CEFF;margin-top:22px}
+.fan{position:relative;aspect-ratio:1/.92;margin-bottom:34px}
+.fan figure{position:absolute;margin:0;width:62%;border-radius:4.5%/7%;overflow:hidden;box-shadow:0 18px 40px rgba(8,10,60,.45)}
+.fan img{display:block;width:100%;height:auto}
+.fan .k1{left:0;top:10%;transform:rotate(-9deg)}.fan .k2{right:0;top:2%;transform:rotate(7deg)}.fan .k3{left:19%;bottom:0;transform:rotate(-1deg)}
+.fan figcaption{position:absolute;left:0;right:0;text-align:right;bottom:-34px;font-size:12px;color:#C9CEFF}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fan{max-width:520px}}
+</style>
+<header class="band hero">
+<div class="wrap">
+<div>
+<div class="logos"><img src="assets/loomlock-logo-white.png" alt="loomlock"><span aria-hidden="true">×</span><img src="assets/jv-word-white.png" alt="Juan Valdez"></div>
+<h1>A coffee tasting in Dubai, with Juan Valdez and loomlock</h1>
+<p>Three Reels and three feed posts for a small, curated tasting. Guests scan the loomlock experience key when they arrive, the feed locks, and the coffee gets their full attention.</p>
+<p class="line">The feed can wait. Your coffee won’t.</p>
+<nav class="nav" aria-label="Sections"><a href="#reel-1">Reel 1</a><a href="#reel-2">Reel 2</a><a href="#reel-3">Reel 3</a><a href="#setups">Shot list</a><a href="#posts">Posts</a><a href="#changes">What changed</a></nav>
+<p class="status">Draft v2 · 7 Dec 2026 · made with Claude from the art team’s key designs. Nothing here is approved by Juan Valdez yet.</p>
+</div>
+<div class="fan" role="img" aria-label="The Juan Valdez collab keys: Locky riding a mule with a coffee basket, the coffee pattern front, and the shared back with the scan icon">
+<figure class="k3"><img src="assets/key-back.jpg" alt=""></figure>
+<figure class="k2"><img src="assets/key-pattern-front.jpg" alt=""></figure>
+<figure class="k1"><img src="assets/key-mule-front.jpg" alt=""></figure>
+<figcaption>Key art: 19 Nov clean-ups, stand-ins until the art team’s final files</figcaption>
+</div>
+</div>
+</header>
+
+<style>
+.reel{border-bottom:1px solid var(--line)}
+.rtop{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-bottom:28px}
+@media(max-width:760px){.rtop{grid-template-columns:minmax(0,1fr)}.player{max-width:300px;order:2}.aud{display:none}.track div small{display:none}}
+.rtop h2{font-size:clamp(28px,3.6vw,44px);margin:6px 0 10px}
+.sum{color:var(--soft);margin:0 0 16px;max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.chips span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700}
+.player{display:flex;flex-direction:column;gap:10px}
+.stage{position:relative;aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:#111;border:6px solid #15163A;box-shadow:0 20px 40px rgba(20,22,70,.25)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage .ov{font-size:17px;bottom:56px}
+.stage .bar{position:absolute;left:12px;right:12px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.stage .bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.stage .now{position:absolute;right:12px;top:12px;font:700 12px Montserrat;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+.stage .playbig{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--blue);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.stage .playbig[hidden]{display:none}
+.pctl{display:flex;gap:8px;align-items:center}.pctl .btn{white-space:nowrap}
+.pctl span{font-size:13px;font-weight:700;color:var(--soft);margin-left:auto}
+.tl{margin:0 0 6px}
+.tl h3{font-size:15px;margin:0 0 8px}
+.track{display:flex;gap:3px;height:46px;border-radius:10px;overflow:hidden;position:relative}
+.track div{flex:var(--d) 1 0;display:flex;flex-direction:column;justify-content:center;padding:0 8px;color:#fff;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;cursor:pointer;border:0}
+.track div small{font-weight:600;opacity:.85}
+.track .on{box-shadow:inset 0 -5px 0 var(--yel)}
+.s-ai{background:#5A63C9}.s-stock{background:#8A5A3B}.s-real{background:var(--red)}.s-gfx{background:#2A2F7A}.s-end{background:var(--blue)}
+.aud{display:flex;gap:3px;margin-top:3px}
+.aud div{flex:var(--d) 1 0;font-size:11.5px;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 7px;line-height:1.3;overflow:hidden}
+.beat{position:absolute;top:0;bottom:0;width:3px;background:var(--yel);left:var(--at)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:18px;padding-bottom:10px;scroll-snap-type:x mandatory}
+.shot{scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.shot.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.frame{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.tc{position:absolute;top:8px;left:8px;font:700 12px Montserrat;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px}
+.src{position:absolute;top:8px;right:8px;font:700 11px Montserrat;color:#fff;padding:3px 7px;border-radius:6px}
+.src.s-real{color:#fff}
+.ov{position:absolute;left:10px;right:10px;bottom:14px;text-align:center;font:800 15px/1.2 Montserrat;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.ov:empty{display:none}
+.sh{font-size:14px;font-weight:800;margin:2px 2px 0}
+dl.spec{margin:0 2px;font-size:13.5px;line-height:1.42}
+dl.spec dt{font-weight:800;color:var(--lk);font-size:12.5px;margin-top:6px}dl.spec dd{margin:0;color:var(--soft)}
+dl.spec dd b{color:var(--ink)}
+.brief{margin:2px;font-size:13px;line-height:1.45;color:var(--soft);background:var(--bg);border-radius:10px;padding:8px 10px}
+.brief b{color:var(--ink)}
+.cmk{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--soft);cursor:pointer;margin-left:auto}
+.cmk input{width:20px;height:20px;accent-color:var(--blue)}
+.strip-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}.strip-h h3{font-size:18px}
+</style>
+<main id="reels"></main>
+
+<style>
+#setups{border-bottom:1px solid var(--line)}
+#setups h2{font-size:clamp(28px,3.6vw,44px);margin:6px 0 10px}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:1000px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.setup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.setup h3{font-size:18px;display:flex;align-items:center;gap:10px}.setup h3 i{width:14px;height:14px;border-radius:4px;flex:none}
+.setup p{margin:0;font-size:14px;color:var(--soft)}
+.setup ul{margin:0;padding-left:18px;font-size:14px}.setup li{margin:2px 0}
+.setup .need{font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+</style>
+<section class="band" id="setups">
+<div class="wrap">
+<p class="kick">Shot list by setup</p>
+<h2>Four setups make all three Reels</h2>
+<p class="sum">Shots are grouped by how they get made, not by Reel, so each setup happens once. Label every clip with its Reel and shot number, for example R2-S3.</p>
+<div class="sgrid" id="sgrid"></div>
+</div>
+</section>
+
+<style>
+#posts h2{font-size:clamp(28px,3.6vw,44px);margin:6px 0 8px}
+.lead{color:var(--soft);max-width:68ch;margin:0 0 28px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start}
+@media(max-width:1000px){.pgrid{grid-template-columns:minmax(0,1fr)}.pcard{max-width:500px}}
+.pcard{display:flex;flex-direction:column;gap:12px}
+.pcard>h3{font-size:21px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(20,22,70,.10)}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.phead img{width:34px;height:34px;border-radius:50%}
+.phead b{font-size:14px;display:block;line-height:1.2}.phead small{font-size:12px;color:var(--soft)}
+.ig{aspect-ratio:4/5;position:relative;overflow:hidden}
+.ig svg{display:block;width:100%;height:100%}
+.pfoot{padding:10px 14px 14px}
+.cap{font-size:14px;color:var(--soft);white-space:pre-line;margin:0}
+.cap b{color:var(--ink)}
+.btn{min-height:44px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:inherit;font:700 15px Montserrat;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root[data-theme=dark] .btn{border-color:#A9B0F5}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:#A9B0F5}}
+.btn:hover{background:var(--blue);color:#fff}
+.btn.solid{background:var(--blue);color:#fff}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.car>.ig{flex:0 0 100%;scroll-snap-align:start}
+.dots{display:flex;justify-content:center;gap:5px;padding:8px 0 0}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue)}
+.cnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cnav span{font-weight:700;font-size:14px;color:var(--soft)}
+</style>
+<section class="band" id="posts">
+<div class="wrap">
+<p class="kick">Feed posts · 4:5</p>
+<h2>Three posts: before, during and after the tasting</h2>
+<p class="lead">Each post is shown as it would sit in the feed, built from the art team’s key art and Locky drawing. Date and venue stay blank until they’re confirmed.</p>
+<div class="pgrid">
+
+<article class="pcard">
+<h3>Save the date</h3>
+<div class="post">
+<div class="phead"><img src="assets/avatar.png" alt=""><div><b>loomlock_</b><small>with Juan Valdez · Dubai</small></div></div>
+<div class="ig" style="background:#303BB1">
+<svg viewBox="0 0 400 500" role="img" aria-label="Save the date ticket with the Locky mule key for the Juan Valdez and loomlock coffee tasting in Dubai">
+<defs><clipPath id="kc"><rect x="48" y="88" width="304" height="199" rx="12"/></clipPath><filter id="tsh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0A0E50" flood-opacity=".45"/></filter></defs>
+<g opacity=".22"><image href="assets/pc-sun-cream.png" x="318" y="-26" width="104" height="102"/><image href="assets/pc-bean-cream.png" x="-14" y="400" width="44" height="52" transform="rotate(-20 8 426)"/><image href="assets/pc-bean-cream.png" x="372" y="300" width="40" height="48" transform="rotate(25 392 324)"/></g>
+<image href="assets/loomlock-logo-white.png" x="28" y="20" width="86" height="33"/>
+<image href="assets/jv-word-white.png" x="252" y="24" width="120" height="23"/>
+<g transform="translate(28 70)" filter="url(#tsh)"><path d="M0 14a14 14 0 0 1 14-14h316a14 14 0 0 1 14 14v204a14 14 0 0 0 0 28v150a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14V246a14 14 0 0 0 0-28z" fill="#FBF4E6"/></g>
+<path d="M50 302h300" stroke="#C8102E" stroke-width="2" stroke-dasharray="6 6"/>
+<image href="assets/key-mule-front.jpg" x="48" y="88" width="304" height="199" clip-path="url(#kc)" preserveAspectRatio="xMidYMid slice"/>
+<rect x="48" y="88" width="304" height="199" rx="12" fill="none" stroke="#C8102E" stroke-opacity=".18"/>
+<text x="50" y="334" font-family="Montserrat" font-size="14" font-weight="700" fill="#3A1F1A">Save the date</text>
+<text x="350" y="334" text-anchor="end" font-family="Montserrat" font-size="14" font-weight="700" fill="#C8102E">Dubai</text>
+<text x="50" y="378" font-family="Montserrat" font-size="38" font-weight="800" fill="#C8102E">Coffee tasting</text>
+<rect x="50" y="396" width="228" height="30" rx="15" fill="#303BB1"/><text x="164" y="416" text-anchor="middle" font-family="Montserrat" font-size="12.5" font-weight="700" fill="#fff">Scan in. The feed can wait.</text>
+<line x1="50" y1="448" x2="350" y2="448" stroke="#3A1F1A" stroke-opacity=".15"/>
+<text x="50" y="468" font-family="Montserrat" font-size="12" font-weight="700" fill="#6B5A55">Date ________</text><text x="350" y="468" text-anchor="end" font-family="Montserrat" font-size="12" font-weight="700" fill="#6B5A55">Venue ________</text>
+</svg></div>
+<div class="pfoot"><p class="cap" id="c1"><b>loomlock_</b> SAVE THE DATE ☕
+Juan Valdez × loomlock bring a coffee tasting to Dubai.
+Scan the loomlock key when you arrive and the feed locks until you scan out.
+Taste Colombia with the people at your table.
+📍 Venue · 🗓 Date: coming soon
+The feed can wait. Your coffee won’t.
+#loomlock #JuanValdez #CoffeeTasting #Dubai</p></div>
+</div>
+<button class="btn" data-copy="c1">Copy caption</button>
+</article>
+
+<article class="pcard">
+<h3>Carousel: how to taste coffee like a pro</h3>
+<div class="post">
+<div class="phead"><img src="assets/avatar.png" alt=""><div><b>loomlock_</b><small>with Juan Valdez · Dubai</small></div></div>
+<div class="car" id="car" tabindex="0" aria-label="Carousel slides, use the arrow keys"></div>
+<div class="dots" id="dots"></div>
+<div class="pfoot"><p class="cap" id="c2"><b>loomlock_</b> How to taste coffee like a pro ☕ Save this for the tasting.
+Look. Smell. Sip. Find the notes. Feel the body.
+And before all that, step 0: scan in. The best notes are the ones you’re there for.
+Juan Valdez × loomlock · Coffee tasting · Dubai
+#loomlock #JuanValdez #CoffeeTasting #CoffeeLovers #Dubai</p></div>
+</div>
+<div class="cnav"><button class="btn" id="prev" aria-label="Previous slide">←</button><span id="cnum">Slide 1 · 7 slides</span><button class="btn" id="next" aria-label="Next slide">→</button></div>
+<button class="btn" data-copy="c2">Copy caption</button>
+</article>
+
+<article class="pcard">
+<h3>Quote card / recap cover</h3>
+<div class="post">
+<div class="phead"><img src="assets/avatar.png" alt=""><div><b>loomlock_</b><small>with Juan Valdez · Dubai</small></div></div>
+<div class="ig" style="background:#C8102E">
+<svg viewBox="0 0 400 500" role="img" aria-label="Quote card on Juan Valdez red: the best notes aren't in your feed, with the art team's drawing of Locky leading a coffee mule">
+<g opacity=".16"><image href="assets/pc-mountains-cream.png" x="150" y="226" width="250" height="73"/><image href="assets/pc-sun-cream.png" x="318" y="64" width="70" height="69"/></g>
+<image href="assets/loomlock-logo-cream.png" x="28" y="26" width="86" height="33"/>
+<image href="assets/jv-word-cream.png" x="252" y="30" width="120" height="23"/>
+<text font-family="Montserrat" font-size="46" font-weight="800" fill="#FBF4E6" letter-spacing="-.5"><tspan x="28" y="124">The best</tspan><tspan x="28" y="174">notes aren’t</tspan><tspan x="28" y="224">in your feed.</tspan></text>
+<image href="assets/donkey-cream.png" x="24" y="262" width="352" height="209"/>
+<text x="200" y="490" text-anchor="middle" font-family="Montserrat" font-size="11.5" font-weight="700" fill="#FBF4E6" opacity=".85">Coffee tasting · Dubai</text>
+</svg></div>
+<div class="pfoot"><p class="cap" id="c3"><b>loomlock_</b> The best notes aren’t in your feed. ☕
+Thank you for tasting with us, scanned in and fully there.
+Juan Valdez × loomlock · Dubai
+The feed can wait. Your coffee won’t.
+#loomlock #JuanValdez #CoffeeTasting #Dubai</p></div>
+</div>
+<button class="btn" data-copy="c3">Copy caption</button>
+</article>
+
+</div>
+</div>
+</section>
+
+<style>
+#changes{border-top:1px solid var(--line)}
+#changes h2{font-size:clamp(28px,3.6vw,44px);margin:6px 0 22px}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 40px}
+@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.cg{border-top:3px solid var(--blue);padding-top:12px}
+.cg h3{font-size:18px;margin-bottom:6px}.cg ul{margin:0;padding-left:20px;color:var(--soft)}.cg li{margin:4px 0}
+.cg b{color:var(--ink)}
+</style>
+<section class="band" id="changes">
+<div class="wrap">
+<p class="kick">From v1 to v2</p>
+<h2>What changed, and why</h2>
+<div class="cgrid">
+<div class="cg"><h3>Real art, no stand-in drawings</h3><ul>
+<li>The drawn blue key is gone. The page uses the art team’s Juan Valdez keys (Locky on the mule, the coffee pattern, the shared back).</li>
+<li>The carousel and posts use pieces of the key’s own coffee pattern: the cup, flower, beans, sack and branch.</li>
+<li>The scan icon is the official key-back file, never redrawn.</li></ul></div>
+<div class="cg"><h3>Storyboards you can shoot from</h3><ul>
+<li>Every shot now has its camera move, sound and on-screen text, with camera marks drawn on the frame.</li>
+<li>Each Reel has a timeline coloured by source and a draft video you can play.</li>
+<li>A shot list groups all 18 shots into four setups.</li></ul></div>
+<div class="cg"><h3>Brand basics</h3><ul>
+<li>Brand blue is now <b>#303BB1</b> (v1 used #4447D6) and the type is <b>Montserrat</b>.</li>
+<li>Juan Valdez red and cream sit on collab surfaces. Yellow #FDEE21 is used only as an accent.</li>
+<li><b>loomlock</b> is lowercase everywhere, hashtags included.</li></ul></div>
+<div class="cg"><h3>Words</h3><ul>
+<li>v1’s promise of leaving phones behind is out. The rival is the feed, so the posts say “scan in” and “the feed locks”.</li>
+<li>“Live now, post later.” isn’t an approved line. It’s replaced by the collab’s working line, “The feed can wait. Your coffee won’t.”</li>
+<li>Reel 2 opens on “Still scrolling?”, which teases the habit, not the person.</li></ul></div>
+<div class="cg"><h3>How the key works on screen</h3><ul>
+<li>The experience key stays at the venue on a desk stand or counter puck. Guests don’t lock their phone with a key of their own.</li>
+<li>Key shots come from real photos or footage of the key. An image model would redraw Locky, and AI-made Locky is never allowed.</li>
+<li>A scan shot shows the phone facing the camera with a real app screen, and the key touching its back near the top.</li></ul></div>
+<div class="cg"><h3>For the UAE</h3><ul>
+<li>No raffles or draws. The experience is for ages 13 and up.</li></ul></div>
+</div>
+</div>
+</section>
+
+<style>
+.notes{background:var(--blue);color:#fff}
+.notes .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.notes .wrap{grid-template-columns:minmax(0,1fr)}}
+.notes h3{font-size:20px;margin-bottom:8px}.notes p,.notes li{margin:0;color:#DDE1FF;font-size:15px}.notes ul{margin:0;padding-left:18px}.notes li{margin:3px 0}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:8px;border:2px solid #fff}
+</style>
+<footer class="band notes">
+<div class="wrap">
+<div><h3>Design rules</h3><p><span class="sw" style="background:#303BB1"></span>loomlock blue leads<br><span class="sw" style="background:#C8102E"></span>Juan Valdez red on collab surfaces<br><span class="sw" style="background:#FBF4E6"></span>Cream for tickets and key art<br><span class="sw" style="background:#FDEE21"></span>Yellow only as an accent<br>Montserrat, no heavier than 800</p></div>
+<div><h3>Production</h3><p>Nothing is filmed at the tasting. Scenery comes from AI clips and free stock (Mixkit and Coverr in the drafts, warm natural light). Every shot with the key uses a real photo or real footage of it. The notification pile-up in Reel 3 is a motion graphic made in the edit.</p></div>
+<div><h3>Still to confirm</h3><ul>
+<li>The tasting’s date, venue and guest list.</li>
+<li>Juan Valdez’s yes on its logo, the key art and the line.</li>
+<li>The art team’s final key files. These are the 19 Nov clean-ups.</li>
+<li>Whether “The feed can wait. Your coffee won’t.” stays as the line.</li></ul></div>
+</div>
+</footer>
+
+<script>
+{
+const B='#303BB1',B2='#4652C4';
+const SRC={ai:['AI clip','s-ai'],stock:['Stock','s-stock'],real:['Real key','s-real'],gfx:['Motion graphic','s-gfx'],end:['End card','s-end']};
+const logos='<image href="assets/loomlock-logo-white.png" x="40" y="96" width="100" height="38"/><text x="90" y="156" text-anchor="middle" font-family="Montserrat" font-size="16" font-weight="700" fill="#fff" opacity=".8">×</text><image href="assets/jv-word-white.png" x="30" y="166" width="120" height="23"/>';
+const end=`<rect width="180" height="320" fill="${B}"/><g opacity=".2"><image href="assets/pc-sun-cream.png" x="128" y="18" width="40" height="39"/><image href="assets/pc-bean-cream.png" x="14" y="284" width="20" height="24"/></g>${logos}<text x="90" y="226" text-anchor="middle" font-family="Montserrat" font-size="15" font-weight="800" fill="#FDEE21">The feed can wait.</text><text x="90" y="246" text-anchor="middle" font-family="Montserrat" font-size="15" font-weight="800" fill="#FDEE21">Your coffee won’t.</text><text x="90" y="276" text-anchor="middle" font-family="Montserrat" font-size="10" font-weight="700" fill="#DDE1FF">Coffee tasting · Dubai</text>`;
+const cup=(x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/120})"><ellipse cx="60" cy="80" rx="54" ry="9" fill="#000" opacity=".18"/><ellipse cx="60" cy="74" rx="52" ry="10" fill="#E9E4DC"/><path d="M98 30c14-2 16 22 0 24" fill="none" stroke="#D9D2C7" stroke-width="7"/><path d="M22 22h76l-6 38c-2 9-12 14-32 14s-30-5-32-14z" fill="#F4F0EA"/><path d="M30 28c2 14 4 26 10 34" stroke="#fff" stroke-width="3" opacity=".8" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="22" rx="38" ry="8" fill="#fff"/><ellipse cx="60" cy="23" rx="33" ry="6" fill="#3B2418"/><ellipse cx="50" cy="21.5" rx="10" ry="1.6" fill="#C99B76" opacity=".55"/></g>`;
+const steam=(x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/60})" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"><path d="M18 68c-8-10 8-16 0-28s6-18 2-30"/><path d="M32 68c-8-12 10-18 0-32s8-20 2-32"/><path d="M46 68c-7-9 7-14 0-24s5-14 2-24"/></g>`;
+const sky=y=>`<g transform="translate(0 ${y})" fill="#1F2150"><rect y="40" width="16" height="80"/><rect x="18" y="26" width="14" height="94"/><rect x="34" y="50" width="12" height="70"/><path d="M84 120V48l4-6V20l2-4V0l2 16 2 4v22l4 6v72z"/><rect x="104" y="44" width="14" height="76"/><path d="M120 120V30l12-8v98z"/><rect x="136" y="52" width="16" height="68"/><rect x="154" y="36" width="12" height="84"/><rect x="168" y="60" width="12" height="60"/></g><g transform="translate(0 ${y})" fill="#FFD98A" opacity=".8"><rect x="22" y="40" width="2" height="3"/><rect x="26" y="60" width="2" height="3"/><rect x="108" y="56" width="2" height="3"/><rect x="140" y="70" width="2" height="3"/><rect x="158" y="50" width="2" height="3"/></g>`;
+const phone=(x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/54})"><rect x="2" y="2" width="50" height="96" rx="9" fill="#111226"/><rect x="6" y="9" width="42" height="82" rx="5" fill="#2B2D60"/></g>`;
+const person=(x,y,c)=>`<g transform="translate(${x} ${y})" fill="${c}"><circle cx="28" cy="22" r="13"/><path d="M6 112V66c0-17 9-26 22-26s22 9 22 26v46z"/></g>`;
+const defs='<defs><radialGradient id="gw"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7B0" stop-opacity="0"/></radialGradient><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F3AA8"/><stop offset=".55" stop-color="#E98A5B"/><stop offset="1" stop-color="#FFC979"/></linearGradient><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E76E0"/><stop offset=".55" stop-color="#F2A06B"/><stop offset="1" stop-color="#FBD38A"/></linearGradient><linearGradient id="vig" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>';
+const S={
+mtn:`<rect width="180" height="320" fill="url(#dawn)"/><circle cx="120" cy="120" r="26" fill="#FFE7B0"/><circle cx="120" cy="120" r="60" fill="url(#gw)"/><path d="M0 170 50 120l30 26 40-44 60 60v158H0z" fill="#6E8FA0"/><path d="M0 200 40 160l40 30 46-40 54 46v124H0z" fill="#3F8A5F"/><path d="M0 238c40-30 80-34 180-14v96H0z" fill="#2E6B4F"/><g stroke="#5BA46E" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9" fill="none"><path d="M-4 262c60-24 120-26 190-10"/><path d="M-4 284c60-22 120-24 190-8"/><path d="M-4 306c60-20 120-22 190-6"/></g><g fill="#fff" opacity=".45"><ellipse cx="50" cy="196" rx="60" ry="8"/><ellipse cx="140" cy="214" rx="50" ry="6"/></g>`,
+cherry:'<rect width="180" height="320" fill="#24553F"/><circle cx="40" cy="40" r="80" fill="#3C7A55" opacity=".5"/><path d="M-10 110C50 120 90 140 190 120" stroke="#6B4A2E" stroke-width="7" fill="none"/><g fill="#4E9A62"><path d="M40 112c-20-30 10-50 40-40-6 26-20 38-40 40z"/><path d="M120 128c10-34 46-36 60-20-18 20-36 26-60 20z"/><path d="M84 132c-6 30 10 48 34 52 0-28-12-44-34-52z"/></g><circle cx="74" cy="150" r="13" fill="#C2281E"/><circle cx="96" cy="160" r="13" fill="#A61E17"/><circle cx="82" cy="174" r="13" fill="#D63A2B"/><circle cx="104" cy="182" r="12" fill="#B02218"/><g fill="#fff" opacity=".55"><circle cx="70" cy="145" r="3"/><circle cx="92" cy="155" r="3"/><circle cx="78" cy="169" r="3"/></g><path d="M150 320c-6-40-10-70 0-110 8-8 18-6 20 4l4 60" fill="#C98E6B"/><path d="M126 230c10-10 26-10 30 0l6 40" fill="none" stroke="#B57A57" stroke-width="12" stroke-linecap="round"/>',
+drop:`<rect width="180" height="320" fill="#1E1410"/><circle cx="90" cy="230" r="90" fill="url(#gw)" opacity=".25"/><g transform="rotate(-25 90 90)"><ellipse cx="90" cy="90" rx="13" ry="18" fill="#6B3F25"/><path d="M90 74c-6 10 6 22 0 32" stroke="#2A170D" stroke-width="3" fill="none"/></g><g stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M90 40v18"/><path d="M76 46v10"/><path d="M104 46v10"/></g><g fill="#3B2418"><circle cx="64" cy="196" r="4"/><circle cx="118" cy="190" r="3.5"/><circle cx="104" cy="178" r="3"/></g>${cup(15,190,150)}`,
+city:`<rect width="180" height="320" fill="url(#dusk)"/><circle cx="120" cy="140" r="22" fill="#FFE7B0"/><circle cx="120" cy="140" r="64" fill="url(#gw)"/>${sky(120)}<g fill="#26284F"><rect width="180" height="10"/><rect width="10" height="250"/><rect x="170" width="10" height="250"/><rect x="86" width="8" height="250"/></g><rect y="240" width="180" height="80" fill="#5B3A28"/><rect y="240" width="180" height="5" fill="#7A4E36"/>${steam(62,164,50)}${cup(40,214,100)}`,
+stand:`<rect width="180" height="320" fill="#5B3A28"/><rect width="180" height="196" fill="#3D2A20"/><circle cx="60" cy="90" r="80" fill="url(#gw)" opacity=".35"/><path d="M30 206l8-36h104l8 36z" fill="#2A1C15"/><g transform="translate(40 92) rotate(-4)"><rect x="-2" y="-2" width="104" height="70" rx="6" fill="#000" opacity=".25"/><image href="assets/key-mule-front.jpg" width="100" height="66" preserveAspectRatio="xMidYMid slice"/></g>${steam(108,150,40)}${cup(96,196,80)}`,
+cafe:`<rect width="180" height="320" fill="#3A3B5C"/><rect width="180" height="120" fill="#46476E"/><g fill="#FFD98A" opacity=".35"><circle cx="30" cy="30" r="6"/><circle cx="90" cy="22" r="6"/><circle cx="150" cy="30" r="6"/></g>${person(6,112,'#20213D')}${person(62,104,'#20213D')}${person(118,112,'#20213D')}<g fill="#9FB6FF" opacity=".55"><ellipse cx="34" cy="138" rx="14" ry="8"/><ellipse cx="90" cy="130" rx="14" ry="8"/><ellipse cx="146" cy="138" rx="14" ry="8"/></g><g fill="#DCE5FF"><rect x="26" y="168" width="16" height="10" rx="2"/><rect x="82" y="160" width="16" height="10" rx="2"/><rect x="138" y="168" width="16" height="10" rx="2"/></g><rect y="214" width="180" height="106" fill="#6B4A36"/>${cup(20,232,56)}${cup(104,240,56)}`,
+cold:`<rect width="180" height="320" fill="#5B4636"/><rect y="210" width="180" height="110" fill="#3E2E24"/><g opacity=".3">${steam(58,96,64)}</g>${cup(10,160,160)}<g fill="#BFD7FF" opacity=".7"><circle cx="150" cy="60" r="2"/><circle cx="34" cy="90" r="1.5"/></g>`,
+puck:`<rect width="180" height="320" fill="#8A5A3B"/><g stroke="#7A4E33" stroke-width="2"><path d="M0 70h180"/><path d="M0 150h180"/></g><ellipse cx="90" cy="214" rx="66" ry="16" fill="#2A1C15"/><rect x="24" y="196" width="132" height="18" fill="#2A1C15"/><ellipse cx="90" cy="196" rx="66" ry="16" fill="#3B2A20"/><path d="M60 194l8-62h44l8 62z" fill="#2A1C15" opacity=".6"/><g transform="translate(46 70) rotate(3)"><rect x="-2" y="-2" width="92" height="62" rx="5" fill="#000" opacity=".25"/><image href="assets/key-back.jpg" width="88" height="58" preserveAspectRatio="xMidYMid slice"/></g><g transform="translate(70 252) rotate(12)"><rect width="54" height="98" rx="10" fill="#111226"/></g>`,
+toast:`<rect width="180" height="320" fill="#C98A3B"/><circle cx="90" cy="130" r="90" fill="url(#gw)" opacity=".7"/>${person(-4,184,'#8A5525')}${person(128,184,'#8A5525')}<g transform="rotate(-18 56 143)">${cup(12,110,88)}</g><g transform="rotate(18 124 143)">${cup(80,110,88)}</g><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M90 78V62"/><path d="M72 84l-8-12"/><path d="M108 84l8-12"/></g>`,
+smell:`<rect width="180" height="320" fill="#7A2E22"/><circle cx="60" cy="160" r="90" fill="url(#gw)" opacity=".25"/><path d="M180 60c-40 0-70 20-74 58-2 14-14 18-14 26 0 6 8 6 10 10-4 6 4 10 2 16 6 4 2 12 8 16 18 10 40 4 68 6z" fill="#E7B38F"/><path d="M128 112c6 3 12 3 16 0" stroke="#5B2A1A" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M118 172c6 2 10 0 12-4" stroke="#B5523A" stroke-width="3" fill="none" stroke-linecap="round"/>${steam(40,110,64)}${cup(0,200,120)}`,
+notif:`<rect width="180" height="320" fill="${B}"/><circle cx="90" cy="150" r="84" fill="${B2}"/>${phone(52,96,76)}<g><rect x="14" y="70" width="84" height="22" rx="11" fill="#fff"/><circle cx="26" cy="81" r="5" fill="#F96A78"/><rect x="36" y="78" width="50" height="5" rx="2" fill="#1A1B3A" opacity=".5"/></g><g><rect x="84" y="104" width="84" height="22" rx="11" fill="#fff"/><circle cx="96" cy="115" r="5" fill="#F96A78"/><rect x="106" y="112" width="50" height="5" rx="2" fill="#1A1B3A" opacity=".5"/></g><g><rect x="20" y="138" width="84" height="22" rx="11" fill="#fff"/><circle cx="32" cy="149" r="5" fill="#F96A78"/><rect x="42" y="146" width="50" height="5" rx="2" fill="#1A1B3A" opacity=".5"/></g><image href="assets/scan-white.png" x="74" y="214" width="32" height="56"/>`,
+pour:`<rect width="180" height="320" fill="#3B2A20"/><circle cx="120" cy="120" r="70" fill="url(#gw)" opacity=".2"/><path d="M14 60h62v40a22 22 0 0 1-22 22H36a22 22 0 0 1-22-22z" fill="#CFC6BA"/><path d="M14 60h62" stroke="#fff" stroke-width="4"/><path d="M76 74c20-6 34-4 46 10" stroke="#CFC6BA" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 86c2 30 0 60-2 84" stroke="#C9A27A" stroke-width="3" fill="none" opacity=".9"/><path d="M84 160h70l-18 38h-34z" fill="#E9E4DC"/><path d="M90 160h58" stroke="#fff" stroke-width="3"/>${cup(54,196,128)}`,
+glow2:`<rect width="180" height="320" fill="#120C09"/><circle cx="110" cy="110" r="110" fill="url(#gw)" opacity=".8"/>${steam(40,40,100)}${cup(20,180,140)}`,
+hands:`<rect width="180" height="320" fill="#C98A3B"/><rect y="250" width="180" height="70" fill="#8A5525"/>${steam(62,50,56)}${cup(30,110,120)}<path d="M0 240c20-60 40-76 62-70 14 4 12 22 4 34l-24 40z" fill="#E7B38F"/><path d="M180 240c-20-60-40-76-62-70-14 4-12 22-4 34l24 40z" fill="#D9A07A"/><g stroke="#B5795A" stroke-width="3" stroke-linecap="round" fill="none"><path d="M44 186l10 6"/><path d="M136 186l-10 6"/></g>`,
+table:`<rect width="180" height="320" fill="url(#dusk)"/>${sky(100)}<rect y="200" width="180" height="120" fill="#F1ECE4"/><rect y="200" width="180" height="8" fill="#DCD3C6"/>${cup(4,210,60)}${cup(60,222,60)}${cup(116,210,60)}<g fill="#3B2418"><ellipse cx="40" cy="290" rx="16" ry="6"/><ellipse cx="90" cy="298" rx="16" ry="6"/><ellipse cx="140" cy="290" rx="16" ry="6"/></g>`,
+end
+};
+/* camera marks: dashed end/start frame + arrows, drawn over the scene */
+const ar=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=7;return `<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}l${(-h*Math.cos(a-.5)).toFixed(1)} ${(-h*Math.sin(a-.5)).toFixed(1)}M${x2} ${y2}l${(-h*Math.cos(a+.5)).toFixed(1)} ${(-h*Math.sin(a+.5)).toFixed(1)}"/>`};
+const M={
+push:`<rect x="34" y="62" width="112" height="196" rx="4" stroke-dasharray="6 5"/>${ar(10,22,30,58)}${ar(170,22,150,58)}${ar(10,298,30,262)}${ar(170,298,150,262)}`,
+pull:`<rect x="34" y="62" width="112" height="196" rx="4" stroke-dasharray="6 5"/>${ar(30,58,10,22)}${ar(150,58,170,22)}${ar(30,262,10,298)}${ar(150,262,170,298)}`,
+pan:`${ar(40,46,140,46)}`,
+tilt:`${ar(162,240,162,80)}`,
+fall:`${ar(150,40,150,170)}`,
+hold:''
+};
+const MV={push:[[1,0,0],[1.14,0,0]],pull:[[1.2,0,0],[1,0,0]],pan:[[1.12,5,0],[1.12,-5,0]],tilt:[[1.12,0,5],[1.12,0,-5]],fall:[[1.04,0,-2],[1.1,0,2]],hold:[[1.03,0,0],[1.05,0,0]]};
+const R=[
+{id:'reel-1',n:'Reel 1',t:'From the farm to a table in Dubai',sum:'Coffee travels from the Colombian mountains to a cup in Dubai, then a guest scans in at the venue.',chips:['AI scenery + one real key shot','9:16 · 16 s','Music: warm acoustic or lo-fi'],shots:[
+{sc:'mtn',t:'0:00–0:03',d:3,txt:'From the Colombian mountains…',size:'Aerial',vis:'Misty coffee mountains at sunrise.',cam:['push','Drone pushes forward over the ridge'],aud:'[Music] Acoustic guitar fades in. [SFX] Wind, birds.',src:'ai',brief:'Cinematic aerial drone shot over lush Colombian coffee farm mountains at sunrise, morning mist, golden light, slow forward move, vertical 9:16.'},
+{sc:'cherry',t:'0:03–0:06',d:3,txt:'',size:'Close-up',vis:'Hands pick ripe red coffee cherries from the branch.',cam:['hold','Locked off, shallow focus'],aud:'[SFX] Leaves rustle, cherries snap off.',src:'ai',brief:'Close-up of hands picking ripe red coffee cherries from a branch, soft natural light, shallow depth of field, static camera, vertical.'},
+{sc:'drop',t:'0:06–0:09',d:3,txt:'…to a table in Dubai.',size:'Macro',vis:'A roasted bean falls in slow motion into black coffee.',cam:['fall','Locked off, 120 fps feel; bean drops through frame'],aud:'[SFX] One slowed-down plop. Music dips.',src:'ai',brief:'Macro slow motion of a roasted coffee bean dropping into a cup of black coffee, small splash, dark moody background, vertical.'},
+{sc:'city',t:'0:09–0:12',d:3,txt:'',size:'Pull back',vis:'From the cup out to a window with the Dubai skyline at golden hour.',cam:['pull','Slow pull back from the cup to the window'],aud:'[SFX] Soft city hum through glass.',src:'ai',brief:'Camera pulls back from a coffee cup on a table by a large window with the Dubai skyline at golden hour, elegant, vertical.'},
+{sc:'stand',t:'0:12–0:14',d:2,txt:'One scan. The feed can wait.',size:'Product',vis:'The Juan Valdez experience key on a desk stand beside a cup. A guest scans it.',cam:['push','Slow push in on the key'],aud:'[SFX] A soft tap as the phone meets the key.',src:'real',brief:'<b>Real key, not AI.</b> Photo or footage of the printed key. For the scan, the phone faces the camera with a real app screen and the key touches its back near the top.'},
+{sc:'end',t:'0:14–0:16',d:2,txt:'',size:'End card',vis:'Both logos, the line and “Coffee tasting · Dubai”.',cam:['hold','Static card'],aud:'[Music] Guitar resolves.',src:'end',brief:'loomlock blue ground, the line in yellow as the only accent. Add the date once it’s confirmed.'}]},
+{id:'reel-2',n:'Reel 2',t:'Still scrolling?',sum:'Friends at a café lose the moment to the feed, scan in at the counter, and get it back.',beat:5,chips:['Stock footage + text','9:16 · 14 s','Music: soft intro, beat drop at 0:05'],shots:[
+{sc:'cafe',t:'0:00–0:03',d:3,txt:'Still scrolling?',size:'Wide',vis:'Friends at a café table, each lost in their feed.',cam:['push','Slow push in across the table'],aud:'[Music] Soft pad. [SFX] Muffled café, scroll ticks.',src:'stock',brief:'<b>Stock:</b> “friends cafe using phones”'},
+{sc:'cold',t:'0:03–0:05',d:2,txt:'Your coffee’s getting cold.',size:'Close-up',vis:'An untouched cup, the steam fading out.',cam:['hold','Locked off'],aud:'[SFX] A clock ticks. Music thins out.',src:'stock',brief:'<b>Stock:</b> “coffee cup steam close up”'},
+{sc:'puck',t:'0:05–0:07',d:2,txt:'Scan in. The feed waits.',size:'Detail',vis:'The experience key on a counter puck. A hand scans it, then sets the phone face down.',cam:['tilt','Tilt down from the key to the phone landing'],aud:'[Music] Beat drops on the cut. [SFX] Phone set down.',src:'real',brief:'<b>Real key, not AI.</b> Film or photograph the printed key on its puck. Then stock: “phone face down table”.'},
+{sc:'toast',t:'0:07–0:10',d:3,txt:'Coffee tastes better…',size:'Medium',vis:'Friends toast with their cups and laugh together.',cam:['pan','Handheld drift left to right'],aud:'[SFX] Cups clink, laughter.',src:'stock',brief:'<b>Stock:</b> “friends toasting coffee cups”'},
+{sc:'smell',t:'0:10–0:12',d:2,txt:'…when you’re actually there.',size:'Close-up',vis:'Someone smells the coffee with eyes closed and smiles.',cam:['push','Slow push in on the face'],aud:'[SFX] One slow breath in.',src:'stock',brief:'<b>Stock:</b> “woman smelling coffee”'},
+{sc:'end',t:'0:12–0:14',d:2,txt:'',size:'End card',vis:'Both logos, the line and “Coffee tasting · Dubai”.',cam:['hold','Static card'],aud:'[Music] Beat rings out.',src:'end',brief:'Pick clips with warm, natural light so they match.'}]},
+{id:'reel-3',n:'Reel 3',t:'POV: your only notification is the aroma',sum:'An ASMR Reel: the notifications stop, the pour starts, and the sound of coffee carries it.',chips:['Stock + motion graphics','9:16 · 15 s','Sound: real ASMR, music from 0:11'],shots:[
+{sc:'notif',t:'0:00–0:02',d:2,txt:'POV: your only notification is the aroma.',size:'Graphic',vis:'Notifications pile up on a phone, then the scan icon appears and they clear.',cam:['hold','Static, cards stack then wipe away'],aud:'[SFX] Pings stack up, then silence.',src:'gfx',brief:'<b>Motion graphic</b> made in the edit with the official scan icon. No AI.'},
+{sc:'pour',t:'0:02–0:05',d:3,txt:'',size:'ASMR',vis:'Hot water poured slowly over a pour-over.',cam:['tilt','Tilt down with the stream'],aud:'[SFX] Real pouring sound, close-miked.',src:'stock',brief:'<b>Stock:</b> “pour over coffee slow motion”'},
+{sc:'glow2',t:'0:05–0:08',d:3,txt:'1 new notification: aroma',size:'Macro',vis:'Steam rising from the cup, backlit.',cam:['hold','Locked off, backlight'],aud:'[SFX] Quiet room tone.',src:'stock',brief:'<b>Stock:</b> “coffee steam backlit”'},
+{sc:'hands',t:'0:08–0:11',d:3,txt:'The first sip > the first scroll.',size:'Close-up',vis:'Hands lift the cup for the first sip. No faces needed.',cam:['push','Slow push in as the cup lifts'],aud:'[SFX] The first sip.',src:'stock',brief:'<b>Stock:</b> “hands holding coffee cup”'},
+{sc:'table',t:'0:11–0:13',d:2,txt:'Feed locked, senses on.',size:'Wide',vis:'A tasting table with several cups and the Dubai skyline behind.',cam:['pan','Slow slide along the table'],aud:'[Music] Soft lo-fi comes in.',src:'ai',brief:'<b>AI prompt:</b> coffee tasting table with several cups, window with the Dubai skyline, soft daylight, slow lateral move, elegant, vertical 9:16.'},
+{sc:'end',t:'0:13–0:15',d:2,txt:'',size:'End card',vis:'Both logos, the line and “Coffee tasting · Dubai”.',cam:['hold','Static card'],aud:'[Music] Out.',src:'end',brief:'Nothing is filmed at the tasting.'}]}
+];
+const frameSVG=(s,marks)=>`<svg viewBox="0 0 180 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defs}${S[s.sc]}${s.sc!=='end'?'<rect width="180" height="320" fill="url(#vig)"/>':''}${marks&&M[s.cam[0]]?`<g class="mk" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${M[s.cam[0]]}</g>`:''}</svg>`;
+const legend=Object.values(SRC).map(v=>`<span><i class="${v[1]}"></i>${v[0]}</span>`).join('');
+document.getElementById('reels').innerHTML=R.map((r,ri)=>{const tot=r.shots.reduce((a,s)=>a+s.d,0);return `<section class="band reel" id="${r.id}"><div class="wrap">
+<div class="rtop"><div class="player" data-r="${ri}"><div class="stage"><video src="video/reel-${ri+1}.mp4" poster="video/reel-${ri+1}.jpg" playsinline preload="metadata" aria-label="${r.n} draft video"></video><span class="now">Shot 1 · ${r.shots[0].t}</span><div class="bar"><i></i></div><button class="playbig" aria-label="Play the ${r.n} draft"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button></div>
+<div class="pctl"><button class="btn solid" data-act="play">Play draft</button><span>${tot} s · draft, no sound yet</span></div></div>
+<div><p class="kick">${r.n} · storyboard</p><h2>${r.t}</h2><p class="sum">${r.sum}</p><div class="chips">${r.chips.map(c=>`<span>${c}</span>`).join('')}</div>
+<div class="tl"><h3>Timeline</h3><div class="track">${r.shots.map((s,i)=>`<div class="${SRC[s.src][1]}" style="--d:${s.d}" data-i="${i}" role="button" tabindex="0" aria-label="Go to shot ${i+1}">S${i+1} · ${s.d}s<small>${s.size}</small></div>`).join('')}${r.beat?`<span class="beat" style="--at:${(r.beat/tot*100).toFixed(1)}%" title="Beat drop"></span>`:''}</div>
+<div class="aud">${r.shots.map(s=>`<div style="--d:${s.d}">${s.aud.replace(/\[(\w+)\]/g,'<b>$1</b>')}</div>`).join('')}</div>
+<div class="legend">${legend}${r.beat?'<span><i style="background:#FDEE21"></i>Beat drop</span>':''}</div></div></div></div>
+<div class="strip-h"><h3>Shots</h3><label class="cmk"><input type="checkbox" checked data-marks="${ri}">Camera marks</label></div>
+<div class="strip scroll" data-strip="${ri}">${r.shots.map((s,i)=>`<div class="shot" data-i="${i}"><div class="frame" data-f="${i}">${frameSVG(s,true)}<span class="tc">▶ ${s.t}</span><span class="src ${SRC[s.src][1]}">${SRC[s.src][0]}</span><span class="ov">${s.txt}</span></div><p class="sh">Shot ${i+1} · ${s.size}</p><dl class="spec"><dt>Picture</dt><dd>${s.vis}</dd><dt>Camera</dt><dd>${s.cam[1]}</dd><dt>Sound</dt><dd>${s.aud}</dd><dt>On screen</dt><dd>${s.txt?'<b>'+s.txt+'</b>':'No text'}</dd></dl><p class="brief">${s.brief}</p></div>`).join('')}</div>
+</div></section>`}).join('');
+
+/* camera-mark toggles */
+document.querySelectorAll('[data-marks]').forEach(cb=>cb.addEventListener('change',()=>{document.querySelectorAll(`[data-strip="${cb.dataset.marks}"] .mk`).forEach(g=>g.style.display=cb.checked?'':'none')}));
+
+/* draft video player: the timeline and shot cards follow the video */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.player').forEach(pl=>{
+ const r=R[+pl.dataset.r],stage=pl.querySelector('.stage'),v=stage.querySelector('video'),now=stage.querySelector('.now'),bar=stage.querySelector('.bar i'),big=stage.querySelector('.playbig'),btn=pl.querySelector('[data-act=play]');
+ const sec=document.getElementById(r.id),cards=sec.querySelectorAll('.shot'),segs=sec.querySelectorAll('.track div');
+ const tot=r.shots.reduce((a,s)=>a+s.d,0);const starts=[];r.shots.reduce((a,s)=>{starts.push(a);return a+s.d},0);
+ let cur=-1,raf=0;
+ const show=i=>{if(i===cur)return;cur=i;const s=r.shots[i];now.textContent=`Shot ${i+1} · ${s.t}`;cards.forEach((c,j)=>c.classList.toggle('on',j===i));segs.forEach((c,j)=>c.classList.toggle('on',j===i))};
+ const sync=()=>{const t=v.currentTime;let i=starts.length-1;while(i>0&&starts[i]>t+0.001)i--;show(i);bar.style.width=Math.min(100,t/tot*100)+'%'};
+ const loop=()=>{sync();if(!v.paused)raf=requestAnimationFrame(loop)};
+ v.addEventListener('play',()=>{big.hidden=true;btn.textContent='Pause';cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
+ v.addEventListener('pause',()=>{if(!v.ended){btn.textContent='Play draft';big.hidden=false}sync()});
+ v.addEventListener('ended',()=>{btn.textContent='Play again';big.hidden=false;bar.style.width='100%'});
+ v.addEventListener('seeked',sync);
+ const play=()=>{if(v.ended)v.currentTime=0;v.play().catch(()=>{})};
+ btn.addEventListener('click',()=>v.paused?play():v.pause());big.addEventListener('click',play);v.addEventListener('click',()=>v.paused?play():v.pause());
+ const jump=i=>{v.currentTime=starts[i]+0.05;show(i)};
+ segs.forEach(sg=>{sg.addEventListener('click',()=>jump(+sg.dataset.i));sg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(+sg.dataset.i)}})});
+ sec.querySelectorAll('.frame').forEach(f=>f.addEventListener('click',()=>{jump(+f.dataset.f);pl.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest'})}));
+ show(0);
+});
+
+/* setups */
+const SU=[
+{c:'s-real',h:'Real key shoot',p:'One tabletop setup before the tasting, warm side light.',shots:['R1-S5 · key on a desk stand, scan','R2-S3 · key on a counter puck, scan, phone set down'],need:'The printed key, a desk stand, a counter puck, a cup, a phone showing a real app screen.'},
+{c:'s-ai',h:'AI scenery',p:'Generate as a set so light and colour match.',shots:['R1-S1 · mountains at sunrise','R1-S2 · hands picking cherries','R1-S3 · bean drops into the cup','R1-S4 · pull back to the skyline','R3-S5 · tasting table, skyline'],need:'The prompts on each card, 9:16, warm golden light. Never the key or Locky.'},
+{c:'s-stock',h:'Stock pull',p:'One search session; keep only clips with warm, natural light.',shots:['R2-S1 · friends on their phones','R2-S2 · cold cup','R2-S3 (second half) · phone face down','R2-S4 · friends toasting','R2-S5 · smelling the coffee','R3-S2 · pour-over','R3-S3 · backlit steam','R3-S4 · first sip'],need:'Done in the drafts: free clips from Mixkit and Coverr, cleared for paid social with no credit. R2-S3 second half still to film with the key.'},
+{c:'s-gfx',h:'Motion graphics in the edit',p:'Built once, reused across all three Reels.',shots:['R3-S1 · notifications clear on the scan icon','R1-S6, R2-S6, R3-S6 · end cards','All on-screen text'],need:'Both logos, the official scan icon, Montserrat, loomlock blue and yellow.'}];
+document.getElementById('sgrid').innerHTML=SU.map(s=>`<div class="setup"><h3><i class="${s.c}"></i>${s.h}</h3><p>${s.p}</p><ul>${s.shots.map(x=>`<li>${x}</li>`).join('')}</ul><p class="need"><b>You need:</b> ${s.need}</p></div>`).join('');
+
+/* carousel */
+const RED='#C8102E',CR='#FBF4E6',INK='#3A1F1A';
+const ST=[['bean','Look','Check the roast colour and the crema.',112,139],['cup','Smell','Breathe in the aroma before the first sip.',170,190],['branch','Sip','Coffee is a fruit. Let it cover your whole palate.',196,166],['flower','Find the notes','Fruity, chocolatey, nutty or floral?',196,154],['sack','Feel the body','Light, medium or full.',196,160]];
+const SL=[
+{bg:RED,h:`<svg viewBox="0 0 400 500"><g opacity=".9"><image href="assets/pc-bean-cream.png" x="44" y="300" width="44" height="54" transform="rotate(-18 66 327)"/><image href="assets/pc-bean-cream.png" x="98" y="380" width="34" height="42" transform="rotate(24 115 401)"/><image href="assets/pc-bean-cream.png" x="40" y="420" width="28" height="35"/></g><image href="assets/pc-cup-cream.png" x="168" y="250" width="196" height="219"/><image href="assets/loomlock-logo-cream.png" x="28" y="26" width="86" height="33"/><image href="assets/jv-word-cream.png" x="252" y="30" width="120" height="23"/><text font-family="Montserrat" font-size="46" font-weight="800" fill="${CR}" letter-spacing="-.5"><tspan x="28" y="124">How to taste</tspan><tspan x="28" y="174">coffee</tspan><tspan x="28" y="224">like a pro</tspan></text><text x="30" y="484" font-family="Montserrat" font-size="14" font-weight="700" fill="#FDEE21">Swipe →</text></svg>`},
+...ST.map((s,i)=>({bg:CR,h:`<svg viewBox="0 0 400 500"><text x="30" y="54" font-family="Montserrat" font-size="14" font-weight="700" fill="${RED}">Step ${i+1}</text><image href="assets/loomlock-logo-blue.png" x="290" y="34" width="80" height="31"/><circle cx="200" cy="196" r="106" fill="${RED}" opacity=".07"/><image href="assets/pc-${s[0]}.png" x="${200-s[3]/2}" y="${196-s[4]/2}" width="${s[3]}" height="${s[4]}"/><text x="30" y="368" font-family="Montserrat" font-size="44" font-weight="800" fill="${INK}" letter-spacing="-.5">${s[1]}</text><text x="30" y="404" font-family="Montserrat" font-size="17" font-weight="500" fill="#6B5A55">${s[2]}</text><g>${ST.map((_,j)=>`<rect x="${30+j*70}" y="448" width="62" height="6" rx="3" fill="${RED}" opacity="${j<=i?1:.15}"/>`).join('')}</g><text x="30" y="482" font-family="Montserrat" font-size="11.5" font-weight="700" fill="#6B5A55">Juan Valdez × loomlock · Coffee tasting</text></svg>`})),
+{bg:B,h:`<svg viewBox="0 0 400 500"><g opacity=".14"><image href="assets/pc-sun-cream.png" x="300" y="20" width="84" height="82"/></g><text x="30" y="54" font-family="Montserrat" font-size="14" font-weight="700" fill="#DDE1FF">Before all that</text><text font-family="Montserrat" font-size="52" font-weight="800" letter-spacing="-.5"><tspan x="30" y="136" fill="#fff">Step 0:</tspan><tspan x="30" y="194" fill="#FDEE21">scan in.</tspan></text><text x="30" y="230" font-family="Montserrat" font-size="17" font-weight="600" fill="#DDE1FF">The best notes are the ones you’re there for.</text><g transform="translate(36 274) rotate(-5)"><rect x="4" y="10" width="210" height="138" rx="10" fill="#0A0E50" opacity=".35"/><image href="assets/key-back.jpg" width="210" height="138" preserveAspectRatio="xMidYMid slice"/></g><image href="assets/scan-white.png" x="292" y="286" width="62" height="109"/><text x="30" y="478" font-family="Montserrat" font-size="14" font-weight="700" fill="#DDE1FF">The feed can wait. Your coffee won’t.</text></svg>`}];
+const car=document.getElementById('car'),dots=document.getElementById('dots'),num=document.getElementById('cnum');
+car.innerHTML=SL.map((s,i)=>`<div class="ig" style="background:${s.bg}" role="img" aria-label="Slide ${i+1}, ${SL.length} slides">${s.h}</div>`).join('');
+dots.innerHTML=SL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+const cur=()=>Math.round(car.scrollLeft/Math.max(1,car.clientWidth));
+const go=d=>{const n=Math.max(0,Math.min(SL.length-1,cur()+d));car.scrollTo({left:n*car.clientWidth,behavior:RM.matches?'auto':'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));document.getElementById('next').addEventListener('click',()=>go(1));
+car.addEventListener('scroll',()=>{const c=cur();num.textContent='Slide '+(c+1)+' · '+SL.length+' slides';[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===c))});
+car.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+
+/* copy captions without the handle */
+document.querySelectorAll('[data-copy]').forEach(b=>{const t=b.textContent;b.addEventListener('click',async()=>{const p=document.getElementById(b.dataset.copy).cloneNode(true);p.querySelector('b')?.remove();try{await navigator.clipboard.writeText(p.textContent.trim());b.textContent='Copied'}catch(e){b.textContent='Select the caption to copy it'}setTimeout(()=>b.textContent=t,2000)})});
+}
+</script>
+</body>
+</html>
