@@ -106,6 +106,12 @@ def load(path, a=0.0, d=None):
     return y
 
 
+def movavg(x, n):
+    """Centred moving average ('same' length) via cumulative sum: O(N) instead of np.convolve's O(N*n)."""
+    n = max(1, int(n)); c = np.cumsum(np.r_[np.zeros(n // 2 + 1), x, np.zeros(n - n // 2)])
+    return (c[n:n + len(x)] - c[:len(x)]) / n
+
+
 def rms_db(y):
     return 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9)
 
@@ -197,7 +203,7 @@ def main(vin, vout):
         m = music[pl]; m = m[np.argmax(np.abs(m) > 0.01):]
         m = np.tile(m, 3)
         # slow level ride: each theme at a steady short-term level (stem QA C: up to 10 dB swings at re-entries)
-        win = int(1.5 * SR); e = np.sqrt(np.convolve(m ** 2, np.ones(win) / win, "same")) + 1e-6
+        win = int(1.5 * SR); e = np.sqrt(movavg(m ** 2, win)) + 1e-6
         edb = 20 * np.log10(e); ref = np.median(edb)
         m = m * 10 ** (np.clip(ref - edb, -8, 8) * (0.3 if CLEAN else 0.8) / 20)
         m = gain_to(m, MUSIC_DB + (2 if pl == "fest" else 0))   # the festive ending sits a bit forward
@@ -251,19 +257,19 @@ def main(vin, vout):
             log.append((name, len(pl_t)))
     # dialogue-style leveler on the takes stem: evens out quiet heads/loud tails across cuts (QA pass 1),
     # corrects 60% of the deviation, max +-6 dB, slow (0.4 s window, 0.3 s smoothing) so hits keep their punch
-    win = int(0.4 * SR); e = np.sqrt(np.convolve(take ** 2, np.ones(win) / win, "same")) + 1e-6
+    win = int(0.4 * SR); e = np.sqrt(movavg(take ** 2, win)) + 1e-6
     edb = 20 * np.log10(e); ref = np.median(edb[edb > -60])
     g = np.clip(0.6 * (ref - edb), -6, 6); g[edb < -60] = 0
-    sm = int(0.3 * SR); g = np.convolve(g, np.ones(sm) / sm, "same")
+    sm = int(0.3 * SR); g = movavg(g, sm)
     take *= 10 ** (g / 20) if not CLEAN else 1.0
     starts = {sh[0]: t for sh, t in zip(SHOTS, bounds)}; starts["close"] = bounds[-2]
     # music ducks, smoothed
     dk = np.zeros(N)
     for name_, a_, b_, db_ in DUCKS:
         dk[int((starts[name_] + a_) * SR):int((starts[name_] + b_) * SR)] = db_
-    sm = int(0.12 * SR); dk = np.convolve(dk, np.ones(sm) / sm, "same"); mus *= 10 ** (dk / 20)
+    sm = int(0.12 * SR); dk = movavg(dk, sm); mus *= 10 ** (dk / 20)
     # event SFX aligned on their own transient
-    sfx = np.zeros(N); placed = []
+    sfx = np.zeros(N); placed = []; own = []
     for fpath, name_, tt, db_ in EVENTS:
         z = load(fpath); z = hp(z, 90, 2)
         env = librosa.onset.onset_strength(y=z[: int(2.5 * SR)], sr=SR, hop_length=256)
@@ -271,12 +277,16 @@ def main(vin, vout):
         z = gain_to(z, -24 + db_)
         j = int((starts[name_] + tt) * SR) - on
         z = z[max(0, -j):]; j = max(0, j); z = z[: max(0, N - j)]
-        sfx[j:j + len(z)] += fade(z.copy(), 0.002, 0.15)
+        sfx[j:j + len(z)] += fade(z.copy(), 0.002, 0.15); own.append((j, fade(z.copy(), 0.002, 0.15)))
         placed.append((fpath.name, name_, round(starts[name_] + tt, 2)))
     # verify each event on the isolated SFX stem (same measure as QA) and nudge the residual offset
     fixed = np.zeros(N)
-    for (fname, name_, tt0), (fpath, _n, tt, db_) in zip(placed, EVENTS):
-        w0 = int((tt0 - 0.3) * SR); w = sfx[w0:w0 + int(0.6 * SR)]
+    for k_ev, ((fname, name_, tt0), (fpath, _n, tt, db_)) in enumerate(zip(placed, EVENTS)):
+        # measured on THIS event's own signal: neighbours (splat->dazzle, slide->thud) no longer pull it off
+        oj, oz = own[k_ev]
+        w0 = int((tt0 - 0.3) * SR); w = np.zeros(int(0.6 * SR))
+        a_, b_ = max(w0, oj), min(w0 + len(w), oj + len(oz))
+        if b_ > a_: w[a_ - w0:b_ - w0] = oz[a_ - oj:b_ - oj]
         env = librosa.onset.onset_strength(y=w, sr=SR, hop_length=128)
         off = int(round((tt0 - 0.3 + np.argmax(env) * 128 / SR - tt0) * SR))
         z = load(fpath); z = hp(z, 90, 2); envz = librosa.onset.onset_strength(y=z[: int(2.5 * SR)], sr=SR, hop_length=256)
@@ -300,7 +310,7 @@ def main(vin, vout):
             elif b - a > 3: gk[k] -= (b - a - 3)
     for k in range(len(gk)):
         ceil[int(bounds[k] * SR):int(bounds[k + 1] * SR)] = max(gk[k], -10) if not CLEAN else 0.0
-    sm = int(0.4 * SR); ceil = np.convolve(ceil, np.ones(sm) / sm, "same"); mus *= 10 ** (ceil / 20)
+    sm = int(0.4 * SR); ceil = movavg(ceil, sm); mus *= 10 ** (ceil / 20)
     if NOMUSIC:
         mus[:] = 0.0
     mix = take + foley + bed + mus + sfx
