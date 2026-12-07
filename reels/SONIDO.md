@@ -1,0 +1,58 @@
+# Sonido de los reels
+
+Todo el sonido sale de **Mixkit** (mixkit.co): música y efectos gratis para uso comercial en videos, incluidas
+redes sociales, sin atribución obligatoria
+([licencia de efectos](https://mixkit.co/license/#sfxFree), [licencia de música](https://mixkit.co/license/#musicFree)).
+Los archivos no se suben al repo (la licencia no permite redistribuirlos sueltos): `lib/sound.py` los descarga al hacer la post.
+
+El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe, para saltar intros tranquilas.
+
+## Reel 3 · Navidad en lo de Locky (v4)
+
+| Momento | Sonido | Mixkit |
+|---|---|---|
+| Fondo, 0–24,5 s | *Christmas Jokes* (~124 BPM) | [música 1021](https://assets.mixkit.co/music/1021/1021.mp3) |
+| Ambiente exterior / interior | *Winter wind loop* / *Campfire crackles* | [1175](https://assets.mixkit.co/active_storage/sfx/1175/1175-preview.mp3), [1330](https://assets.mixkit.co/active_storage/sfx/1330/1330-preview.mp3) |
+| Los 4 rebotes en la cúpula | *Boing hit sound* + *Fairy magic sparkle* | [2894](https://assets.mixkit.co/active_storage/sfx/2894/2894-preview.mp3), [871](https://assets.mixkit.co/active_storage/sfx/871/871-preview.mp3) |
+| YouTube y TikTok caminando | *Footsteps on the snow* | [539](https://assets.mixkit.co/active_storage/sfx/539/539-preview.mp3) |
+| Pincel y paleta | *Writing scribble on paper*, *Writing pencil* | [2369](https://assets.mixkit.co/active_storage/sfx/2369/2369-preview.mp3), [3194](https://assets.mixkit.co/active_storage/sfx/3194/3194-preview.mp3) |
+| Paracaídas | *Cartoon falling whistle* + *Air woosh* | [395](https://assets.mixkit.co/active_storage/sfx/395/395-preview.mp3), [1489](https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3) |
+| TikTok mareado | *Cartoon dazzle hit and birds* | [746](https://assets.mixkit.co/active_storage/sfx/746/746-preview.mp3) |
+| Se miran / miran arriba | *Silly pop cluster*, *Long pop* | [2359](https://assets.mixkit.co/active_storage/sfx/2359/2359-preview.mp3), [2358](https://assets.mixkit.co/active_storage/sfx/2358/2358-preview.mp3) |
+| La llave y sus rayos | *Magic sparkle whoosh*, *Christmas magic bell hit*, *Fairy glitter* | [2350](https://assets.mixkit.co/active_storage/sfx/2350/2350-preview.mp3), [939](https://assets.mixkit.co/active_storage/sfx/939/939-preview.mp3), [867](https://assets.mixkit.co/active_storage/sfx/867/867-preview.mp3) |
+| Locky orgulloso de su cuadro | *Kids cartoon close bells* | [2256](https://assets.mixkit.co/active_storage/sfx/2256/2256-preview.mp3) |
+| Ángeles en la nieve | *Sleigh Bells* | [584](https://assets.mixkit.co/active_storage/sfx/584/584-preview.mp3) |
+| Mensaje y logo | *Christmas reveal tones* | [2988](https://assets.mixkit.co/active_storage/sfx/2988/2988-preview.mp3) |
+
+Modelos y texturas 3D: Poly Haven (CC0) — pinos `fir_sapling_medium`, sofá `Sofa_01`, texturas `snow_02`, `white_planks_clean`, `grey_roof_tiles`, `brick_wall_02`, `oak_wood_planks`, `wool_boucle`, `clay_plaster`, cielo `kloppenheim_02_puresky`.
+
+## Reel 1 · Autoplay con advertencia (v4)
+
+| Momento | Sonido | Mixkit |
+|---|---|---|
+| Fondo | *Take this Higher* (~123 BPM, pop). Su drop (segundo 29 del tema) cae justo en el escaneo (9,4 s) | [música 1012](https://assets.mixkit.co/music/1012/1012.mp3) |
+| La etiqueta vuela y se estampa en "WARNINGS" | whoosh + *Quick zoom impact* + *Paper slide* | [1492](https://assets.mixkit.co/active_storage/sfx/1492/1492-preview.mp3), [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3), [1530](https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3) |
+| "Oh my god." | corte de la música (pausa) + *Hard pop click* | [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
+| "Good news." | *Fast whoosh transition* + *Happy bells notification* | [1490](https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3), [600](https://assets.mixkit.co/active_storage/sfx/600/600-preview.mp3) |
+| Antes del drop | *Cinematic trailer riser* | [790](https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3) |
+| Drop / escaneo | *Quick zoom impact* + *Magic notification ring* | [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3), [2344](https://assets.mixkit.co/active_storage/sfx/2344/2344-preview.mp3) |
+| La etiqueta se arranca | *Duct tape bandage* | [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3) |
+| Cierre | *Sweeping sparkle presentation intro* + *Hard pop click* | [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3), [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
+
+Mezcla: la música baja un instante bajo cada golpe; master normalizado a −14 LUFS (el nivel de Instagram), pico real −1,5 dBTP, sin saturación.
+
+Para usar un tema en tendencia de Instagram: subir la versión `_sin_musica` (solo efectos) y elegir el audio en la app.
+
+## Imagen de stock (Reel 1)
+
+Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical. `lib/stock.py` los descarga al armar las texturas.
+
+| Uso | Clip |
+|---|---|
+| Feed: baile en la calle | [51295](https://mixkit.co/free-stock-video/five-young-people-dancing-a-choreography-in-the-street-51295/) |
+| Feed: perro en el río | [1494](https://mixkit.co/free-stock-video/dog-catches-a-ball-in-a-river-1494/) |
+| Feed: omelette | [42910](https://mixkit.co/free-stock-video/woman-flipping-her-egg-omelet-42910/) |
+| Feed: skate | [34382](https://mixkit.co/free-stock-video/boy-doing-a-pirouette-with-a-skateboard-in-a-park-34382/) |
+| Feed: fiesta | [46874](https://mixkit.co/free-stock-video/funny-group-of-friends-dancing-at-a-party-46874/) |
+| Feed: baile en la cancha | [51314](https://mixkit.co/free-stock-video/talented-urban-woman-dancing-at-night-on-a-basketball-court-51314/) |
+| Foto de la advertencia | [43385](https://mixkit.co/free-stock-video/girl-using-her-cell-phone-at-night-43385/) |
