@@ -10,7 +10,7 @@
 | `notificaciones_reel3.mp4` | Gráfico de notificaciones limpio (2 s), toma 1 de Reel 3 |
 
 Los borradores tienen los textos en pantalla, los tiempos y los movimientos de cámara del storyboard.
-Cada toma que falta tiene una etiqueta: **IA · pendiente**, **STOCK · pendiente** o **LLAVE REAL · filmar**.
+Las tomas de stock ya tienen clip (ver `STOCK.md`). Cada toma que falta tiene una etiqueta: **IA · pendiente**, **STOCK · pendiente** o **LLAVE REAL · filmar**.
 Todavía no tienen música ni efectos de sonido.
 
 ## Prompts para las tomas de IA (9:16, sin la llave ni Locky)
