@@ -14,6 +14,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.png':'image/png','.web
   p.on('pageerror',e=>console.error('PAGE',e.message));
   await p.goto(`http://localhost:${port}/reel4/scene.html`);
   await p.waitForFunction('window.ready===true',null,{timeout:60000});
+  if(process.env.COVER)await p.evaluate('window.COVER=true');
   const total=await p.evaluate('window.TOTAL');
   const end=to?+to:total;
   const t0=Date.now();

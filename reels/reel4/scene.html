@@ -30,8 +30,8 @@ import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/R
 // ---------- constants ----------
 const W=1080,H=1920,FPS=30;
 const BLUE='#303BB1',LAV='#858EE5',CORAL='#F96A78',YEL='#FDEE21',INK='#161a4d';
-const CUTS=[0,45,74,102,160,204,233,299,357,408,437,537];
-const TOTAL=537, BEAT=FPS*60/124, DROP=357;
+const CUTS=[0,41,70,99,157,200,229,302,357,404,433,537];
+const TOTAL=537, BEAT=FPS*60/124, DROP=360;
 const beatPhase=f=>(((f-DROP)%BEAT)+BEAT)%BEAT; // frames since last beat
 
 // ---------- easing ----------
@@ -187,9 +187,9 @@ scene.fog=new THREE.Fog(0x303BB1,24,56);
 
 // fall: world y offset as function of frame (cards move up)
 function fallDist(f){ // integrated speed: fast in 04-07, slowing in 08, stop in 09
-  let d=0;for(let i=102;i<f;i++){d+=speed(i);}return d;}
+  let d=0;for(let i=99;i<f;i++){d+=speed(i);}return d;}
 const _sp={};
-function speed(i){if(i<102)return 0;if(i<299)return 0.55; if(i<357)return lerp(0.55,0.12,eOut(seg(i,299,357))); return Math.max(0,0.12*(1-seg(i,357,372)));}
+function speed(i){if(i<99)return 0;if(i<302)return 0.55; if(i<360)return lerp(0.55,0.12,eOut(seg(i,302,360))); return Math.max(0,0.12*(1-seg(i,360,375)));}
 let fallCache=[0];for(let i=1;i<=TOTAL;i++)fallCache[i]=fallCache[i-1]+speed(i-1);
 
 function layoutCards(f,alpha){
@@ -322,17 +322,17 @@ function shake(f,f0,amp,dur=8){const t=f-f0;if(t<0||t>dur)return [0,0,0];const k
 // ---------- captions ----------
 const tx=$('tx');
 const CAPS=[ // [start,end, top px, lines:[[text,class]] ] words pop on the beat-ish cadence
-  {a:2,b:74,y:290,lines:[['7:58 a.m. Just',''],['checking the time.','']]},
-  {a:106,b:160,y:330,lines:[['just one more','']]},
-  {a:162,b:204,y:300,lines:[['ok. LAST one.','']]},
-  {a:236,b:299,y:300,lines:[['wait. what was','',],['I doing?','']]},
-  {a:360,b:408,y:300,lines:[['Found the bottom.',''],['Scan your loomlock key.','coral']]},
-  {a:441,b:533,y:290,lines:[['7:58 a.m. *Actually*',''],['just checking the time.','']]},
+  {a:2,b:70,y:290,lines:[['7:58 a.m. Just',''],['checking the time.','']]},
+  {a:103,b:157,y:330,lines:[['just one more','']]},
+  {a:159,b:200,y:300,lines:[['ok. LAST one.','']]},
+  {a:232,b:302,y:300,lines:[['wait. what was','',],['I doing?','']]},
+  {a:360,b:424,y:300,st:2.2,lines:[['Found the bottom.',''],['Scan your loomlock key.','coral']]},
+  {a:437,b:533,y:290,lines:[['7:58 a.m. *Actually*',''],['just checking the time.','']]},
 ];
 function drawCaps(f){
   let h='';
   for(const c of CAPS){if(f<c.a||f>=c.b)continue;
-    let wi=0;const step=3.2;const out=c.b-f<4?(c.b-f)/4:1;
+    let wi=0;const step=c.st||3.2;const out=c.b-f<4?(c.b-f)/4:1;
     const lines=c.lines.map(([t,cls])=>{
       return `<div class="${cls}">`+t.split(' ').map(w=>{const t0=c.a+wi*step;wi++;const u=cl((f-t0)/5);
         const y=w.startsWith('*');if(y)w=w.replace(/\*/g,'');const yc=y?' class="yel"':'';
@@ -340,10 +340,10 @@ function drawCaps(f){
         return `<span${yc} style="transform:scale(${k*out}) translateY(${(1-u)*20}px)">${w}</span>`}).join(' ')+'</div>';});
     h+=`<div class="cap" style="top:${c.y}px;font-size:${c.lines.length>2?64:68}px">${lines.join('')}</div>`;}
   // 9:14 tag on clock (shot 07)
-  if(f>=238&&f<299){const [cx,cy]=w2px(clock.position);const u=cl((f-246)/5);if(u>0){const k=lerp(.4,1,spring(u,1.6,6));
+  if(f>=234&&f<302){const [cx,cy]=w2px(clock.position);const u=cl((f-242)/5);if(u>0){const k=lerp(.4,1,spring(u,1.6,6));
     h+=`<div class="cap yel" style="top:${cy+clockR_px()+6}px;left:${cx-200}px;width:400px;font-size:96px;transform:scale(${k})">9:14</div>`;}}
   // logo + tagline (shot 11)
-  if(f>=470&&f<533){const u=cl((f-470)/8),u2=cl((f-480)/8);const out=f>525?cl((533-f)/8):1;
+  if(f>=466&&f<533){const u=cl((f-466)/8),u2=cl((f-476)/8);const out=f>525?cl((533-f)/8):1;
     h+=`<img src="../handoff_reel4/ref/brand/logo_white.png" style="position:absolute;left:${540-170}px;top:1455px;width:340px;opacity:${u*out};transform:scale(${lerp(.7,1,spring(u,1.4,6))})">`;
     h+=`<div class="cap" style="top:1585px;font-size:40px;font-weight:700;-webkit-text-stroke:10px ${INK};opacity:${u2*out}"><span class="yel">Build a better day.</span></div>`;}
   tx.innerHTML=h;
@@ -355,7 +355,8 @@ function shotOf(f){for(let i=0;i<CUTS.length-1;i++)if(f<CUTS[i+1])return [i+1,f-
 
 function phoneLayout(){const c=px2w(PH.cx,PH.cy);phone.position.copy(c);phone.rotation.set(0,0,0);phone.scale.setScalar(1);phone.visible=true;}
 function hideAll(){phone.visible=false;keyG.visible=false;clock.visible=false;notif.visible=false;cardG.visible=false;}
-function basePose(f){const [x,y]=lockyFeetOnPhone();const b=idleBob(f);return {x,y,sx:1+0.04*b,sy:1-0.05*b,eyeDy:8,eyeDx:0,armL:-4*b,armR:4*b};}
+function basePose(f){const [x,y]=lockyFeetOnPhone();const b=idleBob(f);const ph=beatPhase(f)/BEAT*2*Math.PI;const br=Math.sin(ph);
+  return {x,y,sx:1+0.04*b-0.012*br,sy:1-0.05*b+0.018*br,rot:1.5*Math.sin(ph/2+0.3)*0,eyeDy:8,eyeDx:2*Math.sin(ph),armL:-4*b+5*br,armR:4*b+5*Math.sin(ph+1)};}
 
 function render(f,mode='full'){
   const [shot,l]=shotOf(f);
@@ -413,6 +414,7 @@ function render(f,mode='full'){
       armL:-120+Math.sin(l*0.9)*40,armR:120+Math.sin(l*0.9+1)*40,legL:Math.sin(l*0.7)*30,legR:-Math.sin(l*0.7)*30,
       eyes:'wide',eyeK:1.25,mouth:'grin',eyeDy:0};
     pose.y+=Math.sin(l*0.15)*20;
+    if(window.COVER){pose.mouth='o';pose.eyeK=1.45;pose.mouthK=1.1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;}
     // clock passing with hands spinning
     clock.visible=true;const ct=seg(l,8,52);const p=px2w(900,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.95);
     clock.rotation.z=lerp(0.3,-0.3,ct);setClock(8+l*0.35,(l*11)%60);
@@ -464,6 +466,7 @@ function render(f,mode='full'){
     if(l>=3){const t=l-3;y=keyTop-Math.max(0,140*Math.sin(Math.min(t,12)/12*Math.PI))*(t<12?1:0);
       const sq=Math.exp(-t*0.35)*Math.cos(t*0.9);sx=1+0.35*sq;sy=1-0.32*sq;}
     else{sx=0.8;sy=1.3;}
+    {const ph=beatPhase(f)/BEAT*2*Math.PI;sx*=1-0.012*Math.sin(ph);sy*=1+0.018*Math.sin(ph);}
     pose={x:540,y,pivot:'feet',s:1.2,sx,sy,eyes:l<3?'wide':(l<16?'happy':'normal'),eyeK:1.3,mouth:l<3?'o':'smile',eyeDy:l<16?0:4,armL:l<14?-60:-6,armR:l<14?60:6};
     fb+=rings(540,keyTop,seg(l,3,40),4,700);
     if(l>=3&&l<12)ff+=impactBurst(540,keyTop,(l-3)/9,YEL);
@@ -473,7 +476,7 @@ function render(f,mode='full'){
   if(shot===10){
     bgKind='flat';
     pose={x:540,y:1560,pivot:'feet',s:lerp(2.9,2.72,eOut(seg(l,0,4))),eyes:'flat',mouth:'flat',eyeDy:0,armL:0,armR:0};
-    ff+=corners(1);
+    ff+=corners(1);stg={s:lerp(1,1.045,seg(l,4,29)),ox:540,oy:900};
   }
   if(shot===11){
     phoneLayout();
