@@ -383,6 +383,13 @@ function corners(a,col=CORAL){ // viewfinder corner brackets
   if(a<=0)return '';const m=70,l=90,w=12;const o=`style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;opacity:${a}"`;
   return `<path ${o} d="M${m},${m+l}V${m}H${m+l} M${W-m-l},${m}H${W-m}V${m+l} M${m},${H-m-l}V${H-m}H${m+l} M${W-m-l},${H-m}H${W-m}V${H-m-l}"/>`;
 }
+// scan rings as 3D coral glass tori (pool of 4)
+const RING_POOL=[...Array(4)].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,24,96),
+  glass({color:0xffd0d5,attenuationColor:new THREE.Color(0xff8a96),attenuationDistance:2.5,roughness:0.03,thickness:0.15,iridescence:0.4,emissive:new THREE.Color(0xF96A78),emissiveIntensity:0.35,transparent:true}));
+  m.visible=false;scene.add(m);return m;});
+function rings3d(cx,cy,t,n=3,max=620){const c=px2w(cx,cy);for(let i=0;i<n&&i<RING_POOL.length;i++){const m=RING_POOL[i],u=t-i*0.18;
+  if(u<=0||u>=1){m.visible=false;continue;}const R=(40+eOut(u)*max)*PX;m.visible=true;m.position.set(c.x,c.y,1);m.rotation.set(0.35,0,0);
+  m.scale.set(R,R,R*0.6);m.material.opacity=Math.min(1,(1-u)*1.6);}return '';}
 function rings(cx,cy,t,n=3,max=620){let s='';for(let i=0;i<n;i++){const u=t-i*0.18;if(u<=0||u>=1)continue;const r=40+eOut(u)*max;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" style="fill:none;stroke:${CORAL};stroke-width:${26*(1-u)+4};opacity:${1-u}"/>`;}return s;}
 function impactBurst(cx,cy,t,col=YEL){if(t<=0||t>=1)return '';let s='';const n=10;for(let i=0;i<n;i++){const a=i*2*Math.PI/n+0.3;const r0=80+eOut(t)*120,r1=r0+90*(1-t);
   s+=`<line x1="${cx+Math.cos(a)*r0}" y1="${cy+Math.sin(a)*r0}" x2="${cx+Math.cos(a)*r1}" y2="${cy+Math.sin(a)*r1}" style="stroke:${col};stroke-width:${16*(1-t)+2};stroke-linecap:round"/>`;}return s;}
@@ -461,7 +468,7 @@ let _clockR=0;function clockR_px(){return _clockR;}
 function shotOf(f){for(let i=0;i<CUTS.length-1;i++)if(f<CUTS[i+1])return [i+1,f-CUTS[i]];return [11,f-CUTS[10]];}
 
 function phoneLayout(){const c=px2w(PH.cx,PH.cy);phone.position.copy(c);phone.rotation.set(0,0,0);phone.scale.setScalar(1);phone.visible=true;}
-function hideAll(){phone.visible=false;keyG.visible=false;clock.visible=false;notif.visible=false;cardG.visible=false;}
+function hideAll(){for(const m of RING_POOL)m.visible=false;phone.visible=false;keyG.visible=false;clock.visible=false;notif.visible=false;cardG.visible=false;}
 function basePose(f){const [x,y]=lockyFeetOnPhone();const b=idleBob(f);const ph=beatPhase(f)/BEAT*2*Math.PI;const br=Math.sin(ph);
   return {x,y,sx:1+0.04*b-0.012*br,sy:1-0.05*b+0.018*br,rot:1.5*Math.sin(ph/2+0.3)*0,eyeDy:8,eyeDx:2*Math.sin(ph),armL:-4*b+5*br,armR:4*b+5*Math.sin(ph+1)};}
 
@@ -574,7 +581,7 @@ function shotLogic(f){
     else{sx=0.8;sy=1.3;}
     {const ph=beatPhase(f)/BEAT*2*Math.PI;sx*=1-0.012*Math.sin(ph);sy*=1+0.018*Math.sin(ph);}
     pose={x:540,y,pivot:'feet',s:1.2,sx,sy,eyes:l<3?'wide':(l<16?'happy':'normal'),eyeK:1.3,mouth:l<3?'o':'smile',eyeDy:l<16?0:4,armL:l<14?-60:-6,armR:l<14?60:6};
-    fb+=rings(540,keyTop,seg(l,3,40),4,700);
+    fb+=rings3d(540,keyTop,seg(l,3,40),4,700);
     if(l>=3&&l<12)ff+=impactBurst(540,keyTop,(l-3)/9,YEL);
     const k=shake(f,CUTS[8]+3,22,10);stg={tx:k[0],ty:k[1],rot:k[2]};
     // background goes from tunnel to flat brand blue
@@ -602,7 +609,7 @@ function shotLogic(f){
     } else if(l<46){pose.eyes='happy';}
     if(l>=30&&l<38)fb+=impactBurst(PH.cx,PH.cy-PH.h/PX/2+120,(l-30)/8,'#fff');
     // scan rings from where key meets phone (top-back)
-    if(l<30)fb+=rings(PH.cx,PH.cy-PH.h/PX/2,seg(l,0,30),3,380);
+    if(l<30)fb+=rings3d(PH.cx,PH.cy-PH.h/PX/2,seg(l,0,30),3,380);
     // return exactly to base pose for the loop
     const back=seg(l,86,96);if(back>0){const b=basePose(f);for(const k of Object.keys(b))if(typeof b[k]==='number'&&typeof pose[k]==='number')pose[k]=lerp(pose[k],b[k],back);}
     if(l>=86){pose.eyes='normal';pose.mouth='smile';}
