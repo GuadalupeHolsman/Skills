@@ -1,6 +1,7 @@
 """Reel 4 audio: music at 124 BPM aligned to the cut + SFX on contact frames.
 usage: python3 mix.py <music.mp3> <sfx_dir> <out_dir> [src_bpm]
 writes music.wav, sfx.wav (48 kHz stereo float) and a report of the beat alignment."""
+import os
 import sys, subprocess, numpy as np, json
 import librosa
 from scipy.signal import butter, sosfilt
@@ -38,7 +39,8 @@ downs = bts[phase::4]
 # drop: the downbeat (>=13 s in, room for the intro) with the largest rise in loudness over the next bar vs the bar before
 rms = librosa.feature.rms(y=mono, hop_length=512)[0]; rt = librosa.frames_to_time(np.arange(len(rms)), sr=22050, hop_length=512)
 def bar_e(t0, t1): s = (rt >= t0) & (rt < t1); return rms[s].mean() if s.any() else 0
-cands = [d for d in downs if d > 13 and d + 8 < len(m) / SR]
+MIN_DROP = float(os.environ.get("MIN_DROP", 13))  # seconds into the (stretched) track; raise it for tracks with a long intro
+cands = [d for d in downs if d > MIN_DROP and d + 8 < len(m) / SR]
 d = max(cands, key=lambda d: bar_e(d, d + 4 * BEAT) - 0.6 * bar_e(d - 4 * BEAT, d))
 t_drop = DROP_F / FPS
 off = d - t_drop                         # source time = reel time + off
