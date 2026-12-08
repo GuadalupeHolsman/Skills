@@ -46,3 +46,9 @@ python3 post_v3.py /tmp/fr  ../entregas/reel1_autoplay_v5.mp4 /tmp/snd/mix.m4a
 python3 post_v3.py /tmp/fr  ../entregas/reel1_autoplay_v5_sin_musica.mp4 /tmp/snd/sfx.m4a
 python3 post_v3.py /tmp/frc ../entregas/reel1_autoplay_v5_clean.mp4 /tmp/snd/mix.m4a
 ```
+
+## v5 · segunda vuelta (comentarios de Lupe, 8 dic)
+- **Más lento: dura 23 s** (antes 16,5). Todos los tiempos están en `reel/timing.js` (lo leen `index.html`, `feed_build.py`, `sound_v5.py` y `post_v3.py`). El gancho se arma palabra por palabra hasta 2,7 s, WARNINGS cae a 3,39 s y la frase queda quieta hasta 5,8 s para poder leerla; cada texto siguiente dura entre 1,5 y 3,4 s. Drop en 13,55 s, placa final 19,84 s.
+- **Feed más pausado**: 7 swipes en vez de 9; los clips duran 1–5 s y el scroll se acelera recién antes del drop.
+- **Sin efectos sintetizados**: todos los efectos son grabados (Mixkit + biblioteca de vidIQ). La música todavía es el boceto sintetizado; para hacerla con IA hacen falta créditos (ElevenLabs: plan gratis casi agotado; vidIQ: 23 créditos, el tema cuesta 25; se renueva el 24 dic).
+- `node reel/render.js OUT range A,B [clean]` reparte el render en varios procesos.

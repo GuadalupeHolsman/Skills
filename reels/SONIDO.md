@@ -26,24 +26,25 @@ El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe
 
 Modelos y texturas 3D: Poly Haven (CC0) — pinos `fir_sapling_medium`, sofá `Sofa_01`, texturas `snow_02`, `white_planks_clean`, `grey_roof_tiles`, `brick_wall_02`, `oak_wood_planks`, `wool_boucle`, `clay_plaster`, cielo `kloppenheim_02_puresky`.
 
-## Reel 1 · Autoplay con advertencia (v5)
+## Reel 1 · Autoplay con advertencia (v5, 23 s)
 
-La música ya no es un tema de Mixkit: se sintetiza en `reel1_v5/sound_v5.py` (original, sin licencia), como el diseño sonoro de un spot de producto. Los golpes siguen saliendo de Mixkit.
+Los tiempos salen de `reel1_v5/reel/timing.js` (todo sobre el pulso de 124 BPM; drop en 13,55 s). **Ningún efecto es sintetizado**: todos son sonidos grabados de Mixkit o de la biblioteca de efectos de **vidIQ**. Los WAV de vidIQ se bajan con `vidiq_sound_effect_search` (`includeAudioUrls`) a la carpeta `REELS_VIDIQ_SFX` con los nombres de la tabla; no se suben al repo.
 
 | Momento | Sonido |
 |---|---|
-| Gancho, 0–3,43 s | Drone grave frío (re) + pulso sub en cada pulso de 124 BPM |
-| Cada swipe del feed | Soplido de aire al soltar el dedo + tic suave al asentar el clip (sintetizados, sincronizados con `reel/feed.js`) |
-| La etiqueta se estampa, 1,6 s | Boom sub con cola + *Quick zoom impact* [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) + *Paper slide* [1530](https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3) |
-| "Oh my god.", 3,43 s | Corte total + *Hard pop click* [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
-| "Good news.", 4,15 s | Pad cálido en re mayor que se abre + tres campanitas |
-| Entra la key, 5,2 s | Vuelven los pulsos, cada vez más fuertes |
-| 7,3–9,4 s | Riser sintetizado + *Cinematic trailer riser* [790](https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3); 0,14 s de silencio justo antes del drop |
-| Drop / escaneo, 9,4 s | Boom + [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) + *Magic notification ring* [2344](https://assets.mixkit.co/active_storage/sfx/2344/2344-preview.mp3); la etiqueta se arranca con *Duct tape* [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3) |
-| Después del drop | Tema cálido a 124 BPM: re – la – si m – sol, pad + arpegio + bajo + bombo |
-| Placa final, 14 s | *Sweeping sparkle* [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3) + pop + campana |
+| Cada swipe del feed | vidIQ `whoosh-air-swish-compact-01` (→ `swish.wav`) y `whoosh-short-low-01` (→ `whoosh_low.wav`), alternados |
+| La etiqueta cae y se estampa, 3,39 s | `whoosh_low` + vidIQ `boom-dramatic-reveal-01` (→ `reveal.wav`) + *Quick zoom impact* [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) + *Paper slide* [1530](https://assets.mixkit.co/active_storage/sfx/1530/1530-preview.mp3) |
+| "Oh my god.", 5,81 s | Corte de la música + *Hard pop click* [2364](https://assets.mixkit.co/active_storage/sfx/2364/2364-preview.mp3) |
+| "Good news.", 7,26 s | *Fast whoosh transition* [1490](https://assets.mixkit.co/active_storage/sfx/1490/1490-preview.mp3) |
+| Entra la key, 8,71 s | *Air woosh* [1489](https://assets.mixkit.co/active_storage/sfx/1489/1489-preview.mp3) |
+| Antes del drop | *Cinematic trailer riser* [790](https://assets.mixkit.co/active_storage/sfx/790/790-preview.mp3), termina justo en el drop |
+| Drop / escaneo, 13,55 s | vidIQ `boom-cinematic-impact-01` (→ `cine.wav`) + [772](https://assets.mixkit.co/active_storage/sfx/772/772-preview.mp3) |
+| La etiqueta se arranca | vidIQ `foley-paper-tear-01` (→ `tear.wav`) + *Duct tape* [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3) + swish |
+| Placa final, 19,84 s | *Sweeping sparkle presentation intro* [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3) |
 
-Master −14 LUFS, pico real −1,5 dBTP. `_sin_musica` = solo los efectos (para usar un tema en tendencia de Instagram con el drop en 9,4 s).
+Música de fondo: por ahora sigue el boceto original de `sound_v5.py` (pulsos graves fríos → pad cálido en "Good news." → tema re – la – si m – sol después del drop), sin campanitas. Queda para reemplazar por un tema hecho con IA (ElevenLabs Music o vidIQ/Lyria) cuando haya créditos, con el drop en 13,55 s.
+
+Master −14 LUFS, pico −1,9 dBFS (limitador antes del AAC). `_sin_musica` = solo los efectos.
 
 ## Reel 1 · Autoplay con advertencia (v4)
 

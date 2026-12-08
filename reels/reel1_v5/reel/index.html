@@ -74,10 +74,11 @@ canvas{position:absolute;left:0;top:0}
  <div id="end"><div id="endglow"></div><img id="endlogo" src="logo_white.png"><canvas id="endfx" width="1080" height="1920"></canvas></div>
  <div id="caps"></div>
 </div>
+<script src="timing.js"></script>
 <script src="feed.js"></script>
 <script>
 const W=1080,H=1920,BEAT=60/124;
-const T={SLAM:1.6,OMG:103/30,GOOD:4.15,KEY:5.2,NEAR:7.3,DROP:9.4,RIP:9.9,CALM:12,END:14};
+const T=window.TIMING;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,k)=>a+(b-a)*k;
 const eo=k=>1-Math.pow(1-cl(k),3), ei=k=>Math.pow(cl(k),3), sm=k=>{k=cl(k);return k*k*(3-2*k)};
 const eob=(k,s=1.9)=>{k=cl(k)-1;return 1+(s+1)*k*k*k+s*k*k};
@@ -170,17 +171,18 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
  $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';if(CLEAN)return;
- if(t<3.38){ // hook: one sentence that builds on the beat and lands WARNINGS on the slam
-  line([['Did'],['you'],['know'],["they're"],['gonna'],['start'],['putting']],300,64,[0,0,0,.48,.72,.97,1.21],0,3.36,t);
-  line([['WARNINGS',YEL,1]],470,138,[T.SLAM],0,3.36,t);
-  line([['on'],['phones?!']],640,84,[1.85,2.0],0,3.36,t)}
- else if(t<4.15) line([['Oh'],['my'],['god.']],330,130,T.OMG,.16,4.12,t);
- else if(t<5.2) line([['Good',AMBH],['news.',AMBH]],330,130,4.2,.2,5.15,t);
- else if(t>=7.3&&t<9.4) line([["Don't"],['wait'],['for'],['the'],['label.']],320,86,7.35,BEAT/2,9.32,t);
- else if(t>=9.4&&t<12) line([['Set',COR,1],['your',COR],['own',COR],['limit.',COR]],310,112,9.42,BEAT/3,11.92,t);
- else if(t>=12&&t<14){line([['Warning'],['label'],['on'],['autoplay:']],300,62,12.05,.12,13.92,t);line([['yes',YEL],['or',YEL],['no?',YEL]],395,130,12.75,.25,13.92,t)}
- else if(t>=14){line([['Build'],['a'],['better'],['day.']],990,66,14.6,.14,null,t);
-  line([['Warning'],['label'],['on'],['autoplay:'],['yes'],['or'],['no?']],1150,40,15.2,.05,null,t)}
+ const H0=T.OMG-.06; // hook: one sentence, word by word, WARNINGS lands on the slam; then it holds so it can be read
+ if(t<T.OMG){
+  line([['Did'],['you'],['know'],["they're"],['gonna'],['start'],['putting']],300,64,[.25,.6,.95,1.55,1.9,2.3,2.7],0,H0,t);
+  line([['WARNINGS',YEL,1]],470,138,[T.SLAM],0,H0,t);
+  line([['on'],['phones?!']],640,84,[T.SLAM+.5,T.SLAM+.8],0,H0,t)}
+ else if(t<T.GOOD) line([['Oh'],['my'],['god.']],330,130,T.OMG,.22,T.GOOD-.05,t);
+ else if(t<T.KEY) line([['Good',AMBH],['news.',AMBH]],330,130,T.GOOD+.05,.3,T.KEY-.05,t);
+ else if(t>=T.NEAR&&t<T.DROP) line([["Don't"],['wait'],['for'],['the'],['label.']],320,86,T.NEAR+.05,BEAT/2,T.DROP-.08,t);
+ else if(t>=T.DROP&&t<T.CALM) line([['Set',COR,1],['your',COR],['own',COR],['limit.',COR]],310,112,T.DROP+.02,BEAT/2,T.CALM-.08,t);
+ else if(t>=T.CALM&&t<T.END){line([['Warning'],['label'],['on'],['autoplay:']],300,62,T.CALM+.05,.16,T.END-.08,t);line([['yes',YEL],['or',YEL],['no?',YEL]],395,130,T.CALM+1.0,.32,T.END-.08,t)}
+ else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,66,T.END+.6,.16,null,t);
+  line([['Warning'],['label'],['on'],['autoplay:'],['yes'],['or'],['no?']],1150,40,T.END+1.4,.06,null,t)}
 }
 
 // ---------- the timeline
@@ -196,10 +198,10 @@ function setTime(t){
  // camera
  let s=1,cx=540,cy=960;
  if(t<T.SLAM){s=lerp(1.5,1.6,t/T.SLAM);cx=560;cy=830}
- else if(t<T.OMG){s=lerp(1,1.04,(t-T.SLAM)/1.8)}
- else if(t<T.GOOD){s=1+1.15*eob((t-T.OMG)/.22,1.6);cx=lerp(540,560,eo((t-T.OMG)/.22));cy=lerp(960,1205,eo((t-T.OMG)/.22))}
- else if(t<T.KEY){const k=eo((t-T.GOOD)/.3);s=lerp(2.15,1,k)+.04*sm((t-T.GOOD-.3)/.75);cy=lerp(1205,960,k);cx=lerp(560,540,k)}
- else if(t<T.NEAR){s=lerp(1.04,1.0,sm((t-T.KEY)/1.5));cx=lerp(540,580,sm((t-T.KEY)/2))}
+ else if(t<T.OMG){s=lerp(1,1.04,(t-T.SLAM)/(T.OMG-T.SLAM))}
+ else if(t<T.GOOD){s=1+1.15*eob((t-T.OMG)/.22,1.6)+.06*sm((t-T.OMG-.22)/(T.GOOD-T.OMG-.22));cx=lerp(540,560,eo((t-T.OMG)/.22));cy=lerp(960,1205,eo((t-T.OMG)/.22))}
+ else if(t<T.KEY){const k=eo((t-T.GOOD)/.3);s=lerp(2.21,1,k)+.04*sm((t-T.GOOD-.3)/(T.KEY-T.GOOD-.3));cy=lerp(1205,960,k);cx=lerp(560,540,k)}
+ else if(t<T.NEAR){s=lerp(1.04,1.0,sm((t-T.KEY)/(T.NEAR-T.KEY)));cx=lerp(540,580,sm((t-T.KEY)/(T.NEAR-T.KEY)))}
  else if(t<T.DROP){const k=sm((t-T.NEAR)/(T.DROP-T.NEAR));s=lerp(1,1.28,k);cx=lerp(580,660,k);cy=lerp(960,900,k)}
  else if(t<T.CALM){s=lerp(1.14,1,eo((t-T.DROP)/1.6))}
  else{s=lerp(1.05,1,sm((t-T.CALM)/2));cy=lerp(960,1000,sm((t-T.CALM)/1))}
@@ -209,7 +211,7 @@ function setTime(t){
  let px=0,py=0,pz=0,ry,rx=3,rz=0;
  if(t<T.SLAM)ry=lerp(-16,-11,t/T.SLAM);
  else if(t<T.KEY)ry=lerp(-11,-5,(t-T.SLAM)/(T.KEY-T.SLAM));
- else if(t<T.DROP)ry=lerp(-5,-34,sm((t-T.KEY)/2.1))-4*sm((t-T.NEAR)/2.1);
+ else if(t<T.DROP)ry=lerp(-5,-34,sm((t-T.KEY)/(T.NEAR-T.KEY)))-4*sm((t-T.NEAR)/(T.DROP-T.NEAR));
  else if(t<T.CALM)ry=lerp(-38,-8,sm((t-T.DROP-.25)/1.9));
  else{const k=sm((t-T.CALM)/.85);ry=lerp(-8,-16,k);rx=lerp(3,66,k);py=lerp(0,250,k);px=lerp(0,-120,k);rz=lerp(0,7,k)}
  if(t>=T.SLAM&&t<T.SLAM+.14)py+=9*Math.sin(Math.PI*(t-T.SLAM)/.14);
@@ -260,7 +262,7 @@ function setTime(t){
  // end card
  const ea=sm((t-(T.END-.12))/.24);$('end').style.opacity=ea;
  if(ea>0){const pul=.75+.25*Math.sin((t-T.END)*Math.PI/BEAT);$('endglow').style.opacity=.55*pul;
-  const lk=(t-14.1)/.35;$('endlogo').style.opacity=cl(lk*3);$('endlogo').style.transform=`scale(${.4+.6*eob(lk)})`;
+  const lk=(t-T.END-.1)/.35;$('endlogo').style.opacity=cl(lk*3);$('endlogo').style.transform=`scale(${.4+.6*eob(lk)})`;
   const e=$('endfx').getContext('2d');e.clearRect(0,0,W,H);drawSparks(e,T.END+.1,t,540,800);drawDust(e,t,.3,1.2)}
  captions(t);
  return feedReady;

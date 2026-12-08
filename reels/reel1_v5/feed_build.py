@@ -12,8 +12,9 @@ import stock
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "reel", "feed")
 FPS, W, H = 30, 702, 1482
-BEAT = 60 / 124
-DROP = 9.4
+TIMING = json.loads(open(os.path.join(HERE, "reel", "timing.js")).read().split("window.TIMING=", 1)[1].strip().rstrip(";"))
+BEAT = 60 / TIMING["BPM"]
+DROP = TIMING["DROP"]
 # crop centre (fraction of the frame width) so the subject stays in the vertical crop
 CLIPS = {51295: 0.50, 1494: 0.46, 42910: 0.50, 34382: 0.55, 46874: 0.50, 51314: 0.46}
 DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21.9}
@@ -21,17 +22,15 @@ DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21
 # Swipes: (beat the content lands on, gesture length s, next clip, start in the clip s).
 # Uneven on purpose: quick flicks, clips that hold for several beats, one "peek" that springs back.
 SWIPES = [
-    (1, 0.40, 1494, 0.2),     # dog in the river
-    (3, 0.46, 42910, 6.4),    # omelette: the flip lands around "Oh my god."
-    (9, 0.42, 34382, 0.6),    # skate, after "Good news."
-    (12, 0.50, 46874, 1.0),   # party
-    (14, 0.36, 51314, 0.4),   # dancer on the court
-    (15, 0.32, 51295, 8.0),   # quick flick: street dance
-    (17, 0.40, 1494, 4.6),    # dog again
-    (18, 0.34, 46874, 5.5),
-    (19, 0.32, 34382, 4.2),
+    (3, 0.45, 1494, 0.2),     # dog in the river, lands while "Did you know" is still being read
+    (6, 0.50, 42910, 4.3),    # omelette, lands just before the slam; its flip comes around "Oh my god."
+    (16, 0.45, 34382, 0.6),   # skate, after "Good news."
+    (20, 0.50, 46874, 1.0),   # party
+    (23, 0.42, 51314, 0.4),   # dancer on the court
+    (25, 0.36, 51295, 8.0),   # quicker now: the scroll speeds up into the drop
+    (27, 0.34, 1494, 4.6),
 ]
-PEEKS = [(2.55, 0.55, 0.16)]  # (start, length, how far the drag goes before springing back)
+PEEKS = [(9.95, 0.55, 0.16)]  # (start, length, how far the drag goes before springing back)
 FIRST = (51295, 2.0)
 
 

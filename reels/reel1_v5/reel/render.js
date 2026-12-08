@@ -9,10 +9,14 @@ const fs = require('fs');
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + __dirname + '/index.html' + (clean ? '?clean' : ''));
   await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(i => i.decode().catch(()=>{}))); });
-  const ts = mode === 'stills' ? list.split(',').map(Number) : [...Array(495).keys()].map(k => k / 30);
+  const N = Math.round(await p.evaluate(() => TIMING.DUR) * 30);
+  // modes: stills t1,t2,... | all | range a,b (frame indices, b exclusive) to split a render across processes
+  let idx = [...Array(N).keys()];
+  if (mode === 'range') { const [a, b] = list.split(',').map(Number); idx = idx.slice(a, b); }
+  const ts = mode === 'stills' ? list.split(',').map(Number) : idx.map(k => k / 30);
   for (let i = 0; i < ts.length; i++) {
     await p.evaluate(t => setTime(t), ts[i]);
-    const name = mode === 'stills' ? `s_${ts[i].toFixed(2)}.png` : `f_${String(i).padStart(4, '0')}.png`;
+    const name = mode === 'stills' ? `s_${ts[i].toFixed(2)}.png` : `f_${String(idx[i]).padStart(4, '0')}.png`;
     await p.screenshot({ path: `${outDir}/${name}` });
   }
   await b.close();
