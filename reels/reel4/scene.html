@@ -26,6 +26,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transpa
 <script type="module">
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from './node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {initRig,poseRig} from './rig.js';
 
 // ---------- constants ----------
 const W=1080,H=1920,FPS=30;
@@ -116,64 +117,108 @@ const kbm=new THREE.Mesh(new THREE.PlaneGeometry(KEY.w,KEY.h),new THREE.MeshBasi
 // --- clock ---
 const clock=new THREE.Group();scene.add(clock);
 const cface=canvasTex(512,512);
-{const x=cface.x;x.fillStyle='#fff';x.beginPath();x.arc(256,256,250,0,7);x.fill();
- x.strokeStyle=INK;for(let i=0;i<12;i++){const a=i*Math.PI/6;x.lineWidth=i%3?10:20;x.beginPath();x.moveTo(256+Math.sin(a)*(i%3?200:180),256-Math.cos(a)*(i%3?200:180));x.lineTo(256+Math.sin(a)*228,256-Math.cos(a)*228);x.stroke();}
+function drawClockFace(){const x=cface.x;x.fillStyle='#fdfdfb';x.beginPath();x.arc(256,256,250,0,7);x.fill();
+ x.strokeStyle='#2b2b33';for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;x.lineWidth=big?7:3;x.beginPath();x.moveTo(256+Math.sin(a)*(big?206:218),256-Math.cos(a)*(big?206:218));x.lineTo(256+Math.sin(a)*232,256-Math.cos(a)*232);x.stroke();}
+ x.fillStyle='#2b2b33';x.font='700 58px M';x.textAlign='center';x.textBaseline='middle';
+ for(let n=1;n<=12;n++){const a=n*Math.PI/6;x.fillText(String(n),256+Math.sin(a)*166,259-Math.cos(a)*166);}
  cface.t.needsUpdate=true;}
-const rim=outlined(new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.3,48),toon(0xF96A78)),0.05);rim.rotation.x=Math.PI/2;clock.add(rim);
+const rim=outlined(new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.24,64),toon(0x2b2b33)),0.04);rim.rotation.x=Math.PI/2;clock.add(rim);
 const faceM=new THREE.Mesh(new THREE.CircleGeometry(0.86,48),new THREE.MeshBasicMaterial({map:cface.t,toneMapped:false}));faceM.position.z=0.16;clock.add(faceM);
-const handMat=new THREE.MeshBasicMaterial({color:0x161a4d});
+const handMat=new THREE.MeshBasicMaterial({color:0x1d1d22});
 const mkHand=(l,w)=>{const g=new THREE.Group();const m=new THREE.Mesh(new RoundedBoxGeometry(w,l,0.03,2,w/2.2),handMat);m.position.y=l/2-0.08;g.add(m);g.position.z=0.19;clock.add(g);return g};
 const hourH=mkHand(0.5,0.1),minH=mkHand(0.72,0.07);
-const pin=new THREE.Mesh(new THREE.CircleGeometry(0.07,20),new THREE.MeshBasicMaterial({color:0xF96A78}));pin.position.z=0.22;clock.add(pin);
-// bells
-for(const s of[-1,1]){const b=outlined(new THREE.Mesh(new THREE.SphereGeometry(0.28,24,12,0,Math.PI*2,0,Math.PI/2),toon(0xF96A78)),0.04);b.position.set(s*0.62,0.86,0);b.rotation.z=-s*0.5;clock.add(b);}
+const pin=new THREE.Mesh(new THREE.CircleGeometry(0.05,20),new THREE.MeshBasicMaterial({color:0x1d1d22}));pin.position.z=0.22;clock.add(pin);
 function setClock(h,m){minH.rotation.z=-m/60*Math.PI*2;hourH.rotation.z=-((h%12)+m/60)/12*Math.PI*2;}
 
 // --- notification bubble (3D) ---
+let notifTex;
+function drawNotifTex(){const x=notifTex.x;x.clearRect(0,0,560,150);
+  x.fillStyle='#fff';rr(x,4,4,552,142,40);x.fill();
+  x.save();x.beginPath();x.arc(72,75,40,0,7);x.clip();x.drawImage(IMG.av1,32,35,80,80);x.restore();
+  x.textAlign='left';x.textBaseline='middle';x.fillStyle='#111';x.font='700 26px M';x.fillText('tomi.travels',134,52);
+  x.fillStyle='#8a8a8f';x.font='21px Helvetica, Arial, sans-serif';x.textAlign='right';x.fillText('now',528,52);
+  x.textAlign='left';x.fillStyle='#333';x.font='23px Helvetica, Arial, sans-serif';x.fillText('tagged you in a post',134,96);
+  notifTex.t.needsUpdate=true;}
 function mkNotif(){
   const g=new THREE.Group();
-  const t=canvasTex(560,150);const x=t.x;
-  x.fillStyle='#fff';rr(x,4,4,552,142,60);x.fill();
-  x.fillStyle=CORAL;x.beginPath();x.arc(74,75,34,0,7);x.fill();
-  x.fillStyle='#c9ccf2';rr(x,130,44,300,24,12);x.fill();rr(x,130,84,210,22,11);x.fill();
-  t.t.needsUpdate=true;
+  notifTex=canvasTex(560,150);
   const body=outlined(new THREE.Mesh(new RoundedBoxGeometry(1.86,0.5,0.12,3,0.2),toon(0xffffff)),0.04);g.add(body);
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(1.86,0.5),new THREE.MeshBasicMaterial({map:t.t,transparent:true,toneMapped:false}));f.position.z=0.065;g.add(f);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(1.86,0.5),new THREE.MeshBasicMaterial({map:notifTex.t,transparent:true,toneMapped:false}));f.position.z=0.065;g.add(f);
   scene.add(g);return g;
 }
 const notif=mkNotif();
 
-// --- feed tunnel cards ---
-const CARD_STYLES=[];
-function cardTex(kind){
-  const t=canvasTex(320,400),x=t.x;const fills=['#ffffff','#c7ccff',LAV,'#5b65d8','#ffffff'];
-  const base=fills[kind%fills.length];x.fillStyle=INK;rr(x,0,0,320,400,34);x.fill();
-  x.fillStyle=base;rr(x,8,8,304,384,28);x.fill();
-  const ink=(base==='#5b65d8'||base===LAV)?'rgba(255,255,255,.75)':'#8f96e8';
-  x.fillStyle=ink;
-  if(kind%4===0){ // post
-    x.beginPath();x.arc(52,52,22,0,7);x.fill();rr(x,86,38,150,16,8);x.fill();
-    x.fillStyle=(base==='#ffffff')?'#aab0f5':'rgba(255,255,255,.45)';rr(x,26,92,268,200,18);x.fill();
-    x.fillStyle=CORAL;x.beginPath();const hx=48,hy=330;x.moveTo(hx,hy+10);x.bezierCurveTo(hx-22,hy-8,hx-8,hy-26,hx,hy-12);x.bezierCurveTo(hx+8,hy-26,hx+22,hy-8,hx,hy+10);x.fill();
-    x.fillStyle=ink;rr(x,80,320,170,16,8);x.fill();
-  } else if(kind%4===1){ // video
-    x.fillStyle=(base==='#ffffff')?'#5b65d8':'rgba(255,255,255,.4)';rr(x,26,26,268,300,18);x.fill();
-    x.fillStyle='#fff';x.beginPath();x.moveTo(135,135);x.lineTo(135,215);x.lineTo(200,175);x.fill();
-    x.fillStyle=ink;rr(x,26,346,200,18,9);x.fill();
-  } else if(kind%4===2){ // text post
-    x.beginPath();x.arc(52,52,22,0,7);x.fill();rr(x,86,38,120,16,8);x.fill();
-    for(let i=0;i<6;i++){rr(x,26,110+i*42,i===5?150:268,20,10);x.fill();}
-  } else { // notification stack
-    for(let i=0;i<3;i++){x.fillStyle='#fff';rr(x,22,30+i*120,276,96,40);x.fill();x.fillStyle=CORAL;x.beginPath();x.arc(68,78+i*120,20,0,7);x.fill();x.fillStyle='#c9ccf2';rr(x,104,62+i*120,150,16,8);x.fill();rr(x,104,92+i*120,100,14,7);x.fill();}
-  }
-  t.t.needsUpdate=true;return t.t;
+// --- feed tunnel cards: real feed UI with real photos (Unsplash) and real video (Mixkit) ---
+const FEED=[ // kind, media, user, avatar, likes, caption
+ ['photo','friends','maya.rios','av2','2,481','sunday energy with my fav'],
+ ['video','33906','nightshift.studio','av3','18.2K','new set dropping friday'],
+ ['photo','coffee','lu.cooks','av4','934','slow mornings only'],
+ ['photo','frenchie','pancho.the.frenchie','av1','12.7K','do not disturb'],
+ ['video','1191','tomi.travels','av1','6,302','golden hour hits different'],
+ ['notifs'],
+ ['photo','party','maya.rios','av2','3,115','last night was a movie'],
+ ['video','1548','border.collie.life','av3','41.9K','he knows he is cute'],
+ ['photo','breakfast','lu.cooks','av4','1,208','breakfast for two'],
+ ['photo','sunset','tomi.travels','av1','8,844','no filter needed'],
+ ['video','1210','two.fluffs','av2','27.5K','brothers'],
+ ['photo','golden','sunny.goldie','av3','15.1K','first day home'],
+];
+const CW=400,CH=500,MEDIA_Y=64,MEDIA_H=318;
+const IMG={},VID={};
+function heart(x,cx,cy,s,fill){x.beginPath();x.moveTo(cx,cy+s*0.9);x.bezierCurveTo(cx-s*1.3,cy-s*0.1,cx-s*0.6,cy-s*1.05,cx,cy-s*0.35);x.bezierCurveTo(cx+s*0.6,cy-s*1.05,cx+s*1.3,cy-s*0.1,cx,cy+s*0.9);x.closePath();fill?x.fill():x.stroke();}
+function icons(x,y,liked){
+  x.strokeStyle='#111';x.fillStyle='#ff3040';x.lineWidth=2.6;x.lineJoin='round';x.lineCap='round';
+  heart(x,30,y,13,liked);if(!liked){}
+  // comment bubble
+  x.beginPath();x.arc(74,y,12,Math.PI*0.75,Math.PI*0.6+Math.PI*2);x.lineTo(62,y+13);x.closePath();x.stroke();
+  // send
+  x.beginPath();x.moveTo(104,y-11);x.lineTo(130,y-11);x.lineTo(115,y+13);x.lineTo(113,y+1);x.closePath();x.moveTo(113,y+1);x.lineTo(130,y-11);x.stroke();
+  // bookmark
+  x.beginPath();x.moveTo(362,y-12);x.lineTo(380,y-12);x.lineTo(380,y+13);x.lineTo(371,y+5);x.lineTo(362,y+13);x.closePath();x.stroke();
 }
-const cardTexs=[];for(let k=0;k<10;k++)cardTexs.push(cardTex(k));
+function avatar(x,img,cx,cy,r){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(img,cx-r,cy-r,r*2,r*2);x.restore();
+  x.strokeStyle='#e1306c';x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,r+3.5,0,7);x.stroke();}
+function cover(x,img,dx,dy,dw,dh){const ir=img.width/img.height,r=dw/dh;let sw=img.width,sh=img.height,sx0=0,sy0=0;
+  if(ir>r){sw=sh*r;sx0=(img.width-sw)/2;}else{sh=sw/r;sy0=(img.height-sh)/2;}x.drawImage(img,sx0,sy0,sw,sh,dx,dy,dw,dh);}
+function drawPost(t,d,f){
+  const x=t.x;const [kind,media,user,av,likes,cap]=d;
+  x.clearRect(0,0,CW,CH);x.save();rr(x,0,0,CW,CH,26);x.clip();x.fillStyle='#fff';x.fillRect(0,0,CW,CH);
+  avatar(x,IMG[av],34,32,17);
+  x.fillStyle='#111';x.font='700 17px M';x.textAlign='left';x.textBaseline='middle';x.fillText(user,62,32);
+  x.fillStyle='#111';for(let i=0;i<3;i++){x.beginPath();x.arc(360+i*9,32,2.3,0,7);x.fill();}
+  if(kind==='video'){const fr=VID[media];cover(x,fr[f%fr.length],0,MEDIA_Y,CW,MEDIA_H);
+    // reel chrome: progress bar + mute pill
+    x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW,4);x.fillStyle='#fff';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW*((f%fr.length)/fr.length),4);
+    x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(368,MEDIA_Y+MEDIA_H-28,15,0,7);x.fill();
+    x.fillStyle='#fff';x.beginPath();x.moveTo(361,MEDIA_Y+MEDIA_H-32);x.lineTo(365,MEDIA_Y+MEDIA_H-32);x.lineTo(371,MEDIA_Y+MEDIA_H-37);x.lineTo(371,MEDIA_Y+MEDIA_H-19);x.lineTo(365,MEDIA_Y+MEDIA_H-24);x.lineTo(361,MEDIA_Y+MEDIA_H-24);x.closePath();x.fill();
+  } else cover(x,IMG[media],0,MEDIA_Y,CW,MEDIA_H);
+  icons(x,MEDIA_Y+MEDIA_H+30,likes.length>4);
+  x.fillStyle='#111';x.font='700 17px M';x.fillText(likes+' likes',18,MEDIA_Y+MEDIA_H+66);
+  x.font='700 16px M';x.fillText(user,18,MEDIA_Y+MEDIA_H+94);const uw=x.measureText(user).width;
+  x.fillStyle='#333';x.font='16px Helvetica, Arial, sans-serif';x.fillText(cap,26+uw,MEDIA_Y+MEDIA_H+94);
+  x.restore();x.strokeStyle='rgba(22,26,77,.9)';x.lineWidth=6;rr(x,3,3,CW-6,CH-6,24);x.stroke();
+  t.t.needsUpdate=true;
+}
+const NOTIFS=[['av2','maya.rios','liked your photo','2m'],['av1','tomi.travels','started following you','5m'],['av4','lu.cooks','commented: "omg recipe pls"','9m'],['av3','border.collie.life','posted a new reel','12m']];
+function drawNotifs(t){
+  const x=t.x;x.clearRect(0,0,CW,CH);x.save();rr(x,0,0,CW,CH,26);x.clip();
+  const g=x.createLinearGradient(0,0,0,CH);g.addColorStop(0,'#5b65d8');g.addColorStop(1,'#2a3196');x.fillStyle=g;x.fillRect(0,0,CW,CH);
+  NOTIFS.forEach(([av,u,msg,tm],i)=>{const y=22+i*118;x.fillStyle='rgba(255,255,255,.9)';rr(x,14,y,CW-28,104,26);x.fill();
+    x.save();x.beginPath();x.arc(58,y+52,26,0,7);x.clip();x.drawImage(IMG[av],32,y+26,52,52);x.restore();
+    x.textAlign='left';x.textBaseline='middle';x.fillStyle='#111';x.font='700 17px M';x.fillText(u,98,y+38);
+    x.fillStyle='#8a8a8f';x.font='15px Helvetica, Arial, sans-serif';x.textAlign='right';x.fillText(tm,CW-30,y+38);
+    x.textAlign='left';x.fillStyle='#333';x.font='16px Helvetica, Arial, sans-serif';x.fillText(msg,98,y+68);});
+  x.restore();x.strokeStyle='rgba(22,26,77,.9)';x.lineWidth=6;rr(x,3,3,CW-6,CH-6,24);x.stroke();t.t.needsUpdate=true;
+}
+const cardTexs=FEED.map(()=>canvasTex(CW,CH).t);
+const cardCan=cardTexs.map((t,i)=>({t,x:t.image.getContext('2d'),d:FEED[i]}));
+function paintCards(f){for(const c of cardCan){if(c.d[0]==='video')drawPost(c,c.d,f);}}
+function buildCards(){for(const c of cardCan){if(c.d[0]==='notifs')drawNotifs(c);else drawPost(c,c.d,0);}}
 const cards=[];const cardG=new THREE.Group();scene.add(cardG);
 for(let i=0;i<70;i++){
   const z=-34+rnd()*30; // depth
   const sc=0.9+rnd()*0.9;
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,2.0*sc),new THREE.MeshBasicMaterial({map:cardTexs[i%10],transparent:true,toneMapped:false,fog:true}));
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,2.0*sc),new THREE.MeshBasicMaterial({map:cardTexs[i%cardTexs.length],transparent:true,toneMapped:false,fog:true}));
   // keep cards out of the central column near the camera
   let x=(rnd()*2-1);const spread=(20-z)*Math.tan(15*Math.PI/180)*W/H*1.15;
   x=x*spread; if(z>-6&&Math.abs(x)<1.4)x=Math.sign(x||1)*(1.4+rnd());
@@ -207,19 +252,19 @@ const ST='stroke:#000;stroke-width:6px;stroke-linecap:round;stroke-linejoin:roun
 const LOCKY=`
 <g id="L">
  <g id="Lbody">
-  <g id="armR"><path style="fill:#fff;stroke:#000;stroke-width:6px" d="M740.61,579.84l10.51,60.38,2.48,14.24,6.79,39.02c12.16,6.54,21.21,18.52,23.35,33.23,3.59,24.67-13.5,47.59-38.17,51.18-24.67,3.59-47.59-13.5-51.18-38.17-2.14-14.72,3.11-28.77,12.9-38.51l-4.51-38.41-1.86-15.82-7.08-60.33c-2.36-16.2,44.42-23.01,46.78-6.81Z"/></g>
-  <g id="legR"><path style="fill:#878ee5;${ST}" d="M578.99,697.48v134.69h22.77c11.33,0,20.52,9.19,20.52,20.52h0c0,11.33-9.19,20.52-20.52,20.52h-61.9c-11.33,0-20.52-9.190-20.52-20.52v-155.21h59.64Z"/></g>
-  <g id="legL"><path style="fill:#878ee5;${ST}" d="M467.18,704.11v134.69h22.77c11.33,0,20.52,9.19,20.52,20.52h0c0,11.33-9.19,20.52-20.52,20.52h-61.9c-11.330,0-20.52-9.19-20.52-20.52v-155.21h59.64Z"/></g>
+  <path id="armR" style="fill:#fff;stroke:#000;stroke-width:6px;stroke-linejoin:round"/>
+  <path id="legR" style="fill:#878ee5;${ST}"/>
+  <path id="legL" style="fill:#878ee5;${ST}"/>
   <g id="torso">
-   <path style="fill:#9fd8ff;${ST}" d="M498.16,144.77h0c-83.37,0-150.96,67.59-150.96,150.96v54.08h83.22v-54.44c0-37.420,30.33-67.75,67.75-67.75h0c37.41,0,67.75,30.33,67.75,67.75v54.44h83.22v-54.08c0-83.37-67.59-150.96-150.96-150.96Z"/>
-   <path style="${ST}" d="M377.95,758.06l-86.2-5.43c-16.65.11-30.2-13.35-30.2-30l-2.26-343.96c0-14.99,11.07-27.68,25.92-29.720l90.48-12.43,2.26,421.53Z"/>
-   <path style="fill:#3f49cc;${ST}" d="M715.4,749.57l-337.45,8.49c-16.86.42-30.75-13.13-30.75-29.990v-361.54c0-16.57,13.43-30,30-30h337.45c16.57,0,30,13.43,30,30v353.05c0,16.27-12.98,29.58-29.25,29.99Z"/>
+   <path id="shk" style="fill:#9fd8ff;${ST}"/>
+   <path id="side" style="${ST}"/>
+   <path id="front" style="fill:#3f49cc;${ST}"/>
    <g id="face">
     <g id="eyes"></g>
     <g id="mouth"></g>
    </g>
   </g>
-  <g id="armL"><path style="fill:#fff;stroke:#000;stroke-width:6px" d="M284.21,591.45s-5.99,34.42-10.51,60.38-9.27,53.26-9.27,53.26c-12.16,6.54-21.21,18.52-23.35,33.23-3.59,24.67,13.5,47.59,38.17,51.18,24.67,3.59,47.59-13.5,51.18-38.17,2.14-14.72-3.110-28.77-12.9-38.51,0,0,3.56-30.3,6.37-54.230,2.81-23.94,7.08-60.33,7.08-60.33,2.36-16.2-44.42-23.01-46.78-6.81Z"/></g>
+  <path id="armL" style="fill:#fff;stroke:#000;stroke-width:6px;stroke-linejoin:round"/>
  </g>
  <g id="stars"></g>
 </g>`;
@@ -254,7 +299,8 @@ function starPath(r){let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*
 // overlay layers: behind-locky fx, locky, front fx
 ov.innerHTML=`<g id="fxB"></g><g id="Lwrap">${LOCKY}</g><g id="fxF"></g>`;
 const $=id=>document.getElementById(id);
-const L={wrap:$('Lwrap'),body:$('Lbody'),armR:$('armR'),armL:$('armL'),legR:$('legR'),legL:$('legL'),torso:$('torso'),face:$('face'),eyes:$('eyes'),mouth:$('mouth'),stars:$('stars')};
+const L={wrap:$('Lwrap'),body:$('Lbody'),armR:$('armR'),armL:$('armL'),legR:$('legR'),legL:$('legL'),shk:$('shk'),side:$('side'),front:$('front'),torso:$('torso'),face:$('face'),eyes:$('eyes'),mouth:$('mouth'),stars:$('stars')};
+initRig();
 const BASE_S=0.455; // 728 svg units -> ~280px
 // pose = {x,y (px of feet), s, sx, sy, rot(deg), pivot:'feet'|'center', armL, armR (deg), legL, legR, eyes, eyeK, eyeDx, eyeDy, blink, mouth, mouthK, faceDx, faceDy, opacity, stars:0..1, starsT}
 function drawLocky(p){
@@ -262,11 +308,10 @@ function drawLocky(p){
   const s=(p.s??1)*BASE_S;
   L.wrap.setAttribute('transform',`translate(${p.x},${p.y}) rotate(${p.rot||0}) scale(${s*(p.sx??1)},${s*(p.sy??1)}) translate(${-pv[0]},${-pv[1]})`);
   L.wrap.style.opacity=p.opacity??1;
-  L.armR.setAttribute('transform',`rotate(${-(p.armR||0)} 727 592)`);
-  L.armL.setAttribute('transform',`rotate(${-(p.armL||0)} 307 596)`);
-  L.legR.setAttribute('transform',`rotate(${p.legR||0} 549 700) translate(0,${p.legRy||0})`);
-  L.legL.setAttribute('transform',`rotate(${p.legL||0} 437 706) translate(0,${p.legLy||0})`);
-  L.face.setAttribute('transform',`translate(${p.faceDx||0},${p.faceDy||0})`);
+  const R=poseRig(p);
+  for(const k of ['armL','armR','legL','legR','side','front'])L[k].setAttribute('d',R[k]);
+  L.shk.setAttribute('d',R.shackle);
+  L.face.setAttribute('transform',`translate(${(p.faceDx||0)+R.face[0]},${(p.faceDy||0)+R.face[1]}) rotate(${R.tilt*0.6} 546 505)`);
   const ek=p.eyes||'normal';
   L.eyes.innerHTML=(ek==='normal'||ek==='wide')&&p.blink!=null&&p.blink<1?blinkEyes(p.blink,p.eyeDx||0,p.eyeDy||0):eyesSVG(ek,p.eyeDx||0,p.eyeDy||0,p.eyeK??(ek==='wide'?1.3:1));
   L.mouth.innerHTML=mouthSVG(p.mouth||'smile',p.eyeDx?p.eyeDx*0.6:0,p.eyeDy?p.eyeDy*0.6:0,p.mouthK??1);
@@ -295,21 +340,30 @@ let appImg,keyImg;
 const sx=scr.x;
 function drawScreen(mode,notifT,appA){
   sx.clearRect(0,0,540,1040);
-  // lock screen
-  const g=sx.createLinearGradient(0,0,0,1040);g.addColorStop(0,'#3d48c8');g.addColorStop(1,'#232a8a');
-  sx.fillStyle=g;sx.fillRect(0,0,540,1040);
-  sx.fillStyle='rgba(255,255,255,.08)';sx.beginPath();sx.arc(420,860,260,0,7);sx.fill();sx.beginPath();sx.arc(80,980,180,0,7);sx.fill();
-  sx.fillStyle='#fff';sx.font='800 150px M';sx.textAlign='center';sx.textBaseline='alphabetic';sx.fillText('7:58',270,330);
-  sx.fillStyle='rgba(255,255,255,.7)';rr(sx,195,372,150,14,7);sx.fill();
+  // lock screen: real wallpaper photo, time, date, flashlight / camera
+  cover(sx,IMG.wallpaper,0,0,540,1040);
+  sx.fillStyle='rgba(10,14,60,.18)';sx.fillRect(0,0,540,1040);
+  sx.fillStyle='#fff';sx.textAlign='left';sx.textBaseline='middle';sx.font='700 22px M';sx.fillText('9:41'.replace('9:41','7:58'),44,46);
+  // status icons (signal bars, battery)
+  for(let i=0;i<4;i++){sx.fillRect(404+i*9,52-i*4,6,8+i*4);} sx.strokeStyle='#fff';sx.lineWidth=2;rr(sx,452,36,40,20,6);sx.stroke();sx.fillRect(456,40,26,12);sx.fillRect(494,42,3,8);
+  sx.textAlign='center';sx.textBaseline='alphabetic';sx.font='700 30px M';sx.fillStyle='rgba(255,255,255,.92)';sx.fillText('Tuesday, December 8',270,190);
+  sx.font='800 150px M';sx.fillStyle='#fff';sx.fillText('7:58',270,330);
+  // bottom buttons
+  for(const [cx2,ic] of [[92,'f'],[448,'c']]){sx.fillStyle='rgba(30,34,80,.45)';sx.beginPath();sx.arc(cx2,930,40,0,7);sx.fill();sx.strokeStyle='#fff';sx.lineWidth=3;
+    if(ic==='f'){sx.beginPath();sx.moveTo(cx2-9,912);sx.lineTo(cx2+9,912);sx.lineTo(cx2+5,930);sx.lineTo(cx2+5,950);sx.lineTo(cx2-5,950);sx.lineTo(cx2-5,930);sx.closePath();sx.stroke();}
+    else{rr(sx,cx2-17,918,34,25,6);sx.stroke();sx.beginPath();sx.arc(cx2,930,7,0,7);sx.stroke();}}
+  sx.fillStyle='#fff';rr(sx,190,1006,160,8,4);sx.fill();
   // notch
   sx.fillStyle='#0b0c1a';rr(sx,200,22,140,38,19);sx.fill();
   if(appA>0){sx.globalAlpha=appA;sx.drawImage(appImg,0,0,540,1040*1.0);sx.globalAlpha=1;sx.fillStyle='#0b0c1a';rr(sx,200,22,140,38,19);sx.fill();}
-  if(notifT>0){ // banner sliding from top
-    const y=lerp(-150,92,eBack(cl(notifT)));
-    sx.fillStyle='rgba(0,0,0,.18)';rr(sx,30,y+8,480,120,46);sx.fill();
-    sx.fillStyle='#fff';rr(sx,30,y,480,120,46);sx.fill();
-    sx.fillStyle=CORAL;sx.beginPath();sx.arc(96,y+60,30,0,7);sx.fill();
-    sx.fillStyle='#c9ccf2';rr(sx,148,y+34,250,20,10);sx.fill();rr(sx,148,y+68,170,18,9);sx.fill();
+  if(notifT>0){ // real notification banner sliding from top
+    const y=lerp(-170,appA>0.5?92:380,eBack(cl(notifT)));
+    sx.fillStyle='rgba(0,0,0,.18)';rr(sx,22,y+8,496,132,34);sx.fill();
+    sx.fillStyle='rgba(245,246,255,.96)';rr(sx,22,y,496,132,34);sx.fill();
+    sx.save();sx.beginPath();sx.arc(84,y+66,36,0,7);sx.clip();sx.drawImage(IMG.av2,48,y+30,72,72);sx.restore();
+    sx.textAlign='left';sx.textBaseline='middle';sx.fillStyle='#111';sx.font='700 24px M';sx.fillText('maya.rios',136,y+46);
+    sx.fillStyle='#8a8a8f';sx.font='20px Helvetica, Arial, sans-serif';sx.textAlign='right';sx.fillText('now',496,y+46);
+    sx.textAlign='left';sx.fillStyle='#333';sx.font='22px Helvetica, Arial, sans-serif';sx.fillText('sent you a reel: "this is SO you"',136,y+86);
   }
   scr.t.needsUpdate=true;
 }
@@ -358,7 +412,7 @@ function hideAll(){phone.visible=false;keyG.visible=false;clock.visible=false;no
 function basePose(f){const [x,y]=lockyFeetOnPhone();const b=idleBob(f);const ph=beatPhase(f)/BEAT*2*Math.PI;const br=Math.sin(ph);
   return {x,y,sx:1+0.04*b-0.012*br,sy:1-0.05*b+0.018*br,rot:1.5*Math.sin(ph/2+0.3)*0,eyeDy:8,eyeDx:2*Math.sin(ph),armL:-4*b+5*br,armR:4*b+5*Math.sin(ph+1)};}
 
-function render(f,mode='full'){
+function shotLogic(f){
   const [shot,l]=shotOf(f);
   hideAll();cam.zoom=1;cam.position.set(0,0,20);cam.rotation.set(0,0,0);cam.updateProjectionMatrix();
   let pose={...basePose(f)},bgKind='rays',bgA=1,stg={},fb='',ff='';
@@ -403,7 +457,7 @@ function render(f,mode='full'){
   if(shot>=4&&shot<=9){
     cardG.visible=true;bgKind='tunnel';
     let alpha=1;if(shot===9)alpha=1-seg(l,2,22);
-    layoutCards(f,alpha);bgA=alpha;
+    layoutCards(f,alpha);paintCards(f);bgA=alpha;
     ff+=windLines(f,shot<=7?1:shot===8?1-seg(l,0,40):0);
   }
 
@@ -415,9 +469,9 @@ function render(f,mode='full'){
       eyes:'wide',eyeK:1.25,mouth:'grin',eyeDy:0};
     pose.y+=Math.sin(l*0.15)*20;
     if(window.COVER){pose.mouth='o';pose.eyeK=1.45;pose.mouthK=1.1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;}
-    // clock passing with hands spinning
+    // a plain wall clock drifts past in the tunnel: 8:05, nothing else
     clock.visible=true;const ct=seg(l,8,52);const p=px2w(900,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.95);
-    clock.rotation.z=lerp(0.3,-0.3,ct);setClock(8+l*0.35,(l*11)%60);
+    clock.rotation.z=0;setClock(8,5);
   }
   if(shot===5){
     const pin=spring(seg(l,0,10),1.3,5);
@@ -444,9 +498,8 @@ function render(f,mode='full'){
     if(l>36){pose.eyes='wide';pose.eyeK=1.1;pose.mouth='flat';pose.rot=l*5.5*Math.exp(-(l-36)*0.05)+0;}
     // clock sits upper right, readable at 9:14
     clock.visible=true;const e=eOut(seg(l,0,10));const p=px2w(lerp(1300,770,e),lerp(900,760,e)-l*1.2);clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(1.15);
-    clock.rotation.z=Math.sin(l*0.1)*0.06;setClock(9,14);
+    clock.rotation.z=0;setClock(9,14);
     const r=w2px(new THREE.Vector3(p.x+1.15,p.y,1.5));_clockR=Math.abs(r[0]-w2px(clock.position)[0])+20;
-    if(l>=10&&l<18)ff+=impactBurst(w2px(clock.position)[0],w2px(clock.position)[1],(l-10)/8,CORAL);
   }
   if(shot===8){
     const t=l/58;
@@ -502,6 +555,35 @@ function render(f,mode='full'){
     if(l>=86){pose.eyes='normal';pose.mouth='smile';}
   }
 
+  return {shot,l,pose,bgKind,bgA,stg,fb,ff,scrMode};
+}
+
+// ---------- secondary motion: every part has its own timing ----------
+// Springs driven by Locky's real acceleration in the shot: the body leads, the shackle,
+// the body bend, the arms and the legs follow with their own lag and settle.
+function secondary(f){
+  const [shot,l]=shotOf(f);const s0=f-l,start=Math.max(s0,f-60);
+  const P=[];for(let k=Math.max(s0,start-2);k<=f;k++){const p=shotLogic(k).pose;P.push({k,x:p.x,y:p.y,r:p.rot||0,s:(p.s??1)});}
+  const ch={shk:[0,0,.16,.22],lean:[0,0,.2,.28],arm:[0,0,.14,.2],leg:[0,0,.22,.3]}; // [pos,vel,K,C]
+  for(let i=2;i<P.length;i++){
+    const a=P[i],b=P[i-1],c=P[i-2],sc=1/Math.max(.3,a.s);
+    const ax=(a.x-2*b.x+c.x)*sc,ay=(a.y-2*b.y+c.y)*sc,ar=(a.r-2*b.r+c.r);
+    // rotate linear acceleration into the body frame
+    const t=-a.r*Math.PI/180,bx=ax*Math.cos(t)-ay*Math.sin(t),by=ax*Math.sin(t)+ay*Math.cos(t);
+    const inp={shk:-(bx*0.9+ar*1.4),lean:-(bx*0.012+ar*0.02),arm:by*1.6-Math.abs(bx)*0.5,leg:-by*1.2};
+    for(const k in ch){const q=ch[k];const acc=-q[2]*q[0]-q[3]*q[1]+inp[k];q[1]+=acc;q[0]+=q[1];}
+  }
+  const cl2=(v,m)=>Math.max(-m,Math.min(m,v));
+  return {shk:cl2(ch.shk[0],28),lean:cl2(ch.lean[0],.45),arm:cl2(ch.arm[0],70),leg:cl2(ch.leg[0],35)};
+}
+
+function render(f,mode='full'){
+  const {shot,l,pose,bgKind,bgA,stg,fb,ff,scrMode}=shotLogic(f);
+  const sec=secondary(f);shotLogic(f); // re-run so the 3D objects hold frame f
+  pose.shackle=(pose.shackle||0)+sec.shk;pose.lean=(pose.lean||0)+sec.lean;
+  pose.armL=(pose.armL||0)-sec.arm;pose.armR=(pose.armR||0)+sec.arm;
+  pose.legL=(pose.legL||0)+sec.leg*0.6;pose.legR=(pose.legR||0)-sec.leg*0.6;
+  window._sec=sec;
   // draw
   if(shot!==4&&shot!==5&&shot!==6&&shot!==7&&shot!==8&&shot!==9)setBg(bgKind);else setBg('tunnel',bgA);
   if(shot===9&&bgA<1){/* fade tunnel->flat handled by setBg */}
@@ -521,6 +603,11 @@ function render(f,mode='full'){
   await document.fonts.load('800 100px M');await document.fonts.load('700 40px M');
   appImg=await loadImg('../handoff_reel4/ref/app/app_scan_experience_ready.webp');
   keyImg=await loadImg('../handoff_reel4/ref/key/key_moves_77_sparkle.png');
+  const PH_=['friends','party','coffee','breakfast','sunset','frenchie','golden','av1','av2','av3','av4','wallpaper'];
+  await Promise.all(PH_.map(async k=>{IMG[k]=await loadImg('media/photos/'+k+'.jpg');}));
+  const VN={'1191':73,'1548':73,'33906':73,'1210':72};
+  await Promise.all(Object.entries(VN).map(async([k,n])=>{VID[k]=await Promise.all([...Array(n)].map((_,i)=>loadImg(`media/vid/${k}/${String(i+1).padStart(3,'0')}.jpg`)));}));
+  buildCards();drawNotifTex();drawClockFace();
   for(const [t,img] of [[kFront,keyImg],[kBack,null]]){const x=t.x;x.save();rr(x,0,0,972,613,48);x.clip();
     if(img)x.drawImage(img,0,0,972,613);else{x.fillStyle='#a1acff';x.fillRect(0,0,972,613);} x.restore();t.t.needsUpdate=true;}
   // sample real key colour for the back/body
