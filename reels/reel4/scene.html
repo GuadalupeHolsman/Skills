@@ -116,15 +116,27 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s
 // --- phone ---
 const PH={w:330*PX,h:640*PX,cx:540,cy:1110}; // px layout of shot 01/11
 const phone=new THREE.Group();scene.add(phone);
-const pbody=outlined(new THREE.Mesh(new RoundedBoxGeometry(PH.w,PH.h,0.22,6,0.2),metal(0xb9bdc8,0.3)),0.05);phone.add(pbody);
+// real phone: rounded-rect slab (extruded, bevelled), black glass front/back, titanium band, side buttons
+function rrShape(w,h,r){const sh=new THREE.Shape(),x=-w/2,y=-h/2;sh.moveTo(x+r,y);sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);
+  sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);return sh;}
+const PR=0.27,PB=0.035,PD=0.15;
+const pgeo=new THREE.ExtrudeGeometry(rrShape(PH.w-2*PB,PH.h-2*PB,PR-PB),{depth:PD,bevelEnabled:true,bevelThickness:0.035,bevelSize:PB,bevelSegments:6,curveSegments:24});
+pgeo.translate(0,0,-PD/2);
+const frontGlass=new THREE.MeshPhysicalMaterial({color:0x07070a,roughness:0.08,clearcoat:1,clearcoatRoughness:0.02,metalness:0,envMapIntensity:1.2});
+const band=metal(0x8d9099,0.22);
+const pbody=new THREE.Mesh(pgeo,[frontGlass,band]);phone.add(pbody);
+for(const [y,h,side] of [[0.75,0.42,1],[1.05,0.22,-1],[0.72,0.36,-1],[0.30,0.36,-1]]){ // power / action / volume buttons
+  const b=new THREE.Mesh(new RoundedBoxGeometry(0.035,h,0.07,3,0.016),band);b.position.set(side*(PH.w/2+0.008),y,0);phone.add(b);}
 const scr=canvasTex(540,1040);
-const screen=new THREE.Mesh(new THREE.PlaneGeometry(PH.w-0.13,PH.h-0.13),new THREE.MeshBasicMaterial({map:scr.t,toneMapped:false}));
-screen.position.z=0.115;phone.add(screen);
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(PH.w-0.1,PH.h-0.1),new THREE.MeshBasicMaterial({map:scr.t,toneMapped:false}));
+screen.position.z=PD/2+0.042;phone.add(screen);
 // rounded mask for the screen
 const scrMask=canvasTex(540,1040);
-scrMask.x.fillStyle='#000';scrMask.x.fillRect(0,0,540,1040);scrMask.x.fillStyle='#fff';rr(scrMask.x,0,0,540,1040,56);scrMask.x.fill();
+scrMask.x.fillStyle='#000';scrMask.x.fillRect(0,0,540,1040);scrMask.x.fillStyle='#fff';rr(scrMask.x,0,0,540,1040,72);scrMask.x.fill();
 screen.material.alphaMap=scrMask.t;screen.material.alphaTest=0.5; // opaque cut-out, so the cover glass can refract it
-const scrGlass=new THREE.Mesh(new RoundedBoxGeometry(PH.w-0.05,PH.h-0.05,0.04,4,0.17),glass({roughness:0.02,thickness:0.08,iridescence:0.1}));scrGlass.position.z=0.135;phone.add(scrGlass);
+// cover glass = a sharp, faint reflection sheen over the screen (no refraction blur)
+const sheenT=canvasTex(256,512);{const x=sheenT.x;const g=x.createLinearGradient(0,0,256,512);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.32,'rgba(255,255,255,.05)');g.addColorStop(.33,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,512);sheenT.t.needsUpdate=true;}
+const sheen=new THREE.Mesh(new THREE.PlaneGeometry(PH.w-0.1,PH.h-0.1),new THREE.MeshBasicMaterial({map:sheenT.t,alphaMap:scrMask.t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sheen.position.z=PD/2+0.046;phone.add(sheen);
 
 // --- key (Locky Moves · Sparkle) ---
 const KEY={w:2.0,h:2.0*613/972};
