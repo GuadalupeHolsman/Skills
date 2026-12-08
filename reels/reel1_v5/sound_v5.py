@@ -5,14 +5,14 @@ Sound effects are recorded library sounds only: Mixkit (lib/sound.py) and the vi
 The bed music is still the original 124 BPM sketch (cold pulses and drone for the hook, warm pad on
 "Good news.", warm theme D - A - Bm - G after the drop) until it is replaced by an AI-made track.
 Times come from reel/timing.js; the feed gestures from reel/feed.js.
-    python3 sound_v5.py OUT_DIR      -> OUT_DIR/mix.m4a (full), OUT_DIR/sfx.m4a (effects only, "sin música")
+    python3 sound_v5.py OUT_DIR [MIXKIT_MUSIC_ID]  -> OUT_DIR/mix.m4a (full), OUT_DIR/sfx.m4a (effects only, "sin música")
 Master: -14 LUFS, true peak -1.5 dBTP.
 """
 import os, sys, json, subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
-from sound import SR, SFX, Mix, load
+from sound import SR, SFX, MUSIC, Mix, load
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDIQ = os.environ.get("REELS_VIDIQ_SFX", "/tmp/reels_vidiq_sfx")
@@ -79,6 +79,29 @@ def bass(m, dur, vol=0.32):
     return st((np.sin(2 * np.pi * hz(m) * t) + 0.25 * lp(saw(hz(m), n), 500)) * env(n, 0.01, 0.12) * vol)
 
 
+def find_drop(url, lo=12.0, hi=19.0):
+    """Time (s) in the track where its drop hits: the onset with the biggest jump in loudness between lo and hi."""
+    y = load(url).mean(axis=1); hop = 512; n = len(y) // hop; fps = SR / hop
+    e = np.sqrt((y[: n * hop].reshape(n, hop) ** 2).mean(1))
+    db = 20 * np.log10(e + 1e-6); w = int(fps)                       # 1 s before vs 1 s after
+    best, bk = -1e9, int(lo * fps)
+    for k in range(int(lo * fps), int(hi * fps)):
+        v = db[k:k + w].mean() - db[k - w:k].mean()
+        if v > best: best, bk = v, k
+    on = np.maximum(0, np.diff(db)); a = max(0, bk - int(.15 * fps))
+    return (a + int(np.argmax(on[a:bk + int(.15 * fps)]))) / fps
+
+
+def track_music(i):
+    """A real Mixkit track, cut so that its own drop lands on the scan (T["DROP"])."""
+    url = MUSIC(i); d = find_drop(url); start = d - T["DROP"]
+    mus = Mix(DUR); mus.add(load(url, start, DUR + 0.5), 0, fade_out=0)
+    mus.duck(T["DROP"] - 0.12, T["DROP"] - 0.01, -14, 0.02)         # a short breath right before the drop
+    for t0 in (T["SLAM"], T["DROP"]): mus.duck(t0, t0 + 0.25, -5, 0.1)
+    print(f"music {i}: drop at {d:.2f}s in the track, starts at {start:.2f}s")
+    return mus
+
+
 def music():
     mus = Mix(DUR)
     # hook (cold): drone + low pulse every beat, stops dead at "Oh my god."
@@ -125,9 +148,8 @@ def effects():
     fx.add(lib("reveal"), T["SLAM"] - 0.01, -2)
     fx.add(load(SFX(772)), T["SLAM"] - 0.02, -6, max_len=1.2, fade_out=.4)
     fx.add(load(SFX(1530)), T["SLAM"], -10, max_len=.6, fade_out=.3)
-    # "Oh my god.": the music cuts, one dry click
-    fx.add(load(SFX(2364)), T["OMG"], -6, max_len=.5)
-    # "Good news." and the key entering: soft air
+    # zoom on the label, the light turns warm, the key enters: soft air
+    fx.add(low, T["OMG"] - 0.05, -10)
     fx.add(load(SFX(1490)), T["GOOD"] - 0.3, -10, max_len=1.0, fade_out=.3)
     fx.add(load(SFX(1489)), T["KEY"] + 0.1, -9, max_len=1.6, fade_out=.5)
     # riser into the drop (ends on it)
@@ -145,14 +167,15 @@ def effects():
 
 def write(mix, path):
     wav = path.replace(".m4a", ".wav"); mix.write(wav)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-af", "alimiter=limit=0.79:level=false", "-c:a", "aac", "-b:a", "256k", path], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-af", "alimiter=limit=0.7:level=false", "-c:a", "aac", "-b:a", "256k", path], check=True)
     os.remove(wav)
 
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
-    mus, fx = music(), effects()
+    mus = track_music(int(sys.argv[2])) if len(sys.argv) > 2 else music()   # optional: Mixkit music id
+    fx = effects()
     full = Mix(DUR); full.y = mus.y + fx.y
     write(full, os.path.join(out, "mix.m4a")); write(fx, os.path.join(out, "sfx.m4a"))
     print("wrote", out)

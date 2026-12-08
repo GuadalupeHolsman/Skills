@@ -213,8 +213,8 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
  $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
- // title scrim: on while there is text, off in the wordless key entrance and on the end card
- let sv=t>=T.END-.1?0:1;if(t>T.KEY&&t<T.NEAR)sv=1-Math.min(sm((t-T.KEY-.1)/.4),sm((T.NEAR-.1-t)/.4));
+ // title scrim: on only while there is text (hook, then from "Don't wait" to "Set your own limit.")
+ const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(t<T.OMG?sm((T.OMG-.05-t)/.3):0,fade(T.NEAR-.1,T.CALM));
  $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
  // one title band (y 280-700, inside the safe zone), deliberate line breaks, max 3 lines
  const H0=T.OMG-.06;
@@ -223,19 +223,13 @@ function captions(t){$('caps').innerHTML='';
   line([['gonna'],['start'],['putting']],365,66,[1.9,2.3,2.7],0,H0,t);
   line([['WARNINGS',YEL,1]],450,150,[T.SLAM],0,H0,t);
   line([['on'],['phones?!']],620,84,[T.SLAM+.5,T.SLAM+.8],0,H0,t)}
- else if(t<T.GOOD) line([['Oh'],['my'],['god.']],300,130,T.OMG,.22,T.GOOD-.05,t);
- else if(t<T.KEY) line([['Good',AMBH],['news.',AMBH]],300,130,T.GOOD+.05,.3,T.KEY-.05,t);
  else if(t>=T.NEAR&&t<T.DROP){line([["Don't"],['wait']],285,100,T.NEAR+.05,BEAT/2,T.DROP-.08,t);
   line([['for'],['the'],['label.']],400,100,T.NEAR+.05+BEAT,BEAT/2,T.DROP-.08,t)}
  else if(t>=T.DROP&&t<T.DROP+1.8){line([['Scan'],['your']],285,100,T.DROP+.05,BEAT/2,T.DROP+1.72,t);
   line([['loomlock',COR],['key.',COR]],400,100,T.DROP+.05+BEAT,BEAT/2,T.DROP+1.72,t)}
  else if(t>=T.DROP+1.8&&t<T.CALM){line([['Set',COR,1],['your',COR]],285,118,T.DROP+1.82,BEAT/2,T.CALM-.08,t);
   line([['own',COR],['limit.',COR]],420,118,T.DROP+1.82+BEAT,BEAT/2,T.CALM-.08,t)}
- else if(t>=T.CALM&&t<T.END){line([['Warning'],['label']],285,66,T.CALM+.05,.16,T.END-.08,t);
-  line([['on'],['autoplay:']],365,66,T.CALM+.37,.16,T.END-.08,t);
-  line([['yes',YEL],['or',YEL],['no?',YEL]],455,140,T.CALM+1.0,.32,T.END-.08,t)}
- else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,70,T.END+.6,.16,null,t);
-  line([['Comment:'],['yes',YEL],['or',YEL],['no?',YEL]],1110,56,T.END+1.4,.12,null,t)}
+ else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,70,T.END+.6,.16,null,t);}
 }
 
 // ---------- the timeline
