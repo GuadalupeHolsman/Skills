@@ -26,9 +26,9 @@ El tramo de cada tema se elige solo: la parte más fuerte, empezando en un golpe
 
 Modelos y texturas 3D: Poly Haven (CC0) — pinos `fir_sapling_medium`, sofá `Sofa_01`, texturas `snow_02`, `white_planks_clean`, `grey_roof_tiles`, `brick_wall_02`, `oak_wood_planks`, `wool_boucle`, `clay_plaster`, cielo `kloppenheim_02_puresky`.
 
-## Reel 1 · Autoplay con advertencia (v5, 23 s)
+## Reel 1 · Autoplay con advertencia (v5, 20,3 s)
 
-Los tiempos salen de `reel1_v5/reel/timing.js` (todo sobre el pulso de 124 BPM; drop en 13,55 s). **Ningún efecto es sintetizado**: todos son sonidos grabados de Mixkit o de la biblioteca de efectos de **vidIQ**. Los WAV de vidIQ se bajan con `vidiq_sound_effect_search` (`includeAudioUrls`) a la carpeta `REELS_VIDIQ_SFX` con los nombres de la tabla; no se suben al repo.
+Los tiempos salen de `reel1_v5/reel/timing.js` (todo sobre el pulso de 124 BPM; drop en 12,10 s). **Ningún efecto es sintetizado**: todos son sonidos grabados de Mixkit o de la biblioteca de efectos de **vidIQ**. Los WAV de vidIQ se bajan con `vidiq_sound_effect_search` (`includeAudioUrls`) a la carpeta `REELS_VIDIQ_SFX` con los nombres de la tabla; no se suben al repo.
 
 | Momento | Sonido |
 |---|---|
@@ -42,7 +42,7 @@ Los tiempos salen de `reel1_v5/reel/timing.js` (todo sobre el pulso de 124 BPM; 
 | La etiqueta se arranca | vidIQ `foley-paper-tear-01` (→ `tear.wav`) + *Duct tape* [3102](https://assets.mixkit.co/active_storage/sfx/3102/3102-preview.mp3) + swish |
 | Placa final, 19,84 s | *Sweeping sparkle presentation intro* [2633](https://assets.mixkit.co/active_storage/sfx/2633/2633-preview.mp3) |
 
-Música de fondo: por ahora sigue el boceto original de `sound_v5.py` (pulsos graves fríos → pad cálido en "Good news." → tema re – la – si m – sol después del drop), sin campanitas. Queda para reemplazar por un tema hecho con IA (ElevenLabs Music o vidIQ/Lyria) cuando haya créditos, con el drop en 13,55 s.
+Música de fondo: *Tech House vibes* (Alejandro Magaña, Mixkit, id 130; licencia libre de Mixkit), cortada para que su drop caiga en el escaneo (12,10 s) y con fade final de 1,8 s: `python3 sound_v5.py OUT 130`. El boceto sintetizado (`music()`) queda solo como respaldo. Alternativas probadas: B *Deep Urban* (623) y C *Hazy After Hours* (132).
 
 Master −14 LUFS, pico −1,9 dBFS (limitador antes del AAC). `_sin_musica` = solo los efectos.
 

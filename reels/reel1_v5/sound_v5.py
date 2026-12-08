@@ -95,7 +95,7 @@ def find_drop(url, lo=12.0, hi=19.0):
 def track_music(i):
     """A real Mixkit track, cut so that its own drop lands on the scan (T["DROP"])."""
     url = MUSIC(i); d = find_drop(url); start = d - T["DROP"]
-    mus = Mix(DUR); mus.add(load(url, start, DUR + 0.5), 0, fade_out=0)
+    mus = Mix(DUR); mus.add(load(url, start, DUR), 0, fade_out=1.8)
     mus.duck(T["DROP"] - 0.12, T["DROP"] - 0.01, -14, 0.02)         # a short breath right before the drop
     for t0 in (T["SLAM"], T["DROP"]): mus.duck(t0, t0 + 0.25, -5, 0.1)
     print(f"music {i}: drop at {d:.2f}s in the track, starts at {start:.2f}s")
@@ -143,13 +143,14 @@ def effects():
     for i, w in enumerate(FEED["swipes"]):                        # air on each flick of the feed
         fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -9)
     for t0, d, a in FEED["peeks"]: fx.add(low, t0 + 0.05, -16)
-    # the label falls and slams (WARNINGS)
+    # WARNINGS slams in
     fx.add(low, T["SLAM"] - 0.3, -4)
     fx.add(lib("reveal"), T["SLAM"] - 0.01, -2)
     fx.add(load(SFX(772)), T["SLAM"] - 0.02, -6, max_len=1.2, fade_out=.4)
     fx.add(load(SFX(1530)), T["SLAM"], -10, max_len=.6, fade_out=.3)
-    # zoom on the label, the light turns warm, the key enters: soft air
-    fx.add(low, T["OMG"] - 0.05, -10)
+    # the label lands on the screen and the camera pushes in on it
+    fx.add(low, T["OMG"] - 0.3, -8)
+    fx.add(load(SFX(1530)), T["OMG"], -10, max_len=.6, fade_out=.3)
     fx.add(load(SFX(1490)), T["GOOD"] - 0.3, -10, max_len=1.0, fade_out=.3)
     fx.add(load(SFX(1489)), T["KEY"] + 0.1, -9, max_len=1.6, fade_out=.5)
     # riser into the drop (ends on it)

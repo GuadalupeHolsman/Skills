@@ -46,12 +46,21 @@ canvas{position:absolute;left:0;top:0}
 #igui .nav svg{width:27px;height:27px}
 #igui .home{position:absolute;left:167px;top:972px;width:134px;height:5px;border-radius:3px;background:#fff}
 #touch{position:absolute;left:0;top:0;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.35);opacity:0}
-#app{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#limit{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 90% 60% at 50% 38%,#2a3299 0%,#141a5c 55%,#05061a 100%);font-family:M;color:#fff;text-align:center}
+#limit .lsb{position:absolute;left:46px;top:34px;font-weight:600;font-size:16px}
+#limit .llogo{position:absolute;left:159px;top:84px;width:150px}
+#limit .lt{position:absolute;left:0;width:100%;top:176px;font-weight:600;font-size:22px;color:#858EE5}
+#limit svg{position:absolute;left:84px;top:214px;width:300px;height:300px;transform:rotate(-90deg)}
+#limit .lnum{position:absolute;left:0;width:100%;top:300px;line-height:1}
+#limit .lnum b{font-weight:800;font-size:96px}
+#limit .lnum span{display:block;font-weight:700;font-size:24px;color:#858EE5;margin-top:6px}
+#lbtn{position:absolute;left:84px;top:548px;width:300px;height:64px;border-radius:32px;background:#F96A78;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+#ltap{position:absolute;left:234px;top:580px;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.35);opacity:0}
 #dim{position:absolute;inset:0;background:#05061a;opacity:0}
 #ring{position:absolute;left:234px;top:494px;width:10px;height:10px;margin:-5px;border-radius:50%;border:6px solid #FFB547;opacity:0}
 #pill{position:absolute;left:188px;top:38px;width:124px;height:36px;border-radius:18px;background:#000}
 #sheen{position:absolute;inset:0;mix-blend-mode:screen}
-#label{position:absolute;left:44px;top:560px;width:380px;height:290px;background:#F4F1EA;border:28px solid #0c0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;
+#label{position:absolute;left:44px;top:330px;width:380px;height:290px;background:#F4F1EA;border:28px solid #0c0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;
  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.4px);background-size:5px 5px;box-shadow:0 6px 18px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,100% 88%,91% 100%,0 100%)}
 #label .l1{font-weight:800;font-size:46px;letter-spacing:1px;color:#0c0c0c;line-height:1.05}
 #label .l2{font-weight:800;font-size:25px;color:#0c0c0c;line-height:1.5;letter-spacing:.5px}
@@ -110,7 +119,7 @@ const back=document.createElement('div');back.className='face';back.id='pback';b
 back.innerHTML='<div style="position:absolute;right:44px;top:44px;width:170px;height:170px;border-radius:44px;background:#121216;box-shadow:inset 0 0 0 2px #333"><div style="position:absolute;left:24px;top:24px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#223 30%,#000 60%,#555 64%,#111 70%)"></div><div style="position:absolute;left:24px;top:92px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#223 30%,#000 60%,#555 64%,#111 70%)"></div></div>';
 phone.appendChild(back);
 const front=document.createElement('div');front.className='face';front.id='front';front.style.transform='translateZ(21px)';
-front.innerHTML='<div id="screen"><div id="feed"></div><div id="igui"></div><div id="touch"></div><img id="app" src="app1.webp"><div id="dim"></div><div id="sheen"></div><div id="ring"></div><div id="pill"></div></div>';
+front.innerHTML='<div id="screen"><div id="feed"></div><div id="igui"></div><div id="touch"></div><div id="limit"><div class="lsb">9:41</div><img class="llogo" src="logo_white.png"><div class="lt">Today\'s limit</div><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="128" fill="none" stroke="rgba(133,142,229,.25)" stroke-width="18"/><circle id="larc" cx="150" cy="150" r="128" fill="none" stroke="#F96A78" stroke-width="18" stroke-linecap="round" stroke-dasharray="804" stroke-dashoffset="804"/></svg><div class="lnum"><b id="lmin">0</b><span>min</span></div><div id="lbtn">Set limit</div><div id="ltap"></div></div><div id="dim"></div><div id="sheen"></div><div id="ring"></div><div id="pill"></div></div>';
 phone.appendChild(front);
 const label=document.createElement('div');label.id='label';
 label.innerHTML='<div class="l1">WARNING:</div><div class="l2">AUTOPLAY CAN STEAL</div><div class="l3">YOUR EVENING</div><div id="curl"></div>';
@@ -213,28 +222,35 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
  $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
- // title scrim: on only while there is text (hook, then from "Don't wait" to "Set your own limit.")
- const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(t<T.OMG?sm((T.OMG-.05-t)/.3):0,fade(T.NEAR-.1,T.CALM));
+ const P=100,S=64;
+ // title scrim: on only while there is a title over the scene
+ const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(fade(-1,T.OMG-.2),fade(T.KEY+.1,T.END+.2));
  $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
- // one title band (y 280-700, inside the safe zone), deliberate line breaks, max 3 lines
- const H0=T.OMG-.06;
+ const X1=T.OMG-.25;               // hook, read whole for ~1.7 s before the label lands
  if(t<T.OMG){
-  line([['Did'],['you'],['know'],["they're"]],285,66,[.25,.6,.95,1.55],0,H0,t);
-  line([['gonna'],['start'],['putting']],365,66,[1.9,2.3,2.7],0,H0,t);
-  line([['WARNINGS',YEL,1]],450,150,[T.SLAM],0,H0,t);
-  line([['on'],['phones?!']],620,84,[T.SLAM+.5,T.SLAM+.8],0,H0,t)}
- else if(t>=T.NEAR&&t<T.DROP){line([["Don't"],['wait']],285,100,T.NEAR+.05,BEAT/2,T.DROP-.08,t);
-  line([['for'],['the'],['label.']],400,100,T.NEAR+.05+BEAT,BEAT/2,T.DROP-.08,t)}
- else if(t>=T.DROP&&t<T.DROP+1.8){line([['Scan'],['your']],285,100,T.DROP+.05,BEAT/2,T.DROP+1.72,t);
-  line([['loomlock',COR],['key.',COR]],400,100,T.DROP+.05+BEAT,BEAT/2,T.DROP+1.72,t)}
- else if(t>=T.DROP+1.8&&t<T.CALM){line([['Set',COR,1],['your',COR]],285,118,T.DROP+1.82,BEAT/2,T.CALM-.08,t);
-  line([['own',COR],['limit.',COR]],420,118,T.DROP+1.82+BEAT,BEAT/2,T.CALM-.08,t)}
- else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,70,T.END+.6,.16,null,t);}
+  line([['Did'],['you'],['know'],["they're"]],285,S,[.25,.6,.95,1.4],0,X1,t);
+  line([['gonna'],['start'],['putting']],362,S,[1.8,2.2,2.6],0,X1,t);
+  line([['WARNINGS',YEL,1]],442,P,[T.SLAM],0,X1,t);
+  line([['on'],['phones?!']],572,S,[T.SLAM+.55,T.SLAM+.85],0,X1,t)}
+ // OMG to KEY: no title, the label itself is the text
+ else if(t>=T.KEY+.25&&t<T.NEAR+.3){const o=T.NEAR+.22;
+  line([["Don't"],['wait']],285,P,T.KEY+.3,BEAT/2,o,t);
+  line([['for'],['the'],['label.']],400,P,T.KEY+.3+BEAT,BEAT/2,o,t)}
+ else if(t>=T.NEAR+.35&&t<T.DROP+.45){const o=T.DROP+.36;
+  line([['Scan'],['your']],285,P,T.NEAR+.4,BEAT/2,o,t);
+  line([['loomlock',COR],['key.',COR]],400,P,T.NEAR+.4+BEAT,BEAT/2,o,t)}
+ else if(t>=T.DROP+.45&&t<T.CALM){const o=T.CALM-.1;
+  line([['Set',COR,1],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
+  line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+BEAT,BEAT/2,o,t)}
+ else if(t>=T.CALM){
+  line([['Build'],['a']],285,P,T.CALM+.15,.18,null,t);
+  line([['better'],['day.']],400,P,T.CALM+.5,.18,null,t);
+  if(t>=T.END)line([['Link'],['in'],['bio']],1060,S,T.END+.7,.12,null,t)}
 }
 
 // ---------- the timeline
 function setTime(t){
- const warm=sm((t-T.GOOD)/.8);
+ const warm=sm((t-T.KEY)/.8);
  // studio
  const top=lc([8,10,16],[18,11,6],warm),mid=lc([22,27,40],[46,30,16],warm),flo=lc([30,32,40],[48,38,30],warm);
  $('bg').style.background=`linear-gradient(${rgb(top)} 0%,${rgb(mid)} 78%,${rgb(top)} 100%)`;
@@ -242,27 +258,26 @@ function setTime(t){
  const sc=lc([150,180,255],AMB,warm);
  for(const s of [$('s1'),$('s2')]){s.style.background=rgb(lc(sc,[255,255,255],.45));s.style.boxShadow=`0 0 40px 14px ${rgb(sc,.55)},0 0 140px 40px ${rgb(sc,.25)}`}
  $('glow').style.background=`radial-gradient(${rgb(AMB,.55*warm)},transparent 70%)`;
- // camera
- let s=1,cx=540,cy=960;
- if(t<T.SLAM){s=lerp(1.5,1.6,t/T.SLAM);cx=560;cy=830}
- else if(t<T.OMG){s=lerp(1,1.04,(t-T.SLAM)/(T.OMG-T.SLAM))}
- else if(t<T.GOOD){s=1+1.15*eob((t-T.OMG)/.22,1.6)+.06*sm((t-T.OMG-.22)/(T.GOOD-T.OMG-.22));cx=lerp(540,560,eo((t-T.OMG)/.22));cy=lerp(960,1205,eo((t-T.OMG)/.22))}
- else if(t<T.KEY){const k=eo((t-T.GOOD)/.3);s=lerp(2.21,1,k)+.04*sm((t-T.GOOD-.3)/(T.KEY-T.GOOD-.3));cy=lerp(1205,960,k);cx=lerp(560,540,k)}
- else if(t<T.NEAR){s=lerp(1.04,1.0,sm((t-T.KEY)/(T.NEAR-T.KEY)));cx=lerp(540,580,sm((t-T.KEY)/(T.NEAR-T.KEY)))}
- else if(t<T.DROP){const k=sm((t-T.NEAR)/(T.DROP-T.NEAR));s=lerp(1,1.28,k);cx=lerp(580,660,k);cy=lerp(960,900,k)}
- else if(t<T.CALM){s=lerp(1.14,1,eo((t-T.DROP)/1.6))}
- else{s=lerp(1.05,1,sm((t-T.CALM)/2));cy=lerp(960,1000,sm((t-T.CALM)/1))}
- if(t<T.END)cy-=90; // phone sits lower: the title band (y 280-700) stays clear
- let shx=0,shy=0;for(const [t0,a] of [[T.SLAM,18],[T.DROP,24]])if(t>=t0&&t<t0+.28){const k=1-(t-t0)/.28;shx=a*k*Math.sin(t*95);shy=a*k*Math.cos(t*71)}
- $('cam').style.transform=`translate(${W/2-cx*s+shx}px,${H/2-cy*s+shy}px) scale(${s})`;
+ // camera: every framing keeps the phone whole and out of the IG UI zones
+ const HK0={s:.78,fx:540,fy:1010,sx:540,sy:1474-510*.78},HK1={s:.8,fx:540,fy:1010,sx:540,sy:1474-510*.8};
+ const MAIN={s:.87,fx:540,fy:1010,sx:540,sy:596+510*.87},LBL={s:1.5,fx:540,fy:991,sx:540,sy:700};
+ const mix=(A,B,k)=>({s:lerp(A.s,B.s,k),fx:lerp(A.fx,B.fx,k),fy:lerp(A.fy,B.fy,k),sx:lerp(A.sx,B.sx,k),sy:lerp(A.sy,B.sy,k)});
+ let C;
+ if(t<T.SLAM)C=mix(HK0,HK1,sm(t/T.SLAM));
+ else if(t<T.OMG)C=HK1;
+ else if(t<T.KEY){C=mix(HK1,LBL,eo((t-T.OMG-.05)/.45));C.s*=1+.02*sm((t-T.OMG-.5)/(T.KEY-T.OMG-.5))}
+ else if(t<T.DROP){C=mix(LBL,MAIN,eo((t-T.KEY)/.65));C.s*=1+.015*sm((t-T.KEY-.65)/(T.DROP-T.KEY-.65))}
+ else{C={...MAIN};C.s*=1+.05*(1-eo((t-T.DROP)/1.2))}
+ let shx=0,shy=0;for(const [t0,a] of [[T.SLAM,14],[T.OMG,10],[T.DROP,22]])if(t>=t0&&t<t0+.28){const k=1-(t-t0)/.28;shx=a*k*Math.sin(t*95);shy=a*k*Math.cos(t*71)}
+ $('cam').style.transform=`translate(${C.sx-C.fx*C.s+shx}px,${C.sy-C.fy*C.s+shy}px) scale(${C.s})`;
  // phone pose
  let px=0,py=0,pz=0,ry,rx=3,rz=0;
  if(t<T.SLAM)ry=lerp(-16,-11,t/T.SLAM);
  else if(t<T.KEY)ry=lerp(-11,-5,(t-T.SLAM)/(T.KEY-T.SLAM));
- else if(t<T.DROP)ry=lerp(-5,-34,sm((t-T.KEY)/(T.NEAR-T.KEY)))-4*sm((t-T.NEAR)/(T.DROP-T.NEAR));
- else if(t<T.CALM)ry=lerp(-38,-8,sm((t-T.DROP-.25)/1.9));
- else{const k=sm((t-T.CALM)/.85);ry=lerp(-8,-16,k);rx=lerp(3,66,k);py=lerp(0,250,k);px=lerp(0,-120,k);rz=lerp(0,7,k)}
- if(t>=T.SLAM&&t<T.SLAM+.14)py+=9*Math.sin(Math.PI*(t-T.SLAM)/.14);
+ else if(t<T.DROP)ry=lerp(-5,-12,sm((t-T.KEY)/(T.DROP-T.KEY)));
+ else if(t<T.CALM)ry=lerp(-12,-6,sm((t-T.DROP-.25)/1.9));
+ else{const k=sm((t-T.CALM)/.85);ry=lerp(-6,-16,k);rx=lerp(3,66,k);py=lerp(0,90,k);px=lerp(0,-110,k);rz=lerp(0,7,k)}
+ if(t>=T.OMG&&t<T.OMG+.14)py+=9*Math.sin(Math.PI*(t-T.OMG)/.14);
  if(t>=T.DROP&&t<T.DROP+.14)pz-=14*Math.sin(Math.PI*(t-T.DROP)/.14);
  phone.style.transform=`translate3d(${px}px,${py}px,${pz}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
  // phone materials follow the light
@@ -272,7 +287,12 @@ function setTime(t){
  $('front').style.boxShadow=`inset 0 0 0 5px ${rgb(metal)}, inset 0 0 0 7px rgba(0,0,0,.6)`;
  $('pback').style.background=`linear-gradient(160deg,#2a2a30,#0e0e12 60%,#1d1d22)`;
  const feedReady=setFeed(t);
- $('app').style.opacity=cl((t-T.DROP)/.25);
+ $('limit').style.opacity=cl((t-T.DROP)/.25);
+ {const k=eo((t-T.DROP-.55)/1.5);$('lmin').textContent=Math.round(45*k);$('larc').style.strokeDashoffset=(804*(1-.75*k)).toFixed(1);
+  const tp=T.DROP+2.45,u=t-tp;$('ltap').style.opacity=u>-.3&&u<.45?.9*Math.min(sm((u+.3)/.15),1-sm((u-.15)/.3)):0;
+  $('lbtn').style.transform=`scale(${u>0&&u<.18?1-.06*Math.sin(Math.PI*u/.18):1})`;
+  const done=u>=.08;$('lbtn').style.background=done?'#303BB1':'#F96A78';$('lbtn').style.boxShadow=done?'inset 0 0 0 2px #858EE5':'none';
+  $('lbtn').innerHTML=done?'<svg viewBox="0 0 24 24" style="position:static;width:24px;height:24px;transform:none"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Limit set':'Set limit'}
  $('dim').style.opacity=.72*sm((t-T.CALM)/.8);
  // scan pulse on the glass
  const rk=(t-T.DROP)/.55;$('ring').style.opacity=rk>=0&&rk<1?1-rk:0;const rr=lerp(10,900,eo(rk));$('ring').style.width=rr+'px';$('ring').style.height=rr+'px';$('ring').style.margin=(-rr/2)+'px';$('ring').style.borderWidth=lerp(14,3,cl(rk))+'px';$('ring').style.boxShadow=`0 0 30px ${AMBH}`;
@@ -281,23 +301,23 @@ function setTime(t){
  $('sheen').style.background=`linear-gradient(115deg,transparent ${bx-14}%,${rgb(hl,.22)} ${bx-6}%,${rgb(hl,.07)} ${bx}%,transparent ${bx+3}%,${rgb(hl,.12)} ${bx+8}%,transparent ${bx+11}%)`;
  // the label: falls from in front of the lens, slams, peels off on the drop
  let lt='',lo=1,lb=0;
- if(t<T.SLAM-.3)lo=0;
- else if(t<T.SLAM){const k=ei((t-(T.SLAM-.3))/.3);lt=`translateZ(${lerp(1500,2,k)}px) rotateZ(${lerp(-18,0,k)}deg) rotateX(${lerp(25,0,k)}deg)`;lb=lerp(3,0,k)}
- else if(t<T.RIP){const k=(t-T.SLAM)/.3;const sq=k<1?1+.08*Math.sin(Math.PI*cl(k*2))*(1-k):1;lt=`translateZ(2px) rotateZ(${k<1?3*(1-eob(k)):0}deg) scale(${sq},${2-sq})`;
+ if(t<T.OMG-.3)lo=0;
+ else if(t<T.OMG){const k=ei((t-(T.OMG-.3))/.3);lt=`translateZ(${lerp(1500,2,k)}px) rotateZ(${lerp(-18,0,k)}deg) rotateX(${lerp(25,0,k)}deg)`;lb=lerp(3,0,k)}
+ else if(t<T.RIP){const k=(t-T.OMG)/.3;const sq=k<1?1+.08*Math.sin(Math.PI*cl(k*2))*(1-k):1;lt=`translateZ(2px) rotateZ(${k<1?3*(1-eob(k)):0}deg) scale(${sq},${2-sq})`;
   if(t>T.DROP){const w=(t-T.DROP)/.5;lt+=` rotateX(${8*Math.sin(Math.PI*cl(w))}deg)`}}
  else if(t<T.RIP+.8){const k=(t-T.RIP)/.8;lt=`translate3d(${lerp(0,-900,ei(k)*.5+k*.5)}px,${lerp(0,-700,ei(k))-260*Math.sin(Math.PI*k)}px,${lerp(2,500,k)}px) rotateZ(${lerp(0,-210,k)}deg) rotateY(${lerp(0,55,k)}deg) rotateX(${lerp(0,30,k)}deg)`;lb=2*Math.sin(Math.PI*k)}
  else lo=0;
  label.style.opacity=lo;label.style.transform=lt;label.style.filter=lb>.3?`blur(${lb}px)`:'none';
  // key
- let kv=1,kx,ky,kz,kry,krx=0,krz,kfront=false;
+ let kv=1,kx,ky,kz,kry,krx=0,krz;
  if(t<T.KEY)kv=0;
- else if(t<T.NEAR){const k=eo((t-T.KEY)/1.9);kx=lerp(1560,880,k);ky=lerp(760,880,k);kz=lerp(400,60,k);kry=lerp(-740,-24,k);krz=lerp(22,-4,k)}
- else if(t<T.DROP){const k=(t-T.NEAR)/(T.DROP-T.NEAR),e=.25*k+.75*ei(k);kx=lerp(880,720,e);ky=lerp(880,930,e);kz=lerp(60,-80,e);kry=lerp(-24,-38,e);krz=lerp(-4,0,e)}
- else if(t<T.CALM){const k=sm((t-T.DROP-.25)/1.9);kx=lerp(720,770,k)+6*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3);ky=930;kz=-80;kry=lerp(-38,-10,k);krz=0}
- else{const k=sm((t-T.CALM)/.85);kx=lerp(770,880,k);ky=lerp(930,1330,k);kz=lerp(-80,60,k);kry=lerp(-10,-16,k);krx=lerp(0,66,k);krz=lerp(0,-12,k);kfront=t>T.CALM+.4}
+ else if(t<T.NEAR){const k=eo((t-T.KEY)/1.6);kx=lerp(-520,300,k);ky=lerp(1330,1250,k)+6*Math.sin((t-T.KEY)*2.2);kz=lerp(320,120,k);kry=lerp(560,18,k);krz=lerp(-26,-6,k)}
+ else if(t<T.DROP){const h=6*Math.sin((t-T.KEY)*2.2),k=ei((t-(T.DROP-.45))/.45);kx=lerp(300,400,k);ky=lerp(1250+h,1180,k);kz=lerp(120,40,k);kry=lerp(18,-8,k);krz=lerp(-6,0,k)}
+ else if(t<T.CALM){const k=eo((t-T.DROP)/.6);kx=lerp(400,310,k)+5*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3);ky=lerp(1180,1260,k);kz=lerp(40,120,k);kry=lerp(-8,12,k);krz=lerp(0,-4,k)}
+ else{const k=sm((t-T.CALM)/.85);kx=lerp(310,720,k);ky=lerp(1260,1250,k);kz=lerp(120,60,k);kry=lerp(12,-14,k);krx=lerp(0,66,k);krz=lerp(-4,-12,k)}
  key.style.opacity=kv;
  if(kv)key.style.transform=`translate3d(${kx-215}px,${ky-134}px,${kz}px) rotateX(${krx}deg) rotateY(${kry}deg) rotateZ(${krz}deg)`;
- key.style.zIndex=kfront?2:0;phone.style.zIndex=1;
+ key.style.zIndex=2;phone.style.zIndex=1;
  // floor reflection of the stage (off once the phone lies down)
  const refl=.2*(1-sm((t-T.CALM)/.5));
  $('stage').style.webkitBoxReflect=refl>.01?`below 0px linear-gradient(transparent 62%, rgba(255,255,255,${refl}))`:'none';

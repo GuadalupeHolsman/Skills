@@ -52,3 +52,19 @@ python3 post_v3.py /tmp/frc ../entregas/reel1_autoplay_v5_clean.mp4 /tmp/snd/mix
 - **Feed más pausado**: 7 swipes en vez de 9; los clips duran 1–5 s y el scroll se acelera recién antes del drop.
 - **Sin efectos sintetizados**: todos los efectos son grabados (Mixkit + biblioteca de vidIQ). La música todavía es el boceto sintetizado; para hacerla con IA hacen falta créditos (ElevenLabs: plan gratis casi agotado; vidIQ: 23 créditos, el tema cuesta 25; se renueva el 24 dic).
 - `node reel/render.js OUT range A,B [clean]` reparte el render en varios procesos.
+
+## v5 · tercera vuelta (8 dic): sin OMG / Good news / pregunta, música A, layout corregido
+Versión final de **20,3 s**. El análisis con los errores marcados está en `reels/previews/reel1_v5_analisis_1.jpg` y `_2.jpg`; la muestra corregida, en `reel1_v5_correccion_muestra.jpg`.
+- **Música**: tema real de Mixkit, *Tech House vibes* (id 130), con su drop alineado al escaneo: `python3 sound_v5.py OUT 130`. Termina con un fade de 1,8 s.
+- **Tipografía**: Montserrat ExtraBold en dos tamaños, 100 (títulos) y 64 (secundarios). Texto blanco, coral para lo que es de loomlock y amarillo solo para WARNINGS. Todo dentro de la zona segura.
+- **Cámara**: encuadres fijos (`HK0/HK1`, `LBL`, `MAIN` en `index.html`). El celular siempre está entero, con la base por arriba de y 1500 (zona del caption de Instagram) y los botones a la izquierda de x 940.
+- **Estructura**:
+  - 0–5,6 s: gancho; WARNINGS cae a 3,39 s.
+  - 5,8 s (`OMG`): la etiqueta cae sobre la pantalla y la cámara se acerca. La etiqueta queda grande en la zona segura, sin título.
+  - 7,74 s (`KEY` = `GOOD`): la key entra por la izquierda, delante del celular, y la luz se pone cálida. Aparece "Don't wait for the label."
+  - 10,0 s: "Scan your loomlock key." con la key a la vista.
+  - 12,1 s (drop): la key escanea el celular, la etiqueta se arranca y aparece la pantalla del límite: contador hasta 45 min y botón "Set limit" → "Limit set". Título "Set your own limit."
+  - 15,97 s: la calma con "Build a better day.".
+  - 17,9 s: placa con el logo y "Link in bio".
+- La pantalla del límite es una maqueta (`#limit`) con el logo tal cual; reemplaza a `app1.webp`. Hay que confirmar con loomlock que la app permite fijar minutos.
+- Medición de zonas: `node measure2.js` (en el scratchpad de la sesión) mide con `getBoundingClientRect` los textos, el celular, la etiqueta, la key y los botones.
