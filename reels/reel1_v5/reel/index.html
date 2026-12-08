@@ -21,17 +21,30 @@ canvas{position:absolute;left:0;top:0}
 .face{position:absolute;inset:0;border-radius:84px;backface-visibility:hidden}
 #front{overflow:hidden}
 #screen{position:absolute;left:16px;top:16px;width:468px;height:988px;border-radius:68px;overflow:hidden;background:#000}
-#feed{position:absolute;left:0;top:0;width:468px}
-.slot{position:absolute;left:0;top:0;width:468px;height:988px;overflow:hidden;background:#000;display:none}
-.slot img.v{position:absolute;left:0;top:0;width:468px;height:988px}
-.slot .scrim{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.28),transparent 16%,transparent 62%,rgba(0,0,0,.55))}
-.slot .ic{position:absolute;right:18px;width:46px;text-align:center}
-.slot .ic svg{width:46px;height:46px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.slot .cnt{margin:6px auto 0;height:9px;border-radius:5px;background:rgba(255,255,255,.85)}
-.slot .bar{position:absolute;left:24px;height:13px;border-radius:7px;background:rgba(255,255,255,.92)}
-.slot .av{position:absolute;left:22px;top:822px;width:50px;height:50px;border-radius:50%;border:3px solid #fff}
-.slot .prog{position:absolute;left:0;bottom:0;height:5px;width:100%;background:rgba(255,255,255,.25)}
-.slot .prog i{display:block;height:100%;background:#fff}
+#feed{position:absolute;left:0;top:0;width:468px;height:906px;overflow:hidden}
+.slot{position:absolute;left:0;top:0;width:468px;height:906px;overflow:hidden;background:#000;display:none;font-family:M;color:#fff}
+.slot img.v{position:absolute;left:0;top:0;width:468px;height:906px;object-fit:cover}
+.slot .scrim{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 18%,transparent 66%,rgba(0,0,0,.6))}
+.slot .rc{position:absolute;right:10px;width:52px;display:flex;flex-direction:column;align-items:center}
+.slot .rc svg{width:31px;height:31px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.slot .rc b{font-weight:600;font-size:12.5px;margin-top:3px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.slot .thumb{position:absolute;right:20px;top:828px;width:31px;height:31px;border-radius:7px;border:2px solid #fff;background-size:cover}
+.slot .who{position:absolute;left:16px;top:790px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.slot .who i{width:32px;height:32px;border-radius:50%;border:1.5px solid #fff;display:block}
+.slot .who u{text-decoration:none;font-weight:600;font-size:13px;border:1.3px solid rgba(255,255,255,.9);border-radius:8px;padding:3px 10px}
+.slot .cap{position:absolute;left:16px;top:832px;width:330px;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.slot .cap s{text-decoration:none;color:rgba(255,255,255,.75)}
+.slot .aud{position:absolute;left:16px;top:858px;display:flex;align-items:center;gap:5px;font-weight:500;font-size:12px;background:rgba(255,255,255,.18);border-radius:12px;padding:3px 10px 3px 7px}
+.slot .aud svg{width:12px;height:12px;fill:#fff}
+.slot .prog{position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(255,255,255,.22)}
+.slot .prog i{display:block;height:100%;background:rgba(255,255,255,.9)}
+#igui{position:absolute;inset:0;pointer-events:none;font-family:M;color:#fff}
+#igui .sb{position:absolute;top:34px;font-weight:600;font-size:16px}
+#igui .hd{position:absolute;left:18px;top:84px;font-weight:700;font-size:23px;display:flex;align-items:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#igui svg{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#igui .nav{position:absolute;left:0;top:906px;width:468px;height:82px;background:#000;display:flex;justify-content:space-around;padding:12px 14px 0}
+#igui .nav svg{width:27px;height:27px}
+#igui .home{position:absolute;left:167px;top:972px;width:134px;height:5px;border-radius:3px;background:#fff}
 #touch{position:absolute;left:0;top:0;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.35);opacity:0}
 #app{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 #dim{position:absolute;inset:0;background:#05061a;opacity:0}
@@ -49,6 +62,7 @@ canvas{position:absolute;left:0;top:0}
 #key .kb{background:linear-gradient(135deg,#1c1c20,#0d0d10);border-radius:30px;transform:rotateY(180deg)}
 #key .kface{position:absolute;inset:0;backface-visibility:hidden;box-shadow:inset 0 0 0 2px rgba(133,142,229,.55)}
 #key .ks{position:absolute;inset:0;border-radius:30px;background:#2a2a30}
+#capscrim{position:absolute;left:0;top:0;width:1080px;height:820px;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.38) 55%,transparent);pointer-events:none}
 #caps{position:absolute;left:65px;top:0;width:875px;height:1920px;pointer-events:none}
 .line{position:absolute;left:0;width:875px;display:flex;flex-wrap:wrap;justify-content:center;row-gap:0}
 .w{display:inline-block;font-weight:800;color:#fff;-webkit-text-stroke:var(--sw) #000;paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 60%}
@@ -72,6 +86,7 @@ canvas{position:absolute;left:0;top:0}
   <canvas id="fxc" width="1080" height="1920"></canvas>
  </div>
  <div id="end"><div id="endglow"></div><img id="endlogo" src="logo_white.png"><canvas id="endfx" width="1080" height="1920"></canvas></div>
+ <div id="capscrim"></div>
  <div id="caps"></div>
 </div>
 <script src="timing.js"></script>
@@ -95,26 +110,53 @@ const back=document.createElement('div');back.className='face';back.id='pback';b
 back.innerHTML='<div style="position:absolute;right:44px;top:44px;width:170px;height:170px;border-radius:44px;background:#121216;box-shadow:inset 0 0 0 2px #333"><div style="position:absolute;left:24px;top:24px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#223 30%,#000 60%,#555 64%,#111 70%)"></div><div style="position:absolute;left:24px;top:92px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#223 30%,#000 60%,#555 64%,#111 70%)"></div></div>';
 phone.appendChild(back);
 const front=document.createElement('div');front.className='face';front.id='front';front.style.transform='translateZ(21px)';
-front.innerHTML='<div id="screen"><div id="feed"></div><div id="touch"></div><img id="app" src="app1.webp"><div id="dim"></div><div id="sheen"></div><div id="ring"></div><div id="pill"></div></div>';
+front.innerHTML='<div id="screen"><div id="feed"></div><div id="igui"></div><div id="touch"></div><img id="app" src="app1.webp"><div id="dim"></div><div id="sheen"></div><div id="ring"></div><div id="pill"></div></div>';
 phone.appendChild(front);
 const label=document.createElement('div');label.id='label';
 label.innerHTML='<div class="l1">WARNING:</div><div class="l2">AUTOPLAY CAN STEAL</div><div class="l3">YOUR EVENING</div><div id="curl"></div>';
 front.appendChild(label);
-// feed: real stock clips (frames from feed_build.py), generic icons, progress bar, no logos
-const ICONS=[
- '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.6h2c.7-1.4 2.2-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>',
- '<svg viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2.5 6.6 2.5 11c0 2.3 1.1 4.3 2.9 5.8L4.6 21l4.3-2.2c1 .3 2 .4 3.1.4 5.5 0 9.5-3.6 9.5-8.1S17.5 3 12 3z"/></svg>',
- '<svg viewBox="0 0 24 24"><path fill="#fff" d="M21.5 3 2.5 10.6l7 2.6 2.6 7.3L21.5 3zm-11 9.3 7.6-6.3-5.6 7.8-.4 3.4-1.6-4.9z"/></svg>',
- '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.3" fill="#fff"/><circle cx="12" cy="12" r="2.3" fill="#fff"/><circle cx="19" cy="12" r="2.3" fill="#fff"/></svg>'];
-const AVC=['#F96A78','#FFB547','#858EE5','#59CD90','#3FA7D6'];
+// feed: real stock clips (frames from feed_build.py) in an Instagram Reels layout (no logos, fictional accounts)
+const SV=(d,extra='')=>`<svg viewBox="0 0 24 24" ${extra}>${d}</svg>`;
+const IC={
+ heart:SV('<path d="M12 20.3s-7.6-4.5-9.3-9.1C1.4 7.6 3.7 4.4 7.1 4.4c2.1 0 3.8 1.2 4.9 2.9 1.1-1.7 2.8-2.9 4.9-2.9 3.4 0 5.7 3.2 4.4 6.8-1.7 4.6-9.3 9.1-9.3 9.1z"/>'),
+ comment:SV('<path d="M20.7 16.9A9.3 9.3 0 1 0 17.1 20.6L21.8 21.8z"/>'),
+ repost:SV('<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-2a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v2a4 4 0 0 1-4 4H4"/>'),
+ send:SV('<path d="M21.8 2.6 2.4 9.4l7.4 3.4 3.4 7.6z"/><path d="M21.8 2.6 9.8 12.8"/>'),
+ dots:SV('<circle cx="5" cy="12" r="1.6" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="#fff" stroke="none"/>'),
+ note:'<svg viewBox="0 0 24 24"><path d="M9 17.5V5.2l11-2.2v12.3" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="6.3" cy="17.6" r="2.8"/><circle cx="17.3" cy="15.4" r="2.8"/></svg>',
+};
+const NAV=[
+ SV('<path d="M3.5 10.2 12 3.2l8.5 7V20.5h-5.6v-6.1H9.1v6.1H3.5z"/>'),
+ SV('<rect x="3" y="3" width="18" height="18" rx="4.5" fill="#fff"/><path d="M3 8.2h18M9.2 3l3 5.2M15.2 3l3 5.2" stroke="#000"/><path d="M10 11.6v5.6l4.8-2.8z" fill="#000" stroke="none"/>'),
+ SV('<path d="M21.8 2.6 2.4 9.4l7.4 3.4 3.4 7.6z"/><path d="M21.8 2.6 9.8 12.8"/>'),
+ SV('<circle cx="10.6" cy="10.6" r="7"/><path d="M15.8 15.8 21 21"/>'),
+ '<div style="width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#858EE5,#303BB1);border:1.5px solid #fff"></div>'];
+$('igui').innerHTML=`<div class="sb" style="left:46px">9:41</div>
+ <svg style="position:absolute;left:338px;top:38px;width:22px;height:14px" viewBox="0 0 22 14"><rect x="1" y="9" width="3.4" height="5" rx="1" fill="#fff" stroke="none"/><rect x="6" y="6.5" width="3.4" height="7.5" rx="1" fill="#fff" stroke="none"/><rect x="11" y="4" width="3.4" height="10" rx="1" fill="#fff" stroke="none"/><rect x="16" y="1" width="3.4" height="13" rx="1" fill="#fff" stroke="none"/></svg>
+ <svg style="position:absolute;left:366px;top:37px;width:20px;height:15px" viewBox="0 0 20 15"><path d="M2 5.5a11.5 11.5 0 0 1 16 0M5 8.6a7 7 0 0 1 10 0M8 11.6a2.6 2.6 0 0 1 4 0" stroke-width="2.2"/></svg>
+ <svg style="position:absolute;left:393px;top:37px;width:30px;height:15px" viewBox="0 0 30 15"><rect x="1" y="1" width="25" height="13" rx="4" stroke-width="1.4" opacity=".55"/><rect x="3" y="3" width="18" height="9" rx="2" fill="#fff" stroke="none"/><path d="M28 5.5v4" stroke-width="2" opacity=".55"/></svg>
+ <div class="hd">Reels ${SV('<path d="M7 10l5 5 5-5"/>','style="width:18px;height:18px"')}</div>
+ ${SV('<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.8"/>','style="position:absolute;right:18px;top:86px;width:28px;height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}
+ <div class="nav">${NAV.join('')}</div><div class="home"></div>`;
+const ACC=[ // fictional accounts and captions
+ ['nightcourt.crew','#59CD90','Sunday practice, take 14','128K','1,904','8,231','21.4K'],
+ ['river.dog.daily','#3FA7D6','He never misses a ball','86.2K','932','4,410','12.9K'],
+ ['eggs.at.midnight','#FFB547','3 eggs, 1 flip, no plan','241K','3,118','15.2K','48.7K'],
+ ['park.loops','#F96A78','First try (it was not)','57.9K','644','2,083','6,512'],
+ ['after.hours.club','#858EE5','Friday mood, again','193K','2,760','9,874','33.1K'],
+ ['court.solo','#EE6C4D','Late session, no music','74.3K','1,120','3,307','9,946'],
+ ['nightcourt.crew','#59CD90','Same crew, new move','112K','1,488','6,950','18.3K'],
+ ['river.dog.daily','#3FA7D6','Round two','64.8K','701','2,996','8,804']];
 const feed=$('feed'),SLOTS=[];
-FEED.slots.forEach((sl,i)=>{const d=document.createElement('div');d.className='slot';
+FEED.slots.forEach((sl,i)=>{const d=document.createElement('div');d.className='slot';const a=ACC[i%ACC.length];
  let ui='<img class="v"><div class="scrim"></div>';
- [520,612,704,790].forEach((y,j)=>{ui+=`<div class="ic" style="top:${y}px">${ICONS[j]}${j<3?`<div class="cnt" style="width:${22+Math.round(rnd()*18)}px"></div>`:''}</div>`});
- ui+=`<div class="av" style="background:${AVC[i%5]}"></div><div class="bar" style="left:86px;top:840px;width:${120+Math.round(rnd()*90)}px"></div>`;
- ui+=`<div class="bar" style="top:892px;width:${230+Math.round(rnd()*120)}px;opacity:.8"></div><div class="bar" style="top:918px;width:${140+Math.round(rnd()*90)}px;opacity:.6"></div>`;
+ [['heart',a[3],555],['comment',a[4],617],['repost',a[5],679],['send',a[6],741]].forEach(([k,n,y])=>{ui+=`<div class="rc" style="top:${y}px">${IC[k]}<b>${n}</b></div>`});
+ ui+=`<div class="rc" style="top:796px">${IC.dots}</div><div class="thumb" style="background:${a[1]}"></div>`;
+ ui+=`<div class="who"><i style="background:linear-gradient(135deg,${a[1]},#14121F)"></i>${a[0]}<u>Follow</u></div>`;
+ ui+=`<div class="cap">${a[2]} <s>... more</s></div><div class="aud">${IC.note}${a[0]} · Original audio</div>`;
  ui+='<div class="prog"><i></i></div>';
  d.innerHTML=ui;feed.appendChild(d);SLOTS.push({el:d,img:d.querySelector('img.v'),prog:d.querySelector('.prog i'),src:''})});
+const VH=906;
 // scroll position in slots (float): finger drag, release, inertia with a soft snap; peeks spring back
 function scrollAt(t){let S=0,drag=null;
  for(const w of FEED.swipes){const u=(t-w.t0)/w.d;
@@ -127,15 +169,15 @@ function scrollAt(t){let S=0,drag=null;
   if(u<.45){const o=amt*sm(u/.45);S+=o;drag={u:u/.45,o}}else{S+=amt*(1-eob((u-.45)/.55,1.3));drag={u:1+(u-.45)/.55,o:0}}}
  return {S,drag}}
 function setFeed(t){const {S,drag}=scrollAt(t),{S:S0}=scrollAt(t-1/30);
- const v=Math.abs(S-S0)*988;$('feed').style.filter=v>12?`blur(${Math.min(7,v/45).toFixed(1)}px)`:'none';
+ const v=Math.abs(S-S0)*VH;$('feed').style.filter=v>12?`blur(${Math.min(7,v/45).toFixed(1)}px)`:'none';
  const base=Math.floor(S),waits=[];
  SLOTS.forEach((o,i)=>{const vis=t<T.DROP+.3&&i>=base-1&&i<=base+1&&Math.abs(i-S)<1;o.el.style.display=vis?'block':'none';if(!vis)return;
-  o.el.style.transform=`translateY(${((i-S)*988).toFixed(1)}px)`;
+  o.el.style.transform=`translateY(${((i-S)*VH).toFixed(1)}px)`;
   const sl=FEED.slots[i],f=Math.max(0,Math.min(sl.n-1,Math.round((t-sl.t_from)*30)))+1,src=`feed/${i}/${String(f).padStart(4,'0')}.jpg`;
   if(o.src!==src){o.src=src;o.img.src=src;waits.push(o.img.decode().catch(()=>{}))}
   o.prog.style.width=(100*Math.min(1,(sl.src+Math.max(0,t-sl.t_from))/sl.len)).toFixed(1)+'%'});
  // fingertip: drags up, lets go, fades
- const th=$('touch');if(drag&&t<T.DROP){const up=drag.u<=1?drag.o*988:drag.o*988+260*(drag.u-1);th.style.opacity=drag.u<=1?.9*Math.min(1,drag.u*4):.9*Math.max(0,1-(drag.u-1)*3);
+ const th=$('touch');if(drag&&t<T.DROP){const up=drag.u<=1?drag.o*VH:drag.o*VH+260*(drag.u-1);th.style.opacity=drag.u<=1?.9*Math.min(1,drag.u*4):.9*Math.max(0,1-(drag.u-1)*3);
   th.style.transform=`translate(${300+20*Math.min(1,drag.u)}px,${(700-up).toFixed(0)}px) scale(${drag.u<=1?1:1+.4*(drag.u-1)})`}else th.style.opacity=0;
  return Promise.all(waits)}
 // key card: thin body + front/back faces
@@ -170,19 +212,30 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
   s.style.opacity=op;s.style.transform=`scale(${sc})`;el.appendChild(s)});
  $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
-function captions(t){$('caps').innerHTML='';if(CLEAN)return;
- const H0=T.OMG-.06; // hook: one sentence, word by word, WARNINGS lands on the slam; then it holds so it can be read
+function captions(t){$('caps').innerHTML='';
+ // title scrim: on while there is text, off in the wordless key entrance and on the end card
+ let sv=t>=T.END-.1?0:1;if(t>T.KEY&&t<T.NEAR)sv=1-Math.min(sm((t-T.KEY-.1)/.4),sm((T.NEAR-.1-t)/.4));
+ $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
+ // one title band (y 280-700, inside the safe zone), deliberate line breaks, max 3 lines
+ const H0=T.OMG-.06;
  if(t<T.OMG){
-  line([['Did'],['you'],['know'],["they're"],['gonna'],['start'],['putting']],300,64,[.25,.6,.95,1.55,1.9,2.3,2.7],0,H0,t);
-  line([['WARNINGS',YEL,1]],470,138,[T.SLAM],0,H0,t);
-  line([['on'],['phones?!']],640,84,[T.SLAM+.5,T.SLAM+.8],0,H0,t)}
- else if(t<T.GOOD) line([['Oh'],['my'],['god.']],330,130,T.OMG,.22,T.GOOD-.05,t);
- else if(t<T.KEY) line([['Good',AMBH],['news.',AMBH]],330,130,T.GOOD+.05,.3,T.KEY-.05,t);
- else if(t>=T.NEAR&&t<T.DROP) line([["Don't"],['wait'],['for'],['the'],['label.']],320,86,T.NEAR+.05,BEAT/2,T.DROP-.08,t);
- else if(t>=T.DROP&&t<T.CALM) line([['Set',COR,1],['your',COR],['own',COR],['limit.',COR]],310,112,T.DROP+.02,BEAT/2,T.CALM-.08,t);
- else if(t>=T.CALM&&t<T.END){line([['Warning'],['label'],['on'],['autoplay:']],300,62,T.CALM+.05,.16,T.END-.08,t);line([['yes',YEL],['or',YEL],['no?',YEL]],395,130,T.CALM+1.0,.32,T.END-.08,t)}
- else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,66,T.END+.6,.16,null,t);
-  line([['Warning'],['label'],['on'],['autoplay:'],['yes'],['or'],['no?']],1150,40,T.END+1.4,.06,null,t)}
+  line([['Did'],['you'],['know'],["they're"]],285,66,[.25,.6,.95,1.55],0,H0,t);
+  line([['gonna'],['start'],['putting']],365,66,[1.9,2.3,2.7],0,H0,t);
+  line([['WARNINGS',YEL,1]],450,150,[T.SLAM],0,H0,t);
+  line([['on'],['phones?!']],620,84,[T.SLAM+.5,T.SLAM+.8],0,H0,t)}
+ else if(t<T.GOOD) line([['Oh'],['my'],['god.']],300,130,T.OMG,.22,T.GOOD-.05,t);
+ else if(t<T.KEY) line([['Good',AMBH],['news.',AMBH]],300,130,T.GOOD+.05,.3,T.KEY-.05,t);
+ else if(t>=T.NEAR&&t<T.DROP){line([["Don't"],['wait']],285,100,T.NEAR+.05,BEAT/2,T.DROP-.08,t);
+  line([['for'],['the'],['label.']],400,100,T.NEAR+.05+BEAT,BEAT/2,T.DROP-.08,t)}
+ else if(t>=T.DROP&&t<T.DROP+1.8){line([['Scan'],['your']],285,100,T.DROP+.05,BEAT/2,T.DROP+1.72,t);
+  line([['loomlock',COR],['key.',COR]],400,100,T.DROP+.05+BEAT,BEAT/2,T.DROP+1.72,t)}
+ else if(t>=T.DROP+1.8&&t<T.CALM){line([['Set',COR,1],['your',COR]],285,118,T.DROP+1.82,BEAT/2,T.CALM-.08,t);
+  line([['own',COR],['limit.',COR]],420,118,T.DROP+1.82+BEAT,BEAT/2,T.CALM-.08,t)}
+ else if(t>=T.CALM&&t<T.END){line([['Warning'],['label']],285,66,T.CALM+.05,.16,T.END-.08,t);
+  line([['on'],['autoplay:']],365,66,T.CALM+.37,.16,T.END-.08,t);
+  line([['yes',YEL],['or',YEL],['no?',YEL]],455,140,T.CALM+1.0,.32,T.END-.08,t)}
+ else if(t>=T.END){line([['Build'],['a'],['better'],['day.']],990,70,T.END+.6,.16,null,t);
+  line([['Comment:'],['yes',YEL],['or',YEL],['no?',YEL]],1110,56,T.END+1.4,.12,null,t)}
 }
 
 // ---------- the timeline
@@ -205,6 +258,7 @@ function setTime(t){
  else if(t<T.DROP){const k=sm((t-T.NEAR)/(T.DROP-T.NEAR));s=lerp(1,1.28,k);cx=lerp(580,660,k);cy=lerp(960,900,k)}
  else if(t<T.CALM){s=lerp(1.14,1,eo((t-T.DROP)/1.6))}
  else{s=lerp(1.05,1,sm((t-T.CALM)/2));cy=lerp(960,1000,sm((t-T.CALM)/1))}
+ if(t<T.END)cy-=90; // phone sits lower: the title band (y 280-700) stays clear
  let shx=0,shy=0;for(const [t0,a] of [[T.SLAM,18],[T.DROP,24]])if(t>=t0&&t<t0+.28){const k=1-(t-t0)/.28;shx=a*k*Math.sin(t*95);shy=a*k*Math.cos(t*71)}
  $('cam').style.transform=`translate(${W/2-cx*s+shx}px,${H/2-cy*s+shy}px) scale(${s})`;
  // phone pose
