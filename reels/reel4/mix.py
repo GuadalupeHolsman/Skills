@@ -96,6 +96,7 @@ def tom_roll(t0, t1):
     return out
 events = []  # (frame, id or array, gain, peak_offset_s)
 def ev(f, id_, g=1.0): events.append((f, id_, g))
+ev(26, '2364', .45)                     # 01 Locky lands on top of the phone (on the beat)
 ev(41, '600', .8)                       # 02 notification ding
 ev(75, '2894', .7)                      # 03 boing (stretch starts)
 ev(90, '1490', .9)                      # 03 whoosh peaks on the zoom/flash
@@ -108,6 +109,7 @@ ev(404, '2155', 1.0)                    # 10 dry hit
 ev(434, '2344', .35)                    # 11 scan on the phone
 ev(443, '600', .3)                      # 11 notification (ignored)
 ev(463, '2364', .55)                    # 11 dismissed
+ev(520, '1490', .4)                     # 11 outro: Locky leaps out of frame
 fx = np.zeros((n, 2), np.float32)
 hits = []
 for f, id_, g in events:

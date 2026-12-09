@@ -17,9 +17,9 @@ meas() { ffmpeg -hide_banner -i "$1" -af ebur128=peak=true -f null - 2>&1 | awk 
 norm() { # gain to -14 LUFS, then a look-ahead limiter at -3 dBFS (AAC overshoot margin); one trim pass
   local g i
   i=$(meas "$1"); g=$(python3 -c "print(-14-($i))")
-  ffmpeg -v error -y -i "$1" -af "volume=${g}dB,aresample=192000,alimiter=limit=-3.0dB:level=false:attack=1:release=60,aresample=48000" -c:a pcm_f32le out/_n.wav
+  ffmpeg -v error -y -i "$1" -af "volume=${g}dB,aresample=192000,alimiter=limit=${LIM:--3.0}dB:level=false:attack=1:release=60,aresample=48000" -c:a pcm_f32le out/_n.wav
   i=$(meas out/_n.wav); g=$(python3 -c "print(-14-($i))")
-  ffmpeg -v error -y -i "$1" -af "volume=$(python3 -c "print($g+(-14-($(meas "$1"))))")dB,aresample=192000,alimiter=limit=-3.0dB:level=false:attack=1:release=60,aresample=48000" -c:a pcm_f32le "$2"
+  ffmpeg -v error -y -i "$1" -af "volume=$(python3 -c "print($g+(-14-($(meas "$1"))))")dB,aresample=192000,alimiter=limit=${LIM:--3.0}dB:level=false:attack=1:release=60,aresample=48000" -c:a pcm_f32le "$2"
 }
 ffmpeg -v error -y -i "$MIX/music.wav" -i "$MIX/sfx.wav" -filter_complex "[0][1]amix=inputs=2:normalize=0" -c:a pcm_f32le out/full_raw.wav
 norm out/full_raw.wav out/full.wav

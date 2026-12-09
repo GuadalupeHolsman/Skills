@@ -535,9 +535,9 @@ function shotLogic(f){
       // the phone alone, big; screen wakes ("just checking the time"), pulls back; Locky drops onto its top on the beat
       const back=eIO(seg(l,8,24));phoneLayout(BIG0*(1-back));
       scrMode.off=1-eOut(seg(l,2,8));
-      const land=29,[fx,fy]=lockyFeetOnPhone();
-      if(l<18)pose.opacity=0;
-      else if(l<land){const u=seg(l,18,land),e=u*u; // gravity: accelerates into the landing
+      const land=26,[fx,fy]=lockyFeetOnPhone(); // landing on the beat (grid: 26.1)
+      if(l<15)pose.opacity=0;
+      else if(l<land){const u=seg(l,15,land),e=u*u; // gravity: accelerates into the landing
         pose.y=lerp(-260,fy,e);pose.sx=lerp(.92,.86,u);pose.sy=lerp(1.1,1.2,u);pose.eyes='wide';pose.eyeK=1.2;pose.mouth='o';pose.mouthK=.7;
         pose.armL=-70*u;pose.armR=70*u;pose.legL=-8;pose.legR=8;pose.eyeDy=-6;}
       else{const t=l-land,env=1-eOut(seg(l,land,41)),sq=Math.exp(-t*0.3)*Math.cos(t*0.55)*env;
@@ -691,16 +691,16 @@ function shotLogic(f){
     // scan rings from where key meets phone (top-back)
     if(l<30)fb+=rings3d(PH.cx,PH.cy-PH.h/PX/2,seg(l,0,30),3,380);
     // return exactly to base pose for the loop
-    const back=eIO(seg(l,74,86));if(back>0){const b=basePose(f);for(const k of Object.keys(b))if(typeof b[k]==='number'&&typeof pose[k]==='number')pose[k]=lerp(pose[k],b[k],back);}
-    if(l>=80){pose.eyes='normal';pose.mouth='smile';}
+    const back=eIO(seg(l,70,80));if(back>0){const b=basePose(f);for(const k of Object.keys(b))if(typeof b[k]==='number'&&typeof pose[k]==='number')pose[k]=lerp(pose[k],b[k],back);}
+    if(l>=76){pose.eyes='normal';pose.mouth='smile';}
     // outro -> loop: Locky hops up out of frame, the screen goes dark, the phone grows back to the intro framing
     // outro -> loop: crouch, spring up and out of frame on an arc; then the screen sleeps and the phone grows back to the intro framing
-    if(l>=84){const ant=eIO(seg(l,84,90)),up=seg(l,90,100),[fx,fy]=lockyFeetOnPhone();
+    if(l>=80){const ant=eIO(seg(l,80,86)),up=seg(l,86,96),[fx,fy]=lockyFeetOnPhone();
       pose.sx*=1+0.2*ant*(1-up);pose.sy*=1-0.18*ant*(1-up);pose.armL=lerp(pose.armL,40,ant*(1-up));pose.armR=lerp(pose.armR,-40,ant*(1-up));
-      if(up>0){const e=1-(1-up)*(1-up),ka=eOut(seg(l,90,95));pose.y=lerp(fy,-460,e);pose.x=fx+40*Math.sin(up*Math.PI*0.5);pose.rot=12*up;
+      if(up>0){const e=1-(1-up)*(1-up),ka=eOut(seg(l,86,91));pose.y=lerp(fy,-460,e);pose.x=fx+40*Math.sin(up*Math.PI*0.5);pose.rot=12*up;
         pose.sx=lerp(1.2,.86,cl(up*4));pose.sy=lerp(.82,1.2,cl(up*4));pose.eyes='happy';pose.armL=lerp(40,-150,ka);pose.armR=lerp(-40,150,ka);pose.legL=-10*ka;pose.legR=10*ka;}
-      if(l>=100)pose.opacity=0;}
-    if(l>=96)keyG.visible=false;
+      if(l>=96)pose.opacity=0;}
+    if(l>=94)keyG.visible=false;
     const outro=eIO(seg(l,92,104));if(outro>0){phoneLayout(BIG0*outro);scrMode.off=eIO(seg(l,94,102));}
   }
 

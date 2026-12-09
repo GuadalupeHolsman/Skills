@@ -1,55 +1,75 @@
 # Reel 4 · "Yep, that's me" · triple chequeo
 
 Entregas (en esta carpeta):
-- `reel4_yep_thats_me.mp4`: final con música, efectos y textos
+- `reel4_yep_thats_me.mp4`: final con música ("Stripped Bare"), efectos y textos
 - `reel4_yep_thats_me_sin_musica.mp4`: solo efectos, para usar un audio en tendencia
 - `reel4_yep_thats_me_clean.mp4`: sin textos (con música y efectos)
-- `reel4_portada.jpg`: portada (Locky cayendo con cara de susto + "just one more")
+- `midnight_funk/`: las mismas tres versiones con "Midnight Funk" (Mixkit 1147)
+- `reel4_portada.jpg`: portada (Locky cayendo con cara de susto entre los posts + "just one more")
 
-Cómo se hizo: todo por código, sin IA. Locky es el `locky.svg` oficial animado por piezas en 2D. El mundo (celular, túnel de feed, reloj, notificaciones, key Locky Moves · Sparkle) es 3D en three.js, con sombreado toon y contorno. Se renderiza cuadro a cuadro con Playwright. Los archivos fuente están en `reels/reel4/` (ver su README).
+Cómo se hizo: todo por código, sin IA.
+- **Locky:** es el `locky.svg` oficial, movido por un rig 2D (`reels/reel4/rig.js`) que no redibuja el arte. Tiene huesos en brazos y piernas, flexión del cuerpo, giro 3D falso y resortes de movimiento secundario.
+- **El mundo:** es 3D en three.js, con estilo liquid glass realista: posts y notificaciones de vidrio esmerilado, teléfono de titanio y vidrio, reloj con cristal, anillos de vidrio coral.
+- **Fondo:** navy oscuro y poco saturado, con viñeta.
+- **Render:** se hace cuadro a cuadro con Playwright. Las fuentes están en `reels/reel4/` (ver su README).
 
-Música: **"Stripped Bare"** (Mixkit, id 72, licencia gratuita de Mixkit), llevada de ~130 a 124 BPM. Alternativas ya descargadas en `reels/reel4/audio/music/`: "Midnight Funk" (1147) y "Too Hot" (858).
-Efectos (Mixkit): 600 ding · 2894 boing · 1490 whoosh · 395 falling whistle · 772 quick zoom impact · 2364 hard pop · 746 cartoon dazzle · 2149 cartoon punch · 2155 punch impact · 2344 magic ring. El redoble de toms y el platillo están sintetizados.
+## Cambios de esta versión (pedidos de Lupe)
+- **Narrativa:**
+  - Arranca con el teléfono solo, grande y apagado. Se prende en 7:58 ("Just checking the time."), la cámara se aleja y Locky cae a la punta del teléfono en el pulso (cuadro 26).
+  - Al final Locky salta fuera de cuadro, la pantalla se apaga y el teléfono vuelve a ese encuadre, así que el loop cierra solo.
+- **Distracción:** en la caída Locky mira los posts que pasan.
+  - Los ojos saltan de post en post y la cara y el giro 3D los siguen.
+  - Estira el brazo hacia el post.
+  - En "ok. LAST one." queda hipnotizado, y la notificación le pega mientras mira para otro lado.
+  - Después encuentra el reloj con la mirada y, más tarde, la llave.
+- **Continuidad:** del plano 04 al 08 es una sola caída. Locky arranca cada plano donde terminó el anterior, y el acercamiento del 05 es un empuje de cámara, no un salto.
+- **Sin vibración:**
+  - Se sacó la oscilación de ~8 Hz del plano 08.
+  - Los resortes ahora están amortiguados.
+  - Las sacudidas de cámara son de baja frecuencia y quedan 2: notificación y llave.
+  - El "jelly" de los golpes es más lento.
+  - Brazos, piernas y giro tienen un suavizado temporal.
+- **Profundidad:** Locky tiene halo fino, luz de contra y sombra de contacto, con contraste de 2,6:1 contra el fondo (antes 1,27:1). Se sacaron las burbujas y píldoras de vidrio, las bandas de luz, las líneas de velocidad y las de viento.
 
 ## Pasada 1 · Técnica
 | Chequeo | Resultado |
 |---|---|
-| Formato | 1080x1920 · 30 fps · H.264 high yuv420p · AAC 48 kHz estéreo · 17,9 s (537 cuadros = 37 pulsos a 124 BPM) · faststart OK en los 3 |
-| Sonido | Final −14,5 LUFS / −1,8 dBTP · sin música −14,3 LUFS / −2,1 dBTP |
-| Cuadros | Sin cuadros negros. 2 cuadros blancos a propósito (destello al entrar al túnel). Sin clips repetidos |
-| Sincronía | Los 10 cortes están a ≤0,45 cuadros del pulso. Los picos de los efectos caen a ≤1,7 cuadros del contacto. Los golpes de la música caen a ~12 ms de la grilla |
-| Versiones | Están las tres, más la portada |
+| Formato | 1080x1920 · 30 fps · H.264 high yuv420p · AAC 48 kHz estéreo · 17,9 s (537 cuadros = 37 pulsos a 124 BPM) · faststart, en las 6 versiones |
+| Sonido | Stripped Bare: −14,4 LUFS / −2,2 dBTP (las 3 versiones). Midnight Funk: −14,6 LUFS / −2,9 dBTP; sin música −14,5 / −2,8 |
+| Cuadros | Sin cuadros negros. 2 blancos a propósito (98–99, destello al entrar al túnel). Los únicos saltos grandes entre cuadros, fuera de los cortes, son el zoom a la pantalla del 03, a propósito |
+| Sincronía | Los 10 cortes no cambiaron y siguen a ≤0,45 cuadros del pulso. Lo nuevo también cae en el pulso: el aterrizaje en el teléfono (26, pulso en 26,1) y el salto final (despegue en 519, pulso en 519,7). Cada uno tiene su efecto (2364 y 1490) |
+| Versiones | Están las 6, más la portada |
 
 Corregido en esta pasada:
-- El pico daba +0,7 dBFS (con loudnorm el AAC lo pasaba). Ahora es ganancia + limitador a −3 dBFS: queda en −1,8 dBTP.
-- Al mover el drop al contacto real (cuadro 360), los cortes quedaron 3 cuadros fuera del pulso. Se movieron a la grilla.
-- Locky se quedaba quieto ~8 cuadros entre pulsos. Ahora respira y se balancea al pulso, también al final del 09, y hay un push-in lento en el 10.
-- El audio del mp4 tenía ~20 ms de relleno AAC al final. Ahora se recorta exacto a 17,9 s.
+- Midnight Funk daba −1,3 dBTP después del AAC. Se bajó su limitador (`LIM=-3.8`) y ahora da −2,9.
+- Al principio el aterrizaje (29) y el salto final (523) quedaban ~3 cuadros fuera del pulso. Se movieron al pulso.
+- Un render de la capa de texto se cortó por timeout. El script de render ahora rellena solo los cuadros que falten.
 
 ## Pasada 2 · Marca y personajes
 | Chequeo | Resultado |
 |---|---|
-| Locky | Es el arte oficial del SVG en todos los planos: misma forma y colores, sin pupilas, cejas ni pestañas. Las expresiones salen solo de la forma de los ojos y la boca (grandes, en X, cerrados contentos, párpado a media altura) |
-| Key | Arte real de la Locky Moves Sparkle, sin chip. **No hay dorso real en las referencias**: el dorso es liso, del color tomado de la key, sin arte inventado |
-| Escaneo | Plano 11: celular de frente con la pantalla prendida y la app real; la key detrás, arriba, asomando por arriba del celular, con los anillos coral |
-| Apps | Las tarjetas del túnel y las notificaciones son genéricas, sin texto legible ni logos de apps |
-| Textos | Iguales al storyboard. "loomlock" en minúscula, "Scan" (nunca "tap") |
-| Continuidad | El celular, la luz y la paleta son las mismas en 01–03 y 11, y el túnel es el mismo en 04–09 |
+| Locky | Arte oficial del SVG: misma forma y colores, ojos blancos redondos sin pupilas, iris, cejas ni pestañas. El giro 3D solo cambia el ancho visible del costado y del frente; el dibujo no se toca |
+| Key | Arte real de la Locky Moves Sparkle. El dorso es liso, del color de la key (no hay dorso real en las referencias) |
+| Escaneo | Plano 11: el celular de frente con la app real; la key detrás, asomando por arriba, con los anillos coral |
+| Apps y medios | Posts, avatares y videos son fotos y clips reales con licencia (créditos en `reels/reel4/media/photos/CREDITS.md` y `media/vid/CREDITS.md`). Sin logos de apps reales |
+| Textos | Iguales al storyboard. "loomlock" en minúscula, "Scan" (nunca "tap"), "loomlock key" |
+| Continuidad | El mismo teléfono, luz y fondo en 01–03 y 11. Una sola caída continua en 04–08 |
 
 Para que decida Lupe:
 - La captura real de la app dice "You're Experience Ready!" y "tap in". Se ve chica en el plano 11, pero no respeta las reglas de marca.
-- El logo y "Build a better day." quedan entre y 1455 y 1635, abajo de la línea de 1500. Es para no tapar el celular, que tiene que repetir el encuadre del plano 01.
+- El logo y "Build a better day." están entre y 1455 y 1635, abajo de la línea de 1500, para no tapar el celular.
+- En el salto final Locky pasa ~4 cuadros por encima del texto "7:58 a.m. Actually…".
+- Cambio respecto del handoff: los posts tienen texto chico legible (usuarios, likes y descripciones genéricos e inventados), para que se vean reales.
 
 ## Pasada 3 · Espectador y loop
 | Chequeo | Resultado |
 |---|---|
-| Loop (imagen) | Diferencia entre el último cuadro y el primero: 0,66/255, invisible. Misma pose, mismo encuadre, pantalla 7:58, key escondida, sin texto |
-| Loop (audio) | La música del plano 11 es la que viene justo antes de la del arranque, así que el empalme es continuo. Con 3 vueltas seguidas no hay clic (el salto en la unión es menor que el típico del tema) |
-| Sin sonido | La historia se lee entera con los textos y el reloj |
-| Gancho | Locky y la hora 7:58 están desde el cuadro 0, y el texto aparece desde el cuadro 2 |
-| 9:14 | El reloj marca 9:14 con el rótulo "9:14" en amarillo, visible ~2 s (cuadros 242–302) |
-| Zona segura | Todos los textos están dentro de x 65–940 / y 270–1250, revisado con plantilla superpuesta. La excepción es el logo, ver arriba |
+| Loop (imagen) | Diferencia entre el cuadro 536 y el 0: 0,2/255, invisible. Los dos muestran el teléfono grande, apagado y sin Locky |
+| Loop (audio) | La música del plano 11 es la que viene justo antes de la del arranque, así que el empalme es continuo, con fades de 4 ms en la unión |
+| Sin sonido | La historia se lee entera con los textos, el reloj y la mirada de Locky |
+| Gancho | El teléfono se prende en el cuadro 2–8, el texto aparece desde el cuadro 2 y Locky cae en el segundo 0,9 |
+| 9:14 | El reloj marca 9:14 con el rótulo amarillo, visible ~2 s |
+| Zona segura | Textos dentro de x 65–940 / y 270–1250. La excepción es el logo, ver arriba |
 | Portada 3:4 | "just one more" y Locky entran enteros en el recorte y 240–1680 |
-| Ritmo de textos | Corregido: "Found the bottom. / Scan your loomlock key." duraba ~0,7 s completo. Ahora sigue hasta el cuadro 424 (mitad del plano 10), ~1,8 s completo |
 
-Lo que no se pudo verificar desde acá: no puedo escuchar el audio. La sincronía y el empalme se midieron con análisis de señal, pero el gusto de la música y el balance de los efectos los tiene que escuchar Lupe.
+Lo que no se pudo verificar desde acá: no puedo escuchar el audio. La sincronía se midió con análisis de señal; el gusto de la música y el balance de los efectos los tiene que escuchar Lupe.
