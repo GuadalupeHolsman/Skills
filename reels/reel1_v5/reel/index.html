@@ -221,8 +221,8 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
   if(w[1])s.style.color=w[1];const ti=Array.isArray(tIn)?tIn[0]:tIn;const k=(t-ti)/.3;   // the whole line appears at once, so it is always centred
   let sc=ti<=0&&t<0.3?1:.3+.7*eob(k),op=ti<=0?1:cl(k*3);if(tOut!=null&&t>tOut)op*=1-cl((t-tOut)/.16);
   if(w[2]&&t>=ti&&t<ti+.25)sc*=1+.18*(1-(t-ti)/.25); // hit word punches
-  s.style.opacity=op;s.style.transform=`scale(${sc})`;el.appendChild(s)});
- $('caps').appendChild(el)}
+  s.style.opacity=op;el.appendChild(s);el.style.transform=`scale(${sc})`});   // the line scales as one block: words never overlap
+ el.style.transformOrigin='50% 60%';$('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
  const P=100,S=64;
@@ -243,7 +243,7 @@ function captions(t){$('caps').innerHTML='';
   line([['Scan'],['your']],285,P,T.NEAR+.4,BEAT/2,o,t);
   line([['loomlock',COR],['key.',COR]],400,P,T.NEAR+.4+BEAT,BEAT/2,o,t)}
  else if(t>=T.DROP+.45&&t<T.CALM){const o=T.CALM-.1;
-  line([['Set',COR,1],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
+  line([['Set',COR],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
   line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+BEAT,BEAT/2,o,t)}
  else if(t>=T.CALM){
   const yo=t>=T.END+.2?280*eo((t-T.END-.2)/.5):0;   // closing block (line + logo) centred in the visible area (y 565-1154, centre ~860)
