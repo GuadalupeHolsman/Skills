@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#10132f}svg{position:absolute;inset:0}</style></head>
+<body>
+<svg id="ov" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script type="module">
+// Locky acting lab: the official 2D art on the existing rig, animated with classic
+// cartoon principles (anticipation, squash & stretch, arcs, overlap, settle).
+// No glow, no stretched side panel: direction changes are a mirror flip with a squash pop.
+import {initRig,poseRig} from './rig.js';
+const TOTAL=150;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const E={lin:t=>t,io:t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,out:t=>1-Math.pow(1-t,3),in:t=>t*t*t,
+  back:t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+// keyframes: [[frame,value,ease-into-this-key], ...]
+function K(f,keys){if(f<=keys[0][0])return keys[0][1];
+  for(let i=1;i<keys.length;i++){const [f1,v1,e='io']=keys[i],[f0,v0]=keys[i-1];if(f<=f1)return lerp(v0,v1,E[e]((f-f0)/(f1-f0)));}
+  return keys[keys.length-1][1];}
+
+// ---------- official art ----------
+const ST='stroke:#000;stroke-width:6px;stroke-linecap:round;stroke-linejoin:round';
+const ov=document.getElementById('ov');
+ov.innerHTML=`<defs>
+ <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181c46"/><stop offset=".55" stop-color="#10132f"/><stop offset="1" stop-color="#0a0c20"/></linearGradient>
+ <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+ <filter id="cb" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+ <rect width="1080" height="1920" fill="url(#bgG)"/><rect width="1080" height="1920" fill="url(#vig)"/>
+ <g id="shadow"></g>
+ <g id="Lwrap"><g id="Lflip">
+  <path id="armR" style="fill:#fff;stroke:#000;stroke-width:6px;stroke-linejoin:round"/>
+  <path id="legR" style="fill:#878ee5;${ST}"/><path id="legL" style="fill:#878ee5;${ST}"/>
+  <path id="shk" style="fill:#9fd8ff;${ST}"/><path id="side" style="${ST}"/><path id="front" style="fill:#3f49cc;${ST}"/>
+  <g id="face"><g id="eyes"></g><g id="mouth"></g></g>
+  <path id="armL" style="fill:#fff;stroke:#000;stroke-width:6px;stroke-linejoin:round"/>
+ </g></g>`;
+const $=id=>document.getElementById(id);
+const EYE_R='M693.74,501.9c.79,54.21-84.36,54.21-83.56,0-.79-54.21,84.36-54.21,83.56,0Z';
+const EYE_L='M481.67,501.9c.79,54.21-84.36,54.21-83.56,0-.79-54.21,84.36-54.21,83.56,0Z';
+const EYES=[[439.9,501.9],[651.96,501.9]];
+const EW='fill:#fff;stroke:#000;stroke-width:9px';
+function eyesSVG(kind,dx,dy,k,blink){
+  if(kind==='happy')return EYES.map(c=>`<path transform="translate(${c[0]+dx},${c[1]+dy})" d="M-32,8 Q0,-34 32,8" style="fill:none;stroke:#000;stroke-width:14px;stroke-linecap:round"/>`).join('');
+  return EYES.map((c,i)=>`<path transform="translate(${c[0]+dx},${c[1]+dy}) scale(${k},${k*Math.max(blink,0.08)}) translate(${-c[0]},${-c[1]})" d="${i?EYE_R:EYE_L}" style="${EW}"/>`).join('');}
+function mouthSVG(kind,dx,dy,k=1){const cx=546+dx,cy=505+dy;const s='fill:none;stroke:#000;stroke-width:6px;stroke-linecap:round;stroke-linejoin:round';
+  if(kind==='o')return `<ellipse cx="${cx}" cy="${cy+18}" rx="${22*k}" ry="${28*k}" style="fill:#161a4d;stroke:#000;stroke-width:6px"/>`;
+  if(kind==='flat')return `<line x1="${cx-22}" y1="${cy+16}" x2="${cx+22}" y2="${cy+16}" style="${s};stroke-width:9px"/>`;
+  if(kind==='grin')return `<path d="M${cx-30},${cy+4} Q${cx},${cy+48} ${cx+30},${cy+4} Z" style="fill:#161a4d;stroke:#000;stroke-width:7px;stroke-linejoin:round"/>`;
+  return `<path d="M${cx+24.8},${cy-3.6}c.47,32.3-50.27,32.3-49.79,0" style="${s}"/>`;}
+initRig();
+
+// ---------- the performance ----------
+const GY=1480, S=1.5*0.455;
+function perform(f){
+  const P={};
+  // body travel: idle, crouch, jump on an arc, land, flip, wave
+  const air=f>=44&&f<=62?(f-44)/18:-1;
+  const hop=air>=0?Math.sin(Math.PI*air)*(1-0.12*air):0;           // slight hang at the top, faster fall
+  P.x=540+K(f,[[0,0],[34,0],[44,-10],[62,60,'io'],[150,60]]);
+  P.y=GY-hop*360;
+  // squash & stretch (volume preserving: sx ~ 1/sqrt(sy))
+  let sy=1+0.012*Math.sin(f*0.21);                                   // breathing
+  sy*=K(f,[[0,1],[34,1],[42,0.82,'out'],[44,0.82],[47,1.24,'out'],[51,1.0,'io'],[58,1.0],[62,1.14,'in'],[63,0.8,'lin'],[68,1.08,'out'],[73,0.97,'io'],[78,1,'io'],
+    [84,1],[87,0.86,'out'],[88,0.86],[91,1.07,'out'],[95,1,'io'],[150,1]]);
+  P.sy=sy;P.sx=1/Math.sqrt(sy);
+  P.rot=K(f,[[0,0],[22,0],[32,3],[40,-4],[46,-9,'out'],[56,4],[62,6],[66,-2,'out'],[74,0],[150,0]]);
+  // wave sway (overlap: the body answers the arm half a beat later)
+  if(f>=94&&f<=130)P.rot+=2.5*Math.sin((f-97)*0.63)*K(f,[[94,0],[100,1],[124,1],[130,0]]);
+  // mirror flip: Locky turns around without stretching the side panel
+  P.flip=f<88?1:-1;                                                  // snap on the squash frame: no thin in-between
+  // arms: relaxed by default, they lead the crouch and trail the jump
+  P.armL=K(f,[[0,-6],[24,-6],[32,-14],[42,22,'io'],[45,-130,'out'],[54,-150,'io'],[61,-120],[64,10,'out'],[70,-18,'io'],[78,-6,'io'],[92,-6],[100,-155,'back'],[124,-155],[134,-6,'io'],[150,-6]]);  // the front arm waves
+  P.armR=K(f,[[0,6],[24,6],[32,26],[42,-22,'io'],[45,130,'out'],[54,150,'io'],[61,120],[64,-10,'out'],[70,18,'io'],[78,6,'io'],[150,6]]);
+  P.armLB=P.armL*-0.25;P.armRB=P.armR*0.22;
+  if(f>=98&&f<=128){const w=K(f,[[98,0],[102,1],[122,1],[128,0]]);P.armL-=26*Math.sin((f-98)*0.63)*w;P.armLB=30*Math.sin((f-99.5)*0.63)*w+8*w;}
+  // legs tuck in the air and spread on landing
+  const tuck=K(f,[[44,0],[48,1,'out'],[58,1],[62,0,'io'],[150,0]]);
+  P.legL=-14*tuck+K(f,[[62,0],[63,-8],[70,0]]);P.legR=14*tuck+K(f,[[62,0],[63,8],[70,0]]);
+  P.legLB=38*tuck;P.legRB=-38*tuck;
+  // face: look, focus, joy
+  P.eyeDx=K(f,[[0,0],[22,0],[30,24,'out'],[42,0],[150,0]]);
+  P.eyeDy=K(f,[[0,0],[34,0],[42,10],[46,-8],[60,0],[150,0]]);
+  P.turn=K(f,[[0,0],[22,0],[30,0.1],[40,0],[150,0]]);
+  P.eyes=(f>=63&&f<76)||(f>=100&&f<126)?'happy':'normal';
+  P.eyeK=K(f,[[0,1],[36,1],[42,0.86],[46,1.15,'out'],[56,1.05],[62,1],[150,1]]);
+  P.blink=1;for(const b of [12,80,138]){const d=f-b;if(d>=0&&d<=6)P.blink=Math.abs(d-3)/3;}
+  P.mouth=f>=36&&f<44?'flat':f>=44&&f<62?'o':(f>=63&&f<76)||(f>=100&&f<126)?'grin':'smile';
+  P.mouthK=K(f,[[44,0.6],[48,1],[60,0.8]]);
+  return P;
+}
+
+// follow-through: shackle and body bend lag the real acceleration of the body
+function secondary(f){
+  const q={shk:[0,0],lean:[0,0]};
+  for(let k=2;k<=f;k++){const a=perform(k),b=perform(k-1),c=perform(k-2);
+    const ay=(a.y-2*b.y+c.y),ax=(a.x-2*b.x+c.x),ar=(a.rot-2*b.rot+c.rot);
+    const inp={shk:-(ax*0.9+ar*1.6)+ay*0.05,lean:-(ax*0.012+ar*0.025)};
+    for(const n in q){const s=q[n];s[1]+=-0.16*s[0]-0.36*s[1]+inp[n];s[0]+=s[1];}}
+  return {shk:cl(q.shk[0],-24,24),lean:cl(q.lean[0],-0.35,0.35)};
+}
+
+function render(f){
+  const P=perform(f),s2=secondary(f);P.shackle=s2.shk;P.lean=s2.lean;
+  const R=poseRig(P);
+  for(const k of ['armL','armR','legL','legR','side','front'])$(k).setAttribute('d',R[k]);
+  $('shk').setAttribute('d',R.shackle);
+  $('face').setAttribute('transform',`translate(${R.face[0]+P.eyeDx*0.3},${R.face[1]}) rotate(${R.tilt*0.6} 546 505) translate(546,505) scale(${R.faceK},1) translate(-546,-505)`);
+  $('eyes').innerHTML=eyesSVG(P.eyes,P.eyeDx,P.eyeDy,P.eyeK,P.blink);
+  $('mouth').innerHTML=mouthSVG(P.mouth,P.eyeDx*0.6,P.eyeDy*0.6,P.mouthK);
+  $('Lflip').setAttribute('transform',`translate(505,0) scale(${P.flip},1) translate(-505,0)`);
+  $('Lwrap').setAttribute('transform',`translate(${P.x},${P.y}) rotate(${P.rot}) scale(${S*P.sx},${S*P.sy}) translate(-505,-873)`);
+  const lift=cl((GY-P.y)/400);
+  $('shadow').innerHTML=`<ellipse cx="${P.x}" cy="${GY+8}" rx="${190*(1-0.45*lift)*P.sx}" ry="${26*(1-0.45*lift)}" fill="#02031a" opacity="${0.6*(1-0.6*lift)}" filter="url(#cb)"/>`;
+}
+window.renderFrame=f=>{render(f);return true};window.TOTAL=TOTAL;window.ready=true;
+const q=new URLSearchParams(location.search);if(q.has('f'))render(+q.get('f'));
+</script></body></html>

@@ -12,7 +12,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.png':'image/png','.web
   const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
   p.on('pageerror',e=>console.error('PAGE',e.message));
-  await p.goto(`http://localhost:${port}/reel4/scene.html${process.env.Q?"?"+process.env.Q:""}`);
+  await p.goto(`http://localhost:${port}/reel4/${process.env.PAGE||"scene.html"}${process.env.Q?"?"+process.env.Q:""}`);
   await p.waitForFunction('window.ready===true',null,{timeout:60000});
   if(process.env.COVER)await p.evaluate('window.COVER=true');
   const total=await p.evaluate('window.TOTAL');
