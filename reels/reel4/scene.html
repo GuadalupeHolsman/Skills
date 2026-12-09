@@ -348,7 +348,7 @@ ov.innerHTML=`<defs>
   <filter id="lsep" x="-40%" y="-40%" width="180%" height="190%" color-interpolation-filters="sRGB">
     <feMorphology in="SourceAlpha" operator="dilate" radius="${LK==='both'?8:0}" result="d"/>
     <feGaussianBlur in="d" stdDeviation="34" result="g"/>
-    <feFlood flood-color="${LOOK==='lav'?'#ffffff':'#c9ceff'}" flood-opacity="${LK==='both'?(LOOK==='lav'?.0:.38):0}"/><feComposite in2="g" operator="in" result="glow"/>
+    <feFlood flood-color="${LOOK==='lav'?'#ffffff':'#c9ceff'}" flood-opacity="0"/><feComposite in2="g" operator="in" result="glow"/>
     <feGaussianBlur in="SourceAlpha" stdDeviation="26" result="sb"/><feOffset in="sb" dx="0" dy="46" result="so"/>
     <feFlood flood-color="${LOOK==='lav'?'#3a3f8f':'#02031a'}" flood-opacity="${LK==='none'?0:(LOOK==='lav'?.45:.7)}"/><feComposite in2="so" operator="in" result="sh"/>
     <feMerge><feMergeNode in="sh"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -539,9 +539,9 @@ function shotLogic(f){
       if(l<15)pose.opacity=0;
       else if(l<land){const u=seg(l,15,land),e=u*u; // gravity: accelerates into the landing
         pose.y=lerp(-260,fy,e);pose.sx=lerp(.92,.86,u);pose.sy=lerp(1.1,1.2,u);pose.eyes='wide';pose.eyeK=1.2;pose.mouth='o';pose.mouthK=.7;
-        pose.armL=-70*u;pose.armR=70*u;pose.legL=-8;pose.legR=8;pose.eyeDy=-6;}
+        pose.armL=-125*u;pose.armR=125*u;pose.legL=-8;pose.legR=8;pose.eyeDy=-6;}
       else{const t=l-land,env=1-eOut(seg(l,land,41)),sq=Math.exp(-t*0.3)*Math.cos(t*0.55)*env;
-        pose.sx*=1+0.3*sq;pose.sy*=1-0.28*sq;pose.armL+=-50*sq;pose.armR+=50*sq;
+        pose.sx*=1+0.3*sq;pose.sy*=1-0.28*sq;pose.armL+=-30*sq;pose.armR+=30*sq;
         if(t<4){pose.eyes='happy';}}
     }
     if(shot===2){
@@ -589,7 +589,7 @@ function shotLogic(f){
     const calm=eIO(seg(l,8,22)),fl=1-calm*0.75;
     pose={x:500,y:1060+Math.sin(l*0.09)*14,pivot:'center',s:lerp(0.2,1.35,ent),sx:lerp(0.5,1,ent),sy:lerp(1.8,1,ent),
       rot:150*Math.exp(-l*0.11)+FALL_SWAY(f),
-      armL:-115*fl-20+Math.sin(l*0.3)*26*fl,armR:115*fl+20+Math.sin(l*0.3+1.4)*26*fl,legL:Math.sin(l*0.24+0.6)*22,legR:-Math.sin(l*0.24+2)*22,
+      armL:lerp(-130,-22,calm)+Math.sin(l*0.3)*18*fl,armR:lerp(130,22,calm)+Math.sin(l*0.3+1.4)*18*fl,legL:Math.sin(l*0.24+0.6)*22,legR:-Math.sin(l*0.24+2)*22,
       eyes:'wide',eyeK:lerp(1.25,1.12,calm),mouth:l<20?'grin':(l<34?'o':'grin'),mouthK:0.7,eyeDy:0,turn:0.35*Math.sin(l*0.1)*(1-calm)};
     {const lx=pose.x,ly=pose.y,t=gazePost(f,CUTS[3]+12,lx,ly),tl=gazeSmooth(f-2,CUTS[3]+12,lx,ly,12),ts=gazeSmooth(f,CUTS[3]+12,lx,ly,10);
      applyGaze(pose,t,tl,eIO(seg(l,12,22)),lx,ly);applyReach(pose,ts,0.85*eIO(seg(l,24,38)),lx,ly);
@@ -604,7 +604,7 @@ function shotLogic(f){
     cam.zoom=lerp(1,1.4,push);cam.updateProjectionMatrix();
     // hooked: eyes glued to the next post, arm reaching for it ("ok. LAST one.")
     pose={x:530,y:1075+Math.sin(l*0.09)*10,pivot:'center',s:1.35,rot:FALL_SWAY(f),eyes:'wide',eyeK:lerp(1.15,1.38,eIO(seg(l,4,20))),mouth:'grin',mouthK:1,
-      armL:-40+Math.sin(l*0.2)*8,armR:30,legL:Math.sin(l*0.2)*14,legR:-Math.sin(l*0.2+1)*14};
+      armL:-18+Math.sin(l*0.2)*6,armR:16,legL:Math.sin(l*0.2)*14,legR:-Math.sin(l*0.2+1)*14};
     {const lx=pose.x,ly=pose.y,t=gazePost(f,CUTS[3]+12,lx,ly),tl=gazeSmooth(f-2,CUTS[3]+12,lx,ly,12),ts=gazeSmooth(f,CUTS[3]+12,lx,ly,10);applyGaze(pose,t,tl,1,lx,ly);applyReach(pose,ts,0.9,lx,ly);}
     frame(pose,lerp(1,1.95,push),540,900);
     ff+=corners(1);
@@ -612,14 +612,14 @@ function shotLogic(f){
   if(shot===6){
     const hit=8;
     const back=eIO(seg(l,0,8));cam.zoom=lerp(1.4,1,back);cam.updateProjectionMatrix();
-    pose={x:535,y:1120,pivot:'center',s:1.4,rot:FALL_SWAY(f),eyes:'wide',eyeK:1.3,mouth:'grin',armL:-40,armR:30,legL:8,legR:-8,eyeDy:0};
+    pose={x:535,y:1120,pivot:'center',s:1.4,rot:FALL_SWAY(f),eyes:'wide',eyeK:1.3,mouth:'grin',armL:-18,armR:16,legL:8,legR:-8,eyeDy:0};
     const g6=(()=>{const lx=pose.x,ly=pose.y;return {lx,ly,t:gazePost(f,CUTS[3]+12,lx,ly),tl:gazeSmooth(f-2,CUTS[3]+12,lx,ly,12),ts:gazeSmooth(f,CUTS[3]+12,lx,ly,10)};})();
     if(l<hit)applyGaze(pose,g6.t,g6.tl,1,g6.lx,g6.ly);
     notif.visible=true;
     if(l<hit){const t=eIn(l/hit);const a=px2w(lerp(-300,470,t),lerp(500,860,t));notif.position.set(a.x,a.y,2);notif.rotation.set(0,0,lerp(0.6,-0.2,t));notif.scale.setScalar(1.3);}
     else{const t=(l-hit)/20;const a=px2w(lerp(470,1300,t),lerp(860,500,t)-300*Math.sin(t*3));notif.position.set(a.x,a.y,2);notif.rotation.set(0,0,-0.2-t*4);notif.scale.setScalar(1.3);}
     if(l>=hit){const t=l-hit;pose.eyes='x';pose.mouth='wavy';
-      pose.rot+=26*Math.exp(-t*0.14)*Math.sin(t*0.42+0.3);pose.turn=-0.4*Math.exp(-t*0.1)*Math.cos(t*0.3);const k3=eOut(cl(t/4));pose.armL=lerp(-40,-75,k3);pose.armR=lerp(30,75,k3);pose.faceDx=-14*Math.exp(-t*0.15);pose.sx=1+0.22*Math.exp(-t*0.22)*Math.cos(t*0.6);pose.sy=1-0.2*Math.exp(-t*0.22)*Math.cos(t*0.6);
+      pose.rot+=26*Math.exp(-t*0.14)*Math.sin(t*0.42+0.3);pose.turn=-0.4*Math.exp(-t*0.1)*Math.cos(t*0.3);const k3=eOut(cl(t/4))*(1-0.6*eIO(cl((t-6)/14)));pose.armL=lerp(-18,-120,k3);pose.armR=lerp(16,120,k3);pose.faceDx=-14*Math.exp(-t*0.15);pose.sx=1+0.22*Math.exp(-t*0.22)*Math.cos(t*0.6);pose.sy=1-0.2*Math.exp(-t*0.22)*Math.cos(t*0.6);
       pose.stars=eOut(cl(t/4));pose.starsT=t/30;
       ff+=impactBurst(450,860,t/7);const k=shake(f,CUTS[5]+hit,9,10);stg={tx:k[0],ty:k[1],rot:k[2]};}
     applyReach(pose,g6.ts,0.9*(1-eOut(seg(l,hit,hit+6))),g6.lx,g6.ly);frame(pose,lerp(1.95,1,back),540,900);
@@ -628,7 +628,7 @@ function shotLogic(f){
     const t=l/66;
     const spin=360*(1-Math.exp(-l/26))/(1-Math.exp(-72/26)),limp=1-eIO(seg(l,30,50));
     pose={x:470+Math.sin(l*0.06)*36,y:1240+Math.sin(l*0.05)*20,pivot:'center',s:1.35,rot:spin+FALL_SWAY(f)*(1-limp),eyes:'x',mouth:'wavy',
-      armL:-70-Math.sin(l*0.18)*22*limp,armR:70+Math.sin(l*0.18+0.9)*22*limp,legL:Math.sin(l*0.16)*20*limp,legR:-Math.sin(l*0.16+1)*20*limp,
+      armL:-48-Math.sin(l*0.18)*16*limp,armR:48+Math.sin(l*0.18+0.9)*16*limp,legL:Math.sin(l*0.16)*20*limp,legR:-Math.sin(l*0.16+1)*20*limp,
       turn:Math.sin(l*0.12)*0.4*limp,stars:1-seg(l,30,45),starsT:(l+21)/30,eyeDy:0};
     if(l>36){pose.eyes='wide';pose.eyeK=lerp(1,1.15,eOut(seg(l,36,46)));pose.mouth='flat';pose.armL=lerp(pose.armL,-20,eIO(seg(l,36,52)));pose.armR=lerp(pose.armR,20,eIO(seg(l,36,52)));}
     // clock sits upper right, readable at 9:14
@@ -640,7 +640,7 @@ function shotLogic(f){
   if(shot===8){
     const t=l/58;
     pose={x:540,y:720+Math.sin(l*0.12)*10,pivot:'center',s:1.2,rot:3*Math.sin(l*0.08),eyes:'wide',eyeK:1.3,eyeDy:22,mouth:'o',mouthK:.6,
-      armL:-100+Math.sin(l*0.14)*10,armR:100-Math.sin(l*0.14+0.7)*10,legL:10,legR:-10};
+      armL:-140+Math.sin(l*0.14)*8,armR:140-Math.sin(l*0.14+0.7)*8,legL:10,legR:-10};
     keyG.visible=true;const e=eOut(seg(l,0,40));const p=px2w(540,lerp(2300,1260,e));keyG.position.set(p.x,p.y,2);
     keyG.rotation.set(-0.15,lerp(Math.PI*5,0,eOut(seg(l,0,46))),0);keyG.scale.setScalar(1.75);
     {const kp=w2px(keyG.position);applyGaze(pose,kp,[kp[0],kp[1]+30],eIO(seg(l,4,16)),pose.x,pose.y);}
@@ -723,17 +723,17 @@ function secondary(f){
     const ax=(a.x-2*b.x+c.x)*sc,ay=(a.y-2*b.y+c.y)*sc,ar=(a.r-2*b.r+c.r);
     // rotate linear acceleration into the body frame
     const t=-a.r*Math.PI/180,bx=ax*Math.cos(t)-ay*Math.sin(t),by=ax*Math.sin(t)+ay*Math.cos(t);
-    const inp={shk:-(bx*0.9+ar*1.4),lean:-(bx*0.012+ar*0.02),arm:by*1.6-Math.abs(bx)*0.5,leg:-by*1.2,sq:by*0.018,fx:-bx*1.1,fy:-by*1.1};
+    const inp={shk:-(bx*0.9+ar*1.4),lean:-(bx*0.012+ar*0.02),arm:by*0.9-Math.abs(bx)*0.25,leg:-by*1.2,sq:by*0.018,fx:-bx*1.1,fy:-by*1.1};
     for(const k in ch){const q=ch[k];const acc=-q[2]*q[0]-q[3]*q[1]+inp[k];q[1]+=acc;q[0]+=q[1];}
   }
   const cl2=(v,m)=>Math.max(-m,Math.min(m,v));
-  return {sm,shk:cl2(ch.shk[0],28),lean:cl2(ch.lean[0],.45),arm:cl2(ch.arm[0],70),leg:cl2(ch.leg[0],35),sq:cl2(ch.sq[0],.35),fx:cl2(ch.fx[0],26),fy:cl2(ch.fy[0],26)};
+  return {sm,shk:cl2(ch.shk[0],28),lean:cl2(ch.lean[0],.45),arm:cl2(ch.arm[0],32),leg:cl2(ch.leg[0],35),sq:cl2(ch.sq[0],.35),fx:cl2(ch.fx[0],26),fy:cl2(ch.fy[0],26)};
 }
 
 function render(f,mode='full'){
   const {shot,l,pose,bgKind,bgA,stg,fb,ff,scrMode}=shotLogic(f);
   const sec=secondary(f);shotLogic(f); // re-run so the 3D objects hold frame f
-  pose.armL=sec.sm.aL;pose.armR=sec.sm.aR;pose.legL=sec.sm.gL;pose.legR=sec.sm.gR;pose.turn=sec.sm.tn;
+  pose.armL=sec.sm.aL;pose.armR=sec.sm.aR;pose.legL=sec.sm.gL;pose.legR=sec.sm.gR;pose.turn=cl(sec.sm.tn,-0.12,0.12);
   pose.shackle=(pose.shackle||0)+sec.shk;pose.lean=(pose.lean||0)+sec.lean;
   pose.armL=(pose.armL||0)-sec.arm;pose.armR=(pose.armR||0)+sec.arm;
   pose.legL=(pose.legL||0)+sec.leg*0.6;pose.legR=(pose.legR||0)-sec.leg*0.6;
@@ -747,7 +747,7 @@ function render(f,mode='full'){
   drawScreen(0,scrMode.notif,scrMode.app,scrMode.off||0);
   drawLocky(pose);
   // back light: a soft pool of light behind Locky so the blue character separates from the world
-  let spot='';if(LK==='both'&&(pose.opacity??1)>0.02){const ss=(pose.s??1)*BASE_S,r=520*ss;
+  let spot='';if(false){const ss=(pose.s??1)*BASE_S,r=520*ss;
     const cy=pose.pivot==='center'?pose.y:pose.y-360*ss;spot=`<ellipse cx="${pose.x}" cy="${cy}" rx="${r*1.25}" ry="${r*1.4}" fill="url(#spot)" opacity="${pose.opacity??1}"/>`;}
   // contact shadow where Locky stands on something (phone, key)
   if((shot<=2||shot===9||shot===11)&&pose.pivot!=='center'&&(pose.opacity??1)>0.02){const ss=(pose.s??1)*BASE_S*(pose.sx??1);const [,gy]=shot===9?[0,pose.y]:lockyFeetOnPhone();const lift=cl((gy-pose.y)/400);if(lift>=1){}else

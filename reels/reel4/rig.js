@@ -69,7 +69,7 @@ function skinLimb(k, P) {
   // same angle convention as the old per-part rotation: arms rotate(-a), legs rotate(+a)
   const sg = k.startsWith('arm') ? -1 : 1, A = P[k] || 0;
   const a1 = sg * rad(A);
-  const a2 = sg * rad(P[k + 'B'] ?? (sg < 0 ? -0.28 : 0.3) * A);      // elbow/knee: rubber-hose bend follows the swing unless set
+  const a2 = sg * rad(P[k + 'B'] ?? (sg < 0 ? -0.06 : 0.06) * A);      // elbow/knee: a hint of elbow follows the swing (firm, no rubber) unless set
   const Y = yaw(P.turn || 0), r0 = [Y.map(b.root[0]), b.root[1]];
   const anchor = bend(r0, P), off = [anchor[0] - b.root[0], anchor[1] - b.root[1]];
   const e1 = rot(b.elbow, b.root, a1);
