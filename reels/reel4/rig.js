@@ -70,7 +70,8 @@ function skinLimb(k, P) {
   const sg = k.startsWith('arm') ? -1 : 1, A = P[k] || 0;
   const a1 = sg * rad(A);
   const a2 = sg * rad(P[k + 'B'] ?? (sg < 0 ? -0.28 : 0.3) * A);      // elbow/knee: rubber-hose bend follows the swing unless set
-  const anchor = bend(b.root, P), off = [anchor[0] - b.root[0], anchor[1] - b.root[1]];
+  const Y = yaw(P.turn || 0), r0 = [Y.map(b.root[0]), b.root[1]];
+  const anchor = bend(r0, P), off = [anchor[0] - b.root[0], anchor[1] - b.root[1]];
   const e1 = rot(b.elbow, b.root, a1);
   return MESH[k].map((p, i) => {
     const w = b.w[i];
@@ -80,6 +81,16 @@ function skinLimb(k, P) {
   });
 }
 
+// pseudo-3D yaw: Locky is drawn as a box (side panel 259..378, front 378..745).
+// turn>0 swings the side panel toward camera (front foreshortens), turn<0 hides it.
+// Every part is remapped along x so the art itself is never redrawn.
+const SIDE_L = 259, EDGE = 378, FRONT_R = 745, CX = 502;
+function yaw(t) {
+  const ks = Math.max(0.06, t >= 0 ? 1 + 1.35 * t : 1 + 1.15 * t), kf = t >= 0 ? 1 - 0.32 * t : 1 - 0.1 * t;
+  const ws = EDGE - SIDE_L, wf = FRONT_R - EDGE, E = CX - (wf * kf - ws * ks) / 2;
+  const map = x => x < EDGE ? E - (EDGE - x) * ks : E + (x - EDGE) * kf;
+  return { ks, kf, map };
+}
 const toD = pts => 'M' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L') + 'Z';
 
 // P: { armL, armR, legL, legR (deg, same convention as before), armLB.. (bend deg), lean (-1..1), squash, shackle (deg) }
@@ -89,12 +100,14 @@ export function poseRig(P) {
   out.armR = toD(skinLimb('armR', P));
   out.legL = toD(skinLimb('legL', P));
   out.legR = toD(skinLimb('legR', P));
-  const sa = rad(P.shackle || 0);
-  out.shackle = toD(MESH.shackle.map(p => bend(rot(p, SHACKLE_BASE, sa), P)));
-  out.side = toD(MESH.side.map(p => bend(p, P)));
-  out.front = toD(MESH.front.map(p => bend(p, P)));
-  const fc = bend([546, 505], P);
+  const sa = rad(P.shackle || 0), Y = yaw(P.turn || 0), ym = p => [Y.map(p[0]), p[1]];
+  const sc = Y.map(498); // shackle turns on its own axis: foreshortened around its mapped centre
+  out.shackle = toD(MESH.shackle.map(p => { const q = rot(p, SHACKLE_BASE, sa); return bend([sc + (q[0] - 498) * (0.55 * Y.kf + 0.45 * Math.min(1.3, Y.ks)), q[1]], P); }));
+  out.side = toD(MESH.side.map(p => bend(ym(p), P)));
+  out.front = toD(MESH.front.map(p => bend(ym(p), P)));
+  const fc = bend([Y.map(546), 505], P);
   out.face = [fc[0] - 546, fc[1] - 505];
+  out.faceK = Y.kf;
   out.tilt = Math.atan2(bend([546, 420], P)[0] - bend([546, 590], P)[0], 170) * 180 / Math.PI; // face follows the bend
   return out;
 }
