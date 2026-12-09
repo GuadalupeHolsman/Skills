@@ -107,7 +107,7 @@ export function poseRig(P) {
   out.front = toD(MESH.front.map(p => bend(ym(p), P)));
   const fc = bend([Y.map(546), 505], P);
   out.face = [fc[0] - 546, fc[1] - 505];
-  out.faceK = Y.kf;
+  out.faceK = 1 - (1 - Y.kf) * 0.6; // the face is a decal: it foreshortens less than the box
   out.tilt = Math.atan2(bend([546, 420], P)[0] - bend([546, 590], P)[0], 170) * 180 / Math.PI; // face follows the bend
   return out;
 }
