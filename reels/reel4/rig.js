@@ -42,7 +42,7 @@ export function initRig() {
     b.elbow = [b.root[0] + ax * b.joint, b.root[1] + ay * b.joint];
     b.w = MESH[k].map(([x, y]) => {
       const t = ((x - b.root[0]) * ax + (y - b.root[1]) * ay) / l2;
-      const u = Math.min(1, Math.max(0, (t - (b.joint - 0.16)) / 0.32));
+      const u = Math.min(1, Math.max(0, (t - (b.joint - 0.07)) / 0.14));
       return u * u * (3 - 2 * u); // smoothstep
     });
   }

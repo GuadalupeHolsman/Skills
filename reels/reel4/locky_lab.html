@@ -71,8 +71,8 @@ function perform(f){
   // arms: relaxed by default, they lead the crouch and trail the jump
   P.armL=K(f,[[0,-6],[24,-6],[32,-14],[42,22,'io'],[45,-130,'out'],[54,-150,'io'],[61,-120],[64,10,'out'],[70,-18,'io'],[78,-6,'io'],[92,-6],[100,-155,'back'],[124,-155],[134,-6,'io'],[150,-6]]);  // the front arm waves
   P.armR=K(f,[[0,6],[24,6],[32,26],[42,-22,'io'],[45,130,'out'],[54,150,'io'],[61,120],[64,-10,'out'],[70,18,'io'],[78,6,'io'],[150,6]]);
-  P.armLB=P.armL*-0.25;P.armRB=P.armR*0.22;
-  if(f>=98&&f<=128){const w=K(f,[[98,0],[102,1],[122,1],[128,0]]);P.armL-=26*Math.sin((f-98)*0.63)*w;P.armLB=30*Math.sin((f-99.5)*0.63)*w+8*w;}
+  P.armLB=P.armL*-0.06;P.armRB=P.armR*0.06;                          // arms stay firm: a hint of elbow, no rubber
+  if(f>=98&&f<=128){const w=K(f,[[98,0],[102,1],[122,1],[128,0]]);P.armL-=20*Math.sin((f-98)*0.63)*w;P.armLB=P.armL*-0.06+6*w; /* rigid wave from the shoulder */}
   // legs tuck in the air and spread on landing
   const tuck=K(f,[[44,0],[48,1,'out'],[58,1],[62,0,'io'],[150,0]]);
   P.legL=-14*tuck+K(f,[[62,0],[63,-8],[70,0]]);P.legR=14*tuck+K(f,[[62,0],[63,8],[70,0]]);
