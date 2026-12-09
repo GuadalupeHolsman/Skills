@@ -137,32 +137,98 @@ def music():
 
 
 # ---------------------------------------------------------------- effects (recorded only)
+# Each feed video has its own sound, like a real TikTok/Reels feed: a snippet of a different Mixkit song
+# (start second in the track) plus foley from the vidIQ library where the clip shows something audible.
+SLOT_AUDIO = {   # feed slot -> (Mixkit music id, start s, [(vidIQ foley, offset s, dB)])
+    0: (138, 46.7, []),                                         # dancer, green night
+    1: (34, 43.0, [("splash", 0.15, -8), ("bark", 0.55, -9)]),   # dog in the river
+    2: (32, 38.3, []),                                          # omelette (the label lands on it)
+    3: (128, 47.7, []),                                         # skate
+    4: (132, 54.4, [("ooh", 0.1, -12)]),                        # party
+    5: (146, 42.7, [("bounce", 0.1, -8)]),                      # court dancer
+    6: (623, 55.6, []),
+    7: (489, 67.9, [("bark", 0.1, -12)]),
+    8: (875, 65.9, []),
+}
+
+
+def lowpass(x, f): return sosfilt(butter(4, f, "low", fs=SR, output="sos"), x, axis=0).astype(np.float32)
+
+
+def fade(c, a=0.03, r=0.06):
+    c = c.copy(); na, nr = min(len(c), int(a * SR)), min(len(c), int(r * SR))
+    c[:na] *= np.linspace(0, 1, na)[:, None]; c[len(c) - nr:] *= np.linspace(1, 0, nr)[:, None]
+    return c
+
+
+def feed_audio():
+    """The feed's own sound. It changes on every swipe (when the next video is on screen) and is cut dead
+    by the WARNING label at T["OMG"]. After it, the feed keeps moving behind the label, heard muffled."""
+    fa = Mix(DUR)
+    sw = FEED["swipes"]
+    starts = [0.0] + [w["t0"] + w["d"] * 0.5 for w in sw]          # a video "owns" the sound once it is half in
+    ends = starts[1:] + [T["DROP"]]
+    for i, (t0, t1) in enumerate(zip(starts, ends)):
+        mid, ss, foley = SLOT_AUDIO[i]
+        after = t0 >= T["OMG"]
+        if not after: t1 = min(t1, T["OMG"])                          # the warning cuts the feed off
+        if t1 - t0 < 0.05: continue
+        c = load(MUSIC(mid), ss, t1 - t0 + 0.06)
+        for name, off, g in foley:
+            f = lib(name)[: max(0, int((t1 - t0 - off) * SR))]
+            n = int(off * SR); c[n:n + len(f)] += f[: len(c) - n] * 10 ** (g / 20)
+        if after: c = lowpass(c, 650)
+        fa.add(fade(c, 0.02 if i else 0.0, 0.004 if t1 == T["OMG"] else 0.06), t0, -13 if after else -5)
+    return fa
+
+
 def effects():
     fx = Mix(DUR)
-    swish, low = lib("swish"), lib("whoosh_low")
-    for i, w in enumerate(FEED["swipes"]):                        # air on each flick of the feed
-        fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -9)
-    for t0, d, a in FEED["peeks"]: fx.add(low, t0 + 0.05, -16)
-    # WARNINGS slams in
-    fx.add(low, T["SLAM"] - 0.3, -4)
-    fx.add(lib("reveal"), T["SLAM"] - 0.01, -2)
-    fx.add(load(SFX(772)), T["SLAM"] - 0.02, -6, max_len=1.2, fade_out=.4)
-    fx.add(load(SFX(1530)), T["SLAM"], -10, max_len=.6, fade_out=.3)
-    # the label lands on the screen and the camera pushes in on it
-    fx.add(low, T["OMG"] - 0.3, -8)
+    swish, low, pop, pop2 = lib("swish"), lib("whoosh_low"), lib("pop"), lib("pop2")
+    click, soft, ding = lib("click"), lib("softclick"), lib("ding")
+    fx.y += feed_audio().y
+    fx.duck(T["SLAM"] - 0.15, T["SLAM"] + 0.6, -9, 0.05)            # the feed dips under "WARNINGS"
+    for i, w in enumerate(FEED["swipes"]):                        # the flick itself
+        fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -10)
+    # every caption line pops in with a short "pop" (alternating two takes so it does not sound looped)
+    lines = [1.1, T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + BEAT, T["NEAR"] + .4, T["NEAR"] + .4 + BEAT,
+             T["DROP"] + .5, T["DROP"] + .5 + BEAT, T["CALM"] + .15, T["CALM"] + .5]
+    for i, t in enumerate(lines):
+        fx.add(pop if i % 2 == 0 else pop2, t, -9 if t < T["CALM"] else -13)
+    fx.add(pop, 0.0, -13)                                           # first line is on screen from frame 0
+    # "WARNINGS" slams in: the feed ducks under it
+    fx.add(low, T["SLAM"] - 0.42, -6)
+    fx.add(lib("reveal"), T["SLAM"] - 0.13, -3)
+    fx.add(load(SFX(772)), T["SLAM"] - 0.13, -8, max_len=1.0, fade_out=.4)
+    # THE WARNING LABEL lands on the phone: feed sound cut dead + heavy hit
+    fx.add(low, T["OMG"] - 0.32, -6)
+    fx.add(lib("explo"), T["OMG"] - 0.01, -3, max_len=1.8, fade_out=.8)
+    fx.add(lib("cine"), T["OMG"] - 0.01, -6, max_len=2.2, fade_out=1.2)
     fx.add(load(SFX(1530)), T["OMG"], -10, max_len=.6, fade_out=.3)
-    fx.add(load(SFX(1490)), T["GOOD"] - 0.3, -10, max_len=1.0, fade_out=.3)
-    fx.add(load(SFX(1489)), T["KEY"] + 0.1, -9, max_len=1.6, fade_out=.5)
-    # riser into the drop (ends on it)
-    fx.add(load(SFX(790)), T["DROP"] - 2.6, -6, max_len=2.58, fade_out=.05)
-    # drop / scan: cinematic impact; the label is torn off
-    fx.add(lib("cine"), T["DROP"] - 0.01, -1, max_len=4.0, fade_out=1.5)
-    fx.add(load(SFX(772)), T["DROP"] - 0.02, -6, max_len=1.2, fade_out=.5)
-    fx.add(lib("tear", 0.0, 0.9), T["RIP"] - 0.08, -6, fade_out=.3)
-    fx.add(load(SFX(3102)), T["RIP"] - 0.05, -12, max_len=.7, fade_out=.25)
-    fx.add(swish, T["RIP"] + 0.05, -8)
-    # end card
-    fx.add(load(SFX(2633)), T["END"] - 0.15, -10, max_len=2.3, fade_out=.6)
+    # the key enters from below, its sheen sweeps
+    fx.add(low, T["KEY"] - 0.05, -5)
+    fx.add(load(SFX(1489)), T["KEY"] + 0.4, -11, max_len=1.2, fade_out=.5)
+    # riser into the scan (ends on it)
+    fx.add(load(SFX(790)), T["DROP"] - 2.6, -9, max_len=2.58, fade_out=.05)
+    # scan: confirmation + impact; the limit screen opens
+    fx.add(ding, T["DROP"] - 0.01, -4)
+    fx.add(lib("cine"), T["DROP"] - 0.01, -5, max_len=3.0, fade_out=1.5)
+    fx.add(load(SFX(772)), T["DROP"] - 0.02, -9, max_len=1.0, fade_out=.5)
+    fx.add(lib("tear", 0.0, 0.9), T["RIP"] - 0.08, -7, fade_out=.3)  # the label is torn off
+    fx.add(swish, T["RIP"] + 0.05, -10)
+    fx.add(low, T["DROP"] + 0.9, -12)                               # the key drops away
+    # the counter 0 -> 45 (ease-out over 1.5 s): a soft tick every 5 minutes
+    c0 = T["DROP"] + 0.55
+    for v in range(5, 46, 5):
+        k = 1 - (1 - (v - 0.5) / 45) ** (1 / 3)                      # invert eo: when round(45*eo) reaches v
+        fx.add(soft, c0 + 1.5 * k, -6)
+    # "Set limit" tapped -> "Limit set"
+    tp = T["DROP"] + 2.45
+    fx.add(click, tp, -6); fx.add(ding, tp + 0.08, -8)
+    # calm: the screen dims, the phone turns off, the logo
+    fx.add(low, T["CALM"], -14)
+    fx.add(click, T["END"] - 0.1, -10)
+    fx.add(load(SFX(2633)), T["END"] + 0.5, -15, max_len=2.3, fade_out=.6)
     return fx
 
 
@@ -176,6 +242,7 @@ if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
     mus = track_music(int(sys.argv[2])) if len(sys.argv) > 2 else music()   # optional: Mixkit music id
+    mus.duck(0, T["OMG"], -60, 1.2)   # the feed videos carry their own songs: the music only comes in after the warning
     fx = effects()
     full = Mix(DUR); full.y = mus.y + fx.y
     write(full, os.path.join(out, "mix.m4a")); write(fx, os.path.join(out, "sfx.m4a"))

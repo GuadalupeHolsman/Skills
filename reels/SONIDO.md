@@ -76,3 +76,12 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 | Feed: fiesta | [46874](https://mixkit.co/free-stock-video/funny-group-of-friends-dancing-at-a-party-46874/) |
 | Feed: baile en la cancha | [51314](https://mixkit.co/free-stock-video/talented-urban-woman-dancing-at-night-on-a-basketball-court-51314/) |
 | Foto de la advertencia | [43385](https://mixkit.co/free-stock-video/girl-using-her-cell-phone-at-night-43385/) |
+
+## Reel 1 v5 · ronda de sonido "feed real" (sound_v5.py)
+- Cada video del feed suena con su propia canción (fragmento de un tema Mixkit distinto por video) más foley de la librería vidIQ donde corresponde: perro en el río (agua + ladrido), fiesta (público "ooh"), cancha (pique de pelota). El sonido cambia cuando el video siguiente está a mitad de pantalla, como en TikTok.
+- "WARNINGS" (3.27 s): el feed baja bajo el golpe.
+- El cartel de advertencia (5.81 s) corta el sonido del feed en seco: golpe grave + impacto cinemático. Después, el feed que sigue pasando detrás del cartel se oye apagado (pasa-bajos).
+- Un "pop" por cada línea de texto, en el momento exacto en que aparece.
+- Llave: whoosh al entrar, brillo con el destello. Escaneo: ding de confirmación + impacto. Etiqueta arrancada: papel. Contador 0→45: un tic suave cada 5 min. Botón "Set limit": click + ding. Teléfono que se apaga: click. Logo: cierre suave.
+- Versión con música: la música sólo entra después del cartel (antes suenan las canciones del feed).
+- Temas Mixkit del feed: 138, 34, 32, 128, 132, 146, 623, 489, 875 (en caché, no se suben al repo).
