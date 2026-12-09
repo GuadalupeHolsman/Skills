@@ -75,6 +75,7 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 | Feed: skate | [34382](https://mixkit.co/free-stock-video/boy-doing-a-pirouette-with-a-skateboard-in-a-park-34382/) |
 | Feed: fiesta | [46874](https://mixkit.co/free-stock-video/funny-group-of-friends-dancing-at-a-party-46874/) |
 | Feed: baile en la cancha | [51314](https://mixkit.co/free-stock-video/talented-urban-woman-dancing-at-night-on-a-basketball-court-51314/) |
+| Feed (ronda 7): confeti, vino, trompeta, brindis, baile pared amarilla, corgi, gato, cantante, cupcake, nena en el pasto, fuego, perro sonriendo, teclado, karate, arcade, papel | 39968, 39976, 40408, 40486, 45468, 45867, 47711, 47779, 48179, 48593, 49279, 50667, 44146, 47133, 48246, 52371 (mixkit.co/free-stock-video/…-ID) |
 | Foto de la advertencia | [43385](https://mixkit.co/free-stock-video/girl-using-her-cell-phone-at-night-43385/) |
 
 ## Reel 1 v5 · ronda de sonido "feed real" (sound_v5.py)

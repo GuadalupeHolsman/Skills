@@ -139,21 +139,18 @@ def music():
 # ---------------------------------------------------------------- effects (recorded only)
 # Each feed video has its own sound, like a real TikTok/Reels feed: a snippet of a different Mixkit song
 # (start second in the track) plus foley from the vidIQ library where the clip shows something audible.
-SLOT_AUDIO = {   # feed slot -> (Mixkit music id, start s, [(vidIQ foley, offset s, dB)])
-    0: (138, 46.7, []),                                         # dancer, green night
-    1: (34, 43.0, [("splash", 0.15, -8), ("bark", 0.55, -9)]),   # dog in the river
-    2: (128, 47.7, []),                                         # skate
-    3: (132, 54.4, [("ooh", 0.1, -12)]),                        # party
-    4: (146, 42.7, [("bounce", 0.1, -8), ("bounce", 0.6, -10)]),  # court dancer
-    5: (623, 55.6, []),                                         # dancer again
-    6: (32, 38.3, []),                                          # omelette (the label lands on it)
-    7: (489, 67.9, []),                                         # after the label: heard muffled
-    8: (875, 65.9, []),
-    9: (400, 58.3, []),
-    10: (127, 54.5, []),
-    11: (50, 20.0, []),
-    12: (738, 26.5, []),
-}
+TRACKS = [(138, 46.7), (34, 43.0), (128, 47.7), (132, 54.4), (146, 42.7), (623, 55.6), (489, 67.9), (875, 65.9),
+          (400, 58.3), (127, 54.5), (50, 20.0), (738, 26.5), (130, 67.8), (676, 30.0), (147, 20.0), (31, 77.5)]
+OMELETTE = (32, 38.3)                                            # the song the label cuts off
+FOLEY = {1494: [("splash", 0.1, -8), ("bark", 0.3, -9)], 46874: [("ooh", 0.05, -12)], 51314: [("bounce", 0.05, -8)],
+         45867: [("bark", 0.1, -10)], 50667: [("bark", 0.15, -12)], 39968: [("ooh", 0.05, -14)]}
+
+
+def slot_audio(i):
+    """feed slot -> (Mixkit music id, start s, foley list): every video its own song snippet."""
+    clip = FEED["slots"][i]["clip"]
+    mid, ss = OMELETTE if clip == 42910 else TRACKS[i % len(TRACKS)]
+    return mid, ss + 3.1 * (i // len(TRACKS)), FOLEY.get(clip, [])
 
 
 def lowpass(x, f): return sosfilt(butter(4, f, "low", fs=SR, output="sos"), x, axis=0).astype(np.float32)
@@ -173,7 +170,7 @@ def feed_audio():
     starts = [0.0] + [w["t0"] + w["d"] * 0.5 for w in sw]          # a video "owns" the sound once it is half in
     ends = starts[1:] + [T["DROP"]]
     for i, (t0, t1) in enumerate(zip(starts, ends)):
-        mid, ss, foley = SLOT_AUDIO[i]
+        mid, ss, foley = slot_audio(i)
         after = t0 >= T["OMG"]
         if not after: t1 = min(t1, T["OMG"])                          # the warning cuts the feed off
         if t1 - t0 < 0.05: continue

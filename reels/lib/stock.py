@@ -7,7 +7,8 @@ def video(i, q=720):
     if not os.path.exists(fn):
         url = f"https://assets.mixkit.co/videos/{i}/{i}-{q}.mp4"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        open(fn, "wb").write(urllib.request.urlopen(req, timeout=120).read())
+        data = urllib.request.urlopen(req, timeout=120).read()   # read first: a failed download leaves no empty file
+        open(fn, "wb").write(data)
     return fn
 def frames(i, start, dur, w, h, fps=30, q=720):
     """Centre-cropped to w:h, scaled, as a list of raw RGB frames (bytes)."""

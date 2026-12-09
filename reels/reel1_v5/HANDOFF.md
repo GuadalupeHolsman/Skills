@@ -101,3 +101,9 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
 - El texto del gancho entra con el feed ya andando: "Did you know they're" en 2.4 s (T.L1), "gonna start putting" en 4.4 s (T.L2), WARNINGS en 7.14 s.
 - Los nombres de cuenta del feed van por clip (ACC en index.html), así cada video tiene su cuenta correcta aunque cambie el orden.
 - Cada video del feed tiene su canción propia (SLOT_AUDIO en sound_v5.py, 13 slots).
+
+## Ronda 7 · doomscroll
+- El feed pasa un video nuevo cada 0.5-0.7 s sin parar (15 videos antes del cartel); la omelette aterriza 0.6 s antes de que caiga el cartel.
+- 16 clips Mixkit nuevos (lista en SONIDO.md); cuentas ficticias por clip en ACC. Cada video tiene su fragmento de canción (TRACKS en sound_v5.py) y foley por clip (FOLEY).
+- Dynamic Island centrada (#pill left 172px: la pantalla mide 468 px).
+- lib/stock.py ya no deja archivos vacíos si falla una descarga; feed_build.py cae a 720p si no hay 1080p.
