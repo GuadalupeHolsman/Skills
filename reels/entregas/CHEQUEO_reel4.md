@@ -73,3 +73,11 @@ Para que decida Lupe:
 | Portada 3:4 | "just one more" y Locky entran enteros en el recorte y 240–1680 |
 
 Lo que no se pudo verificar desde acá: no puedo escuchar el audio. La sincronía se midió con análisis de señal; el gusto de la música y el balance de los efectos los tiene que escuchar Lupe.
+
+## Revisión: Locky 2D nuevo (diciembre 9)
+- Sin halo ni luz detrás de Locky; se separa del fondo con sombra.
+- Giro 3D limitado: el costado negro ya no se estira.
+- Brazos firmes (codo apenas doblado), relajados o con intención; nunca abiertos en cruz.
+- Rebote de brazos más suave; anticipación, estiramiento y aplastamiento en saltos y caídas.
+- Re-renderizados los 3 videos (Stripped Bare −14.4 LUFS / −2.2 dBTP) y los 3 de Midnight Funk (−14.6 / −2.9). Loop: diferencia 0.36/255.
+- Portada nueva (cuadro 140): cara centrada, entra en el recorte 3:4.

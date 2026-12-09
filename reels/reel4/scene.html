@@ -594,7 +594,7 @@ function shotLogic(f){
     {const lx=pose.x,ly=pose.y,t=gazePost(f,CUTS[3]+12,lx,ly),tl=gazeSmooth(f-2,CUTS[3]+12,lx,ly,12),ts=gazeSmooth(f,CUTS[3]+12,lx,ly,10);
      applyGaze(pose,t,tl,eIO(seg(l,12,22)),lx,ly);applyReach(pose,ts,0.85*eIO(seg(l,24,38)),lx,ly);
      pose.x+=clS((ts[0]-lx)/420)*40*eIO(seg(l,24,50));}
-    if(window.COVER){pose.mouth='o';pose.eyeK=1.45;pose.mouthK=1.1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;}
+    if(window.COVER){pose.mouth='o';pose.eyeK=1.1;pose.mouthK=1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;pose.eyeDx=0;pose.eyeDy=0;pose.faceDx=0;pose.turn=0;}
     // a plain wall clock drifts past in the tunnel: 8:05, nothing else
     clock.visible=true;const ct=seg(l,8,52);const p=px2w(900,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.95);
     clock.rotation.z=0;setClock(8,5);
@@ -740,6 +740,7 @@ function render(f,mode='full'){
   pose.squash=(pose.squash||0)+sec.sq;pose.faceDx=(pose.faceDx||0)+sec.fx;pose.faceDy=(pose.faceDy||0)+sec.fy;
   // automatic blinks (deterministic, loop-safe): only when the eyes are open and calm
   if((pose.eyes||'normal')==='normal'&&pose.blink==null){for(const b0 of AUTO_BLINK){const d=f-b0;if(d>=0&&d<=6){pose.blink=Math.abs(d-3)/3;break;}}}
+  if(window.COVER&&shot===4){pose.faceDx=0;pose.faceDy=0;pose.turn=0;pose.lean=0;pose.eyeDx=0;}
   window._sec=sec;
   // draw
   if(shot!==4&&shot!==5&&shot!==6&&shot!==7&&shot!==8&&shot!==9)setBg(bgKind);else setBg('tunnel',bgA);
