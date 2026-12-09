@@ -165,21 +165,27 @@ def fade(c, a=0.03, r=0.06):
 def feed_audio():
     """The feed's own sound. It changes on every swipe (when the next video is on screen) and is cut dead
     by the WARNING label at T["OMG"]. After it, the feed keeps moving behind the label, heard muffled."""
-    fa = Mix(DUR)
+    fa, pre = Mix(DUR), Mix(DUR)
     sw = FEED["swipes"]
     starts = [0.0] + [w["t0"] + w["d"] * 0.5 for w in sw]          # a video "owns" the sound once it is half in
     ends = starts[1:] + [T["DROP"]]
     for i, (t0, t1) in enumerate(zip(starts, ends)):
         mid, ss, foley = slot_audio(i)
         after = t0 >= T["OMG"]
-        if not after: t1 = min(t1, T["OMG"])                          # the warning cuts the feed off
+        if not after: t1 = min(t1 + 0.3, T["OMG"])                    # before the warning: each song bleeds into the next one (noise)
         if t1 - t0 < 0.05: continue
         c = load(MUSIC(mid), ss, t1 - t0 + 0.06)
         for name, off, g in foley:
             f = lib(name)[: max(0, int((t1 - t0 - off) * SR))]
             n = int(off * SR); c[n:n + len(f)] += f[: len(c) - n] * 10 ** (g / 20)
-        if after: c = lowpass(c, 650)
-        fa.add(fade(c, 0.02 if i else 0.0, 0.004 if t1 == T["OMG"] else 0.06), t0, -13 if after else -5)
+        if after:
+            c = lowpass(c, 650)
+            fa.add(fade(c, 0.02, 0.06), t0, -13)
+        else:
+            pre.add(fade(c, 0.01 if i else 0.0, 0.004 if t1 >= T["OMG"] - 1e-6 else 0.25), t0, 0)
+    # loud and crushed like a phone speaker at full volume: drive + soft clip, then cut dead at the warning
+    y = np.tanh(2.2 * pre.y) / np.tanh(2.2)
+    fa.y += y * 10 ** (-4 / 20)
     return fa
 
 
@@ -190,7 +196,7 @@ def effects():
     fx.y += feed_audio().y
     fx.duck(T["SLAM"] - 0.15, T["SLAM"] + 0.6, -9, 0.05)            # the feed dips under "WARNINGS"
     for i, w in enumerate(FEED["swipes"]):                        # the flick itself
-        fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -10)
+        fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -4 if w["t0"] < T["OMG"] else -10)
     # every caption line pops in with a short "pop" (alternating two takes so it does not sound looped)
     G2 = T["G2"]
     lines = [T["L1"], T["L2"], T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + G2, T["NEAR"] + .4, T["NEAR"] + .4 + G2,
@@ -203,7 +209,7 @@ def effects():
     fx.add(load(SFX(772)), T["SLAM"] - 0.13, -8, max_len=1.0, fade_out=.4)
     # THE WARNING LABEL lands on the phone: feed sound cut dead + heavy hit
     fx.add(low, T["OMG"] - 0.32, -6)
-    fx.add(lib("explo"), T["OMG"] - 0.01, -3, max_len=1.8, fade_out=.8)
+    fx.add(lib("explo"), T["OMG"] - 0.01, 0, max_len=1.8, fade_out=.8)
     fx.add(lib("cine"), T["OMG"] - 0.01, -6, max_len=2.2, fade_out=1.2)
     fx.add(load(SFX(1530)), T["OMG"], -10, max_len=.6, fade_out=.3)
     # the key enters from below, its sheen sweeps

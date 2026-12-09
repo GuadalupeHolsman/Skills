@@ -112,3 +112,7 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
 - Todo desde WARNINGS se adelantó 4 tiempos: el reel dura 22.2 s (SLAM 5.32, OMG 7.74, DROP 14.03).
 - Scroll: un video nuevo cada ~0.4-0.5 s (gesto de 0.28-0.30 s), 16 videos antes de la omelette.
 - Texto: las palabras entran una tras otra cada T.WS = 0.12 s (sube y aparece); cada palabra ya ocupa su lugar final, así que el renglón queda centrado. El segundo renglón de cada par entra T.G2 = 0.32 s después del primero. El gancho: L1 3.42 s, L2 4.17 s, WARNINGS 5.20 s.
+
+## Ronda 9 · scroll más ruidoso y key más visible
+- Sonido del scroll: cada canción se pisa 0.3 s con la siguiente, todo saturado (tanh) como un parlante de celular al máximo, swipes más fuertes; el cartel lo corta en seco con el golpe más fuerte del reel.
+- Key: reborde lavanda claro (#A9AFF2) con filo azul (#303BB1), brillo que respira y crece hasta el escaneo (--g), y sombra que la despega del teléfono. La imagen de la key no se toca.
