@@ -77,3 +77,11 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
 - **Plano corto de la key** (`KEYC`, 7,74–9,1 s): entra rápido, le pasa un reflejo de luz (`#ksh`; la key no se toca) y la pantalla y la etiqueta del fondo se desenfocan. Después la cámara vuelve con un acercamiento lento hasta el escaneo.
 - **Pantalla del límite legible**: zoom `LIM` (×1,25) y letras más grandes. La key sale de cuadro después del escaneo y vuelve en la calma.
 - **Placa final**: se abre con un círculo, sin fundido. El bloque (frase, logo de 760 px, pastilla coral "Link in bio") va centrado en la zona segura.
+
+## v5 · quinta vuelta (9 dic): solo el teléfono
+- **Solo el teléfono, sobre negro**: sin estudio, piso, tubos de luz, brillo, sombra, reflejo, rayos, chispas ni polvo. La luz es neutra en todo el video. Todo lo que pasa, pasa en la pantalla.
+- **Cámara**: el teléfono siempre está centrado en x. En el gancho (`HK`, .8) y en el resto (`MAIN`, .9) ocupa el espacio bajo el título. Los únicos acercamientos son a la pantalla: la etiqueta (`LBL`) y el límite (`LIM`). Se sacaron el plano corto de la key y el teléfono acostado.
+- **Key**: entra abajo a la izquierda, escanea y sale. No vuelve.
+- **Cierre sin placa**: el teléfono se apaga y quedan "Build a better day." con el logo debajo, centrados sobre negro. Sin "Link in bio".
+- **Post** (`post_v3.py`): solo un bloom neutro suave y grano leve. Sin flashes, aberración ni viñeta.
+- **Entregas**: `reel1_autoplay_v5.mp4` sin música (efectos solos), `reel1_autoplay_v5_con_musica.mp4` (alternativa, tema A) y `reel1_autoplay_v5_clean.mp4` sin textos ni música.
