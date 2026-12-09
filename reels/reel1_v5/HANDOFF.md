@@ -68,3 +68,12 @@ Versión final de **20,3 s**. El análisis con los errores marcados está en `re
   - 17,9 s: placa con el logo y "Link in bio".
 - La pantalla del límite es una maqueta (`#limit`) con el logo tal cual; reemplaza a `app1.webp`. Hay que confirmar con loomlock que la app permite fijar minutos.
 - Medición de zonas: `node measure2.js` (en el scratchpad de la sesión) mide con `getBoundingClientRect` los textos, el celular, la etiqueta, la key y los botones.
+
+## v5 · cuarta vuelta (9 dic): chequeo general de diseño
+Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errores 1–12). Muestra corregida: `reel1_v5_chequeo_muestra.jpg`.
+- **Portada**: la primera línea del gancho se ve desde el cuadro 0. El celular arranca grande (`BIG`, escala .95) y la cámara se abre al entrar WARNINGS (`HK1`). Los textos secundarios pasan de 64 a 72.
+- **Golpes más suaves** en `post_v3.py`: flash 0,2 en SLAM y 0,3 en el drop; aberración 6/8/7. Los títulos se leen en los golpes.
+- **Feed quieto mientras se lee la etiqueta**: no hay swipes entre 2,9 y 8,2 s y se sacó la "espiada". Hay que correr `feed_build.py` antes de renderizar.
+- **Plano corto de la key** (`KEYC`, 7,74–9,1 s): entra rápido, le pasa un reflejo de luz (`#ksh`; la key no se toca) y la pantalla y la etiqueta del fondo se desenfocan. Después la cámara vuelve con un acercamiento lento hasta el escaneo.
+- **Pantalla del límite legible**: zoom `LIM` (×1,25) y letras más grandes. La key sale de cuadro después del escaneo y vuelve en la calma.
+- **Placa final**: se abre con un círculo, sin fundido. El bloque (frase, logo de 760 px, pastilla coral "Link in bio") va centrado en la zona segura.

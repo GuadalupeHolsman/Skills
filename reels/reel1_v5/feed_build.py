@@ -23,15 +23,15 @@ DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21
 # Uneven on purpose: quick flicks, clips that hold for several beats, one "peek" that springs back.
 SWIPES = [
     (3, 0.45, 1494, 0.2),     # dog in the river, lands while "Did you know" is still being read
-    (6, 0.50, 42910, 4.3),    # omelette, lands just before the slam; its flip comes with the zoom on the label
-    (15, 0.45, 34382, 0.6),   # skate, as the light turns warm
-    (17, 0.50, 46874, 1.0),   # party
-    (19, 0.42, 51314, 0.4),   # dancer on the court
-    (21, 0.36, 51295, 8.0),   # quicker now: the scroll speeds up into the drop
-    (22, 0.34, 1494, 4.6),
-    (24, 0.34, 46874, 5.5),
+    (6, 0.50, 42910, 3.6),    # omelette, lands before WARNINGS and stays under the label (no swipe while it is read)
+    (18, 0.50, 34382, 0.6),   # skate, once the camera is back from the key close-up
+    (20, 0.45, 46874, 1.0),   # party
+    (21.5, 0.42, 51314, 0.4), # dancer on the court
+    (22.5, 0.36, 51295, 8.0), # quicker now: the scroll speeds up into the drop
+    (23.5, 0.34, 1494, 4.6),
+    (24.4, 0.30, 46874, 5.5),
 ]
-PEEKS = [(9.25, 0.45, 0.14)]  # (start, length, how far the drag goes before springing back)
+PEEKS = []  # (start, length, how far the drag goes before springing back); none now: the feed stays calm while the label is read
 FIRST = (51295, 2.0)
 
 

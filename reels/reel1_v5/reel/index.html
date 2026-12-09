@@ -49,12 +49,12 @@ canvas{position:absolute;left:0;top:0}
 #limit{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 90% 60% at 50% 38%,#2a3299 0%,#141a5c 55%,#05061a 100%);font-family:M;color:#fff;text-align:center}
 #limit .lsb{position:absolute;left:46px;top:34px;font-weight:600;font-size:16px}
 #limit .llogo{position:absolute;left:159px;top:84px;width:150px}
-#limit .lt{position:absolute;left:0;width:100%;top:176px;font-weight:600;font-size:22px;color:#858EE5}
+#limit .lt{position:absolute;left:0;width:100%;top:166px;font-weight:700;font-size:30px;color:#858EE5}
 #limit svg{position:absolute;left:84px;top:214px;width:300px;height:300px;transform:rotate(-90deg)}
 #limit .lnum{position:absolute;left:0;width:100%;top:300px;line-height:1}
 #limit .lnum b{font-weight:800;font-size:96px}
-#limit .lnum span{display:block;font-weight:700;font-size:24px;color:#858EE5;margin-top:6px}
-#lbtn{position:absolute;left:84px;top:548px;width:300px;height:64px;border-radius:32px;background:#F96A78;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;gap:8px}
+#limit .lnum span{display:block;font-weight:700;font-size:30px;color:#858EE5;margin-top:4px}
+#lbtn{position:absolute;left:64px;top:540px;width:340px;height:76px;border-radius:38px;background:#F96A78;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;gap:8px}
 #ltap{position:absolute;left:234px;top:580px;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.35);opacity:0}
 #dim{position:absolute;inset:0;background:#05061a;opacity:0}
 #ring{position:absolute;left:234px;top:494px;width:10px;height:10px;margin:-5px;border-radius:50%;border:6px solid #FFB547;opacity:0}
@@ -68,6 +68,7 @@ canvas{position:absolute;left:0;top:0}
 #curl{position:absolute;right:-28px;bottom:-28px;width:58px;height:58px;background:linear-gradient(135deg,#d8d2c4 0 50%,transparent 50%);filter:drop-shadow(-2px -2px 3px rgba(0,0,0,.4))}
 #key{left:0;top:0;width:430px;height:269px}
 #key .kf{background:url(key.png) center/cover;border-radius:30px}
+#ksh{position:absolute;inset:0;border-radius:30px;mix-blend-mode:screen}
 #key .kb{background:linear-gradient(135deg,#1c1c20,#0d0d10);border-radius:30px;transform:rotateY(180deg)}
 #key .kface{position:absolute;inset:0;backface-visibility:hidden;box-shadow:inset 0 0 0 2px rgba(133,142,229,.55)}
 #key .ks{position:absolute;inset:0;border-radius:30px;background:#2a2a30}
@@ -77,7 +78,8 @@ canvas{position:absolute;left:0;top:0}
 .w{display:inline-block;font-weight:800;color:#fff;-webkit-text-stroke:var(--sw) #000;paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 60%}
 #end{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 120% 80% at 50% 43%,#303BB1 0%,#252e93 45%,#0d1146 100%)}
 #endglow{position:absolute;left:140px;top:520px;width:800px;height:640px;border-radius:50%;background:#858EE5;filter:blur(120px)}
-#endlogo{position:absolute;left:220px;top:700px;width:640px}
+#endlogo{position:absolute;left:160px;top:690px;width:760px}
+#endpill{position:absolute;left:540px;top:1040px;transform:translateX(-50%);background:#F96A78;color:#fff;font-weight:800;font-size:52px;padding:18px 56px;border-radius:60px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0}
 </style></head><body>
 <div id="root">
  <div id="cam">
@@ -94,7 +96,7 @@ canvas{position:absolute;left:0;top:0}
   </div>
   <canvas id="fxc" width="1080" height="1920"></canvas>
  </div>
- <div id="end"><div id="endglow"></div><img id="endlogo" src="logo_white.png"><canvas id="endfx" width="1080" height="1920"></canvas></div>
+ <div id="end"><div id="endglow"></div><img id="endlogo" src="logo_white.png"><div id="endpill">Link in bio</div><canvas id="endfx" width="1080" height="1920"></canvas></div>
  <div id="capscrim"></div>
  <div id="caps"></div>
 </div>
@@ -192,7 +194,7 @@ function setFeed(t){const {S,drag}=scrollAt(t),{S:S0}=scrollAt(t-1/30);
 // key card: thin body + front/back faces
 const key=$('key');
 for(let i=0;i<4;i++){const s=document.createElement('div');s.className='ks';s.style.transform=`translateZ(${-3+i*2}px)`;key.appendChild(s)}
-key.insertAdjacentHTML('beforeend','<div class="kface kf" style="transform:translateZ(4px)"></div><div class="kface kb" style="transform:rotateY(180deg) translateZ(4px)"></div>');
+key.insertAdjacentHTML('beforeend','<div class="kface kf" style="transform:translateZ(4px)"><div id="ksh"></div></div><div class="kface kb" style="transform:rotateY(180deg) translateZ(4px)"></div>');
 
 // ---------- particles
 seed=11;const DUST=[...Array(150)].map(()=>({x:rnd()*W,y:rnd()*H,z:rnd(),p:rnd()*6.28}));
@@ -222,16 +224,16 @@ function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createEleme
  $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
- const P=100,S=64;
+ const P=100,S=72;
  // title scrim: on only while there is a title over the scene
  const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(fade(-1,T.OMG-.2),fade(T.KEY+.1,T.END+.2));
  $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
  const X1=T.OMG-.25;               // hook, read whole for ~1.7 s before the label lands
  if(t<T.OMG){
-  line([['Did'],['you'],['know'],["they're"]],285,S,[.25,.6,.95,1.4],0,X1,t);
-  line([['gonna'],['start'],['putting']],362,S,[1.8,2.2,2.6],0,X1,t);
-  line([['WARNINGS',YEL,1]],442,P,[T.SLAM],0,X1,t);
-  line([['on'],['phones?!']],572,S,[T.SLAM+.55,T.SLAM+.85],0,X1,t)}
+  line([['Did'],['you'],['know'],["they're"]],285,S,[0,0,0,0],0,X1,t);
+  line([['gonna'],['start'],['putting']],368,S,[1.1,1.5,1.9],0,X1,t);
+  line([['WARNINGS',YEL,1]],452,P,[T.SLAM-.12],0,X1,t);
+  line([['on'],['phones?!']],580,S,[T.SLAM+.55,T.SLAM+.85],0,X1,t)}
  // OMG to KEY: no title, the label itself is the text
  else if(t>=T.KEY+.25&&t<T.NEAR+.3){const o=T.NEAR+.22;
   line([["Don't"],['wait']],285,P,T.KEY+.3,BEAT/2,o,t);
@@ -243,9 +245,9 @@ function captions(t){$('caps').innerHTML='';
   line([['Set',COR,1],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
   line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+BEAT,BEAT/2,o,t)}
  else if(t>=T.CALM){
-  line([['Build'],['a']],285,P,T.CALM+.15,.18,null,t);
-  line([['better'],['day.']],400,P,T.CALM+.5,.18,null,t);
-  if(t>=T.END)line([['Link'],['in'],['bio']],1060,S,T.END+.7,.12,null,t)}
+  const yo=t>=T.END?100*eo((t-T.END)/.45):0;   // on the end card the line joins the logo block, centred in the safe zone
+  line([['Build'],['a']],285+yo,P,T.CALM+.15,.18,null,t);
+  line([['better'],['day.']],400+yo,P,T.CALM+.5,.18,null,t)}
 }
 
 // ---------- the timeline
@@ -259,15 +261,20 @@ function setTime(t){
  for(const s of [$('s1'),$('s2')]){s.style.background=rgb(lc(sc,[255,255,255],.45));s.style.boxShadow=`0 0 40px 14px ${rgb(sc,.55)},0 0 140px 40px ${rgb(sc,.25)}`}
  $('glow').style.background=`radial-gradient(${rgb(AMB,.55*warm)},transparent 70%)`;
  // camera: every framing keeps the phone whole and out of the IG UI zones
- const HK0={s:.78,fx:540,fy:1010,sx:540,sy:1474-510*.78},HK1={s:.8,fx:540,fy:1010,sx:540,sy:1474-510*.8};
- const MAIN={s:.87,fx:540,fy:1010,sx:540,sy:596+510*.87},LBL={s:1.5,fx:540,fy:991,sx:540,sy:700};
+ const BIG={s:.95,fx:540,fy:1010,sx:540,sy:1478-510*.95},HK1={s:.79,fx:540,fy:1010,sx:540,sy:1478-510*.79};
+ const MAIN={s:.87,fx:540,fy:1010,sx:540,sy:596+510*.87},LBL={s:1.4,fx:540,fy:991,sx:540,sy:720};
+ const KEYC={s:1.55,fx:120,fy:1250,sx:540,sy:1000};                              // close-up on the key
+ const PUSH={s:.87,fx:470,fy:1150,sx:540+(470-540)*.87,sy:MAIN.sy+(1150-1010)*.87}; // = MAIN, anchored where key meets phone
+ const LIM={s:1.25,fx:540,fy:870,sx:540,sy:1035};                                 // the limit screen, readable
  const mix=(A,B,k)=>({s:lerp(A.s,B.s,k),fx:lerp(A.fx,B.fx,k),fy:lerp(A.fy,B.fy,k),sx:lerp(A.sx,B.sx,k),sy:lerp(A.sy,B.sy,k)});
  let C;
- if(t<T.SLAM)C=mix(HK0,HK1,sm(t/T.SLAM));
- else if(t<T.OMG)C=HK1;
+ if(t<T.SLAM-.05){C={...BIG};C.s*=1+.02*sm(t/T.SLAM)}
+ else if(t<T.OMG)C=mix(BIG,HK1,eo((t-T.SLAM+.05)/.3));
  else if(t<T.KEY){C=mix(HK1,LBL,eo((t-T.OMG-.05)/.45));C.s*=1+.02*sm((t-T.OMG-.5)/(T.KEY-T.OMG-.5))}
- else if(t<T.DROP){C=mix(LBL,MAIN,eo((t-T.KEY)/.65));C.s*=1+.015*sm((t-T.KEY-.65)/(T.DROP-T.KEY-.65))}
- else{C={...MAIN};C.s*=1+.05*(1-eo((t-T.DROP)/1.2))}
+ else if(t<T.KEY+1.4){C=mix(LBL,KEYC,eo((t-T.KEY)/.55));C.s*=1+.03*sm((t-T.KEY-.55)/.85)}
+ else if(t<T.DROP){C=mix(KEYC,PUSH,sm((t-T.KEY-1.4)/.75));C.s*=1+.04*sm((t-T.KEY-2.15)/(T.DROP-T.KEY-2.15))}
+ else if(t<T.CALM-.1){C=mix(PUSH,LIM,eo((t-T.DROP-.55)/.6));C.s*=1+.04*(1-eo((t-T.DROP)/.8))+.02*sm((t-T.DROP-1.2)/(T.CALM-T.DROP-1.3))}
+ else C=mix(LIM,MAIN,sm((t-T.CALM+.1)/.8));
  let shx=0,shy=0;for(const [t0,a] of [[T.SLAM,14],[T.OMG,10],[T.DROP,22]])if(t>=t0&&t<t0+.28){const k=1-(t-t0)/.28;shx=a*k*Math.sin(t*95);shy=a*k*Math.cos(t*71)}
  $('cam').style.transform=`translate(${C.sx-C.fx*C.s+shx}px,${C.sy-C.fy*C.s+shy}px) scale(${C.s})`;
  // phone pose
@@ -287,12 +294,13 @@ function setTime(t){
  $('front').style.boxShadow=`inset 0 0 0 5px ${rgb(metal)}, inset 0 0 0 7px rgba(0,0,0,.6)`;
  $('pback').style.background=`linear-gradient(160deg,#2a2a30,#0e0e12 60%,#1d1d22)`;
  const feedReady=setFeed(t);
+ {const b=t>T.KEY&&t<T.KEY+2.1?Math.min(sm((t-T.KEY)/.4),1-sm((t-T.KEY-1.4)/.6)):0;$('screen').style.filter=b>.02?`blur(${(7*b).toFixed(1)}px) brightness(${(1-.35*b).toFixed(2)})`:'none'}
  $('limit').style.opacity=cl((t-T.DROP)/.25);
  {const k=eo((t-T.DROP-.55)/1.5);$('lmin').textContent=Math.round(45*k);$('larc').style.strokeDashoffset=(804*(1-.75*k)).toFixed(1);
   const tp=T.DROP+2.45,u=t-tp;$('ltap').style.opacity=u>-.3&&u<.45?.9*Math.min(sm((u+.3)/.15),1-sm((u-.15)/.3)):0;
   $('lbtn').style.transform=`scale(${u>0&&u<.18?1-.06*Math.sin(Math.PI*u/.18):1})`;
   const done=u>=.08;$('lbtn').style.background=done?'#303BB1':'#F96A78';$('lbtn').style.boxShadow=done?'inset 0 0 0 2px #858EE5':'none';
-  $('lbtn').innerHTML=done?'<svg viewBox="0 0 24 24" style="position:static;width:24px;height:24px;transform:none"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Limit set':'Set limit'}
+  $('lbtn').innerHTML=done?'<svg viewBox="0 0 24 24" style="position:static;width:30px;height:30px;transform:none"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Limit set':'Set limit'}
  $('dim').style.opacity=.72*sm((t-T.CALM)/.8);
  // scan pulse on the glass
  const rk=(t-T.DROP)/.55;$('ring').style.opacity=rk>=0&&rk<1?1-rk:0;const rr=lerp(10,900,eo(rk));$('ring').style.width=rr+'px';$('ring').style.height=rr+'px';$('ring').style.margin=(-rr/2)+'px';$('ring').style.borderWidth=lerp(14,3,cl(rk))+'px';$('ring').style.boxShadow=`0 0 30px ${AMBH}`;
@@ -307,15 +315,16 @@ function setTime(t){
   if(t>T.DROP){const w=(t-T.DROP)/.5;lt+=` rotateX(${8*Math.sin(Math.PI*cl(w))}deg)`}}
  else if(t<T.RIP+.8){const k=(t-T.RIP)/.8;lt=`translate3d(${lerp(0,-900,ei(k)*.5+k*.5)}px,${lerp(0,-700,ei(k))-260*Math.sin(Math.PI*k)}px,${lerp(2,500,k)}px) rotateZ(${lerp(0,-210,k)}deg) rotateY(${lerp(0,55,k)}deg) rotateX(${lerp(0,30,k)}deg)`;lb=2*Math.sin(Math.PI*k)}
  else lo=0;
- label.style.opacity=lo;label.style.transform=lt;label.style.filter=lb>.3?`blur(${lb}px)`:'none';
+ label.style.opacity=lo;label.style.transform=lt;{const db=t>T.KEY&&t<T.KEY+2.1?7*Math.min(sm((t-T.KEY)/.4),1-sm((t-T.KEY-1.4)/.6)):0;const bb=Math.max(lb,db);label.style.filter=bb>.3?`blur(${bb.toFixed(1)}px)`+(db>.3?` brightness(${(1-.05*db).toFixed(2)})`:''):'none'}
  // key
  let kv=1,kx,ky,kz,kry,krx=0,krz;
  if(t<T.KEY)kv=0;
- else if(t<T.NEAR){const k=eo((t-T.KEY)/1.6);kx=lerp(-520,300,k);ky=lerp(1330,1250,k)+6*Math.sin((t-T.KEY)*2.2);kz=lerp(320,120,k);kry=lerp(560,18,k);krz=lerp(-26,-6,k)}
+ else if(t<T.NEAR){const k=eo((t-T.KEY)/.9),k2=sm((t-T.KEY-1.4)/.75);kx=lerp(-520,120,k)+180*k2;ky=lerp(1330,1250,k)+6*Math.sin((t-T.KEY)*2.2);kz=lerp(320,120,k);kry=lerp(560,18,k);krz=lerp(-26,-6,k)}
  else if(t<T.DROP){const h=6*Math.sin((t-T.KEY)*2.2),k=ei((t-(T.DROP-.45))/.45);kx=lerp(300,400,k);ky=lerp(1250+h,1180,k);kz=lerp(120,40,k);kry=lerp(18,-8,k);krz=lerp(-6,0,k)}
- else if(t<T.CALM){const k=eo((t-T.DROP)/.6);kx=lerp(400,310,k)+5*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3);ky=lerp(1180,1260,k);kz=lerp(40,120,k);kry=lerp(-8,12,k);krz=lerp(0,-4,k)}
- else{const k=sm((t-T.CALM)/.85);kx=lerp(310,720,k);ky=lerp(1260,1250,k);kz=lerp(120,60,k);kry=lerp(12,-14,k);krx=lerp(0,66,k);krz=lerp(-4,-12,k)}
+ else if(t<T.CALM){const k=eo((t-T.DROP)/.6),x=ei((t-T.DROP-.9)/.6);kx=lerp(400,310,k)+5*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3)-820*x;ky=lerp(1180,1260,k)+150*x;kz=lerp(40,120,k);kry=lerp(-8,12,k)+200*x;krz=lerp(0,-4,k)-20*x;kv=x<1?1:0}
+ else{const k=eo((t-T.CALM)/.9);kx=lerp(-520,720,k);ky=lerp(1410,1250,k);kz=lerp(120,60,k);kry=lerp(212,-14,k);krx=lerp(0,66,sm((t-T.CALM-.2)/.7));krz=lerp(-24,-12,k)}
  key.style.opacity=kv;
+ {const u=(t-T.KEY-.4)/.8,x=lerp(-40,140,u);$('ksh').style.background=u>0&&u<1?`linear-gradient(115deg,transparent ${x-18}%,rgba(255,255,255,.08) ${x-8}%,rgba(255,255,255,.42) ${x}%,rgba(255,255,255,.08) ${x+8}%,transparent ${x+18}%)`:'none'}
  if(kv)key.style.transform=`translate3d(${kx-215}px,${ky-134}px,${kz}px) rotateX(${krx}deg) rotateY(${kry}deg) rotateZ(${krz}deg)`;
  key.style.zIndex=2;phone.style.zIndex=1;
  // floor reflection of the stage (off once the phone lies down)
@@ -328,10 +337,10 @@ function setTime(t){
  const b=$('back').getContext('2d');b.clearRect(0,0,W,H);drawRays(b,T.DROP,t,540,1000);
  const f=$("fxc").getContext('2d');f.clearRect(0,0,W,H);drawSparks(f,T.DROP,t,560,1000);drawDust(f,t,warm,t>T.CALM?1.5:1);
  // end card
- const ea=sm((t-(T.END-.12))/.24);$('end').style.opacity=ea;
+ const ea=t>=T.END-.15?1:0;$('end').style.opacity=ea;$('end').style.clipPath=`circle(${lerp(0,1250,eo((t-(T.END-.15))/.38)).toFixed(0)}px at 540px 900px)`;
  if(ea>0){const pul=.75+.25*Math.sin((t-T.END)*Math.PI/BEAT);$('endglow').style.opacity=.55*pul;
   const lk=(t-T.END-.1)/.35;$('endlogo').style.opacity=cl(lk*3);$('endlogo').style.transform=`scale(${.4+.6*eob(lk)})`;
-  const e=$('endfx').getContext('2d');e.clearRect(0,0,W,H);drawSparks(e,T.END+.1,t,540,800);drawDust(e,t,.3,1.2)}
+  const e=$('endfx').getContext('2d');e.clearRect(0,0,W,H);drawSparks(e,T.END+.1,t,540,830);{const pk=(t-T.END-.7)/.35;$('endpill').style.opacity=CLEAN?0:cl(pk*3);$('endpill').style.transform=`translateX(-50%) scale(${.5+.5*eob(pk)})`};drawDust(e,t,.3,1.2)}
  captions(t);
  return feedReady;
 }
