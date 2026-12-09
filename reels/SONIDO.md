@@ -84,4 +84,4 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 - Un "pop" por cada línea de texto, en el momento exacto en que aparece.
 - Llave: whoosh al entrar, brillo con el destello. Escaneo: ding de confirmación + impacto. Etiqueta arrancada: papel. Contador 0→45: un tic suave cada 5 min. Botón "Set limit": click + ding. Teléfono que se apaga: click. Logo: cierre suave.
 - Versión con música: la música sólo entra después del cartel (antes suenan las canciones del feed).
-- Temas Mixkit del feed: 138, 34, 32, 128, 132, 146, 623, 489, 875 (en caché, no se suben al repo).
+- Temas Mixkit del feed (en orden de aparición): 138, 34, 128, 132, 146, 623, 32 (omelette, la corta el cartel), y apagados detrás del cartel 489, 875, 400, 127, 50, 738 (en caché, no se suben al repo).

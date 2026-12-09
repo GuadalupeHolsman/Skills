@@ -142,13 +142,17 @@ def music():
 SLOT_AUDIO = {   # feed slot -> (Mixkit music id, start s, [(vidIQ foley, offset s, dB)])
     0: (138, 46.7, []),                                         # dancer, green night
     1: (34, 43.0, [("splash", 0.15, -8), ("bark", 0.55, -9)]),   # dog in the river
-    2: (32, 38.3, []),                                          # omelette (the label lands on it)
-    3: (128, 47.7, []),                                         # skate
-    4: (132, 54.4, [("ooh", 0.1, -12)]),                        # party
-    5: (146, 42.7, [("bounce", 0.1, -8)]),                      # court dancer
-    6: (623, 55.6, []),
-    7: (489, 67.9, [("bark", 0.1, -12)]),
+    2: (128, 47.7, []),                                         # skate
+    3: (132, 54.4, [("ooh", 0.1, -12)]),                        # party
+    4: (146, 42.7, [("bounce", 0.1, -8), ("bounce", 0.6, -10)]),  # court dancer
+    5: (623, 55.6, []),                                         # dancer again
+    6: (32, 38.3, []),                                          # omelette (the label lands on it)
+    7: (489, 67.9, []),                                         # after the label: heard muffled
     8: (875, 65.9, []),
+    9: (400, 58.3, []),
+    10: (127, 54.5, []),
+    11: (50, 20.0, []),
+    12: (738, 26.5, []),
 }
 
 
@@ -191,11 +195,10 @@ def effects():
     for i, w in enumerate(FEED["swipes"]):                        # the flick itself
         fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -10)
     # every caption line pops in with a short "pop" (alternating two takes so it does not sound looped)
-    lines = [1.1, T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + BEAT, T["NEAR"] + .4, T["NEAR"] + .4 + BEAT,
+    lines = [T["L1"], T["L2"], T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + BEAT, T["NEAR"] + .4, T["NEAR"] + .4 + BEAT,
              T["DROP"] + .5, T["DROP"] + .5 + BEAT, T["CALM"] + .15, T["CALM"] + .5]
     for i, t in enumerate(lines):
         fx.add(pop if i % 2 == 0 else pop2, t, -9 if t < T["CALM"] else -13)
-    fx.add(pop, 0.0, -13)                                           # first line is on screen from frame 0
     # "WARNINGS" slams in: the feed ducks under it
     fx.add(low, T["SLAM"] - 0.42, -6)
     fx.add(lib("reveal"), T["SLAM"] - 0.13, -3)

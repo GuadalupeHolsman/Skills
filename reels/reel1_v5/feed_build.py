@@ -22,14 +22,19 @@ DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21
 # Swipes: (beat the content lands on, gesture length s, next clip, start in the clip s).
 # Uneven on purpose: quick flicks, clips that hold for several beats, one "peek" that springs back.
 SWIPES = [
-    (3, 0.45, 1494, 0.2),     # dog in the river, lands while "Did you know" is still being read
-    (6, 0.50, 42910, 3.6),    # omelette, lands before WARNINGS and stays under the label (no swipe while it is read)
-    (18, 0.50, 34382, 0.6),   # skate, once the camera is back from the key close-up
-    (20, 0.45, 46874, 1.0),   # party
-    (21.5, 0.42, 51314, 0.4), # dancer on the court
-    (22.5, 0.36, 51295, 8.0), # quicker now: the scroll speeds up into the drop
-    (23.5, 0.34, 1494, 4.6),
-    (24.4, 0.30, 46874, 5.5),
+    # autoplay: about 7 s of plain scrolling before WARNINGS (5 videos go by)
+    (3, 0.45, 1494, 0.2),     # dog in the river
+    (5.5, 0.42, 34382, 0.6),  # skate
+    (8, 0.45, 46874, 1.0),    # party; the hook text starts around here
+    (10, 0.42, 51314, 0.4),   # dancer on the court
+    (12, 0.45, 51295, 8.0),   # dancer again, later in the clip
+    (14, 0.50, 42910, 3.6),   # omelette, lands before WARNINGS and stays under the label
+    (26, 0.50, 34382, 5.0),   # skate, once the camera is back from the key close-up
+    (28, 0.45, 46874, 4.0),   # party
+    (29.5, 0.42, 51314, 9.0), # dancer on the court
+    (30.5, 0.36, 51295, 13.0),# quicker now: the scroll speeds up into the drop
+    (31.5, 0.34, 1494, 4.6),
+    (32.4, 0.30, 46874, 8.0),
 ]
 PEEKS = []  # (start, length, how far the drag goes before springing back); none now: the feed stays calm while the label is read
 FIRST = (51295, 2.0)

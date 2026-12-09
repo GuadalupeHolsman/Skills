@@ -94,3 +94,10 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
   - La etiqueta se despega hacia abajo dentro del teléfono.
   - El pulso del escaneo va en lavanda de marca.
   - El bloque del cierre (frase + logo) va centrado en el área visible.
+
+## Ronda 6 · más autoplay al principio
+- Todo lo que pasa desde WARNINGS se corrió 8 tiempos (3.87 s): el video dura 24.2 s.
+- Los primeros ~7 s son feed pasando solo, 6 videos (bailarina, perro, skate, fiesta, cancha, bailarina), y recién después aterriza la omelette donde cae el cartel.
+- El texto del gancho entra con el feed ya andando: "Did you know they're" en 2.4 s (T.L1), "gonna start putting" en 4.4 s (T.L2), WARNINGS en 7.14 s.
+- Los nombres de cuenta del feed van por clip (ACC en index.html), así cada video tiene su cuenta correcta aunque cambie el orden.
+- Cada video del feed tiene su canción propia (SLOT_AUDIO en sound_v5.py, 13 slots).

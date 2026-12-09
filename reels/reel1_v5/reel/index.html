@@ -150,17 +150,16 @@ $('igui').innerHTML=`<div class="sb" style="left:46px">9:41</div>
  <div class="hd">Reels ${SV('<path d="M7 10l5 5 5-5"/>','style="width:18px;height:18px"')}</div>
  ${SV('<path d="M4 7.5h3l1.6-2.5h6.8L17 7.5h3a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z"/><circle cx="12" cy="13" r="3.8"/>','style="position:absolute;right:18px;top:86px;width:28px;height:28px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))"')}
  <div class="nav">${NAV.join('')}</div><div class="home"></div>`;
-const ACC=[ // fictional accounts and captions
- ['nightcourt.crew','#59CD90','Sunday practice, take 14','128K','1,904','8,231','21.4K'],
- ['river.dog.daily','#3FA7D6','He never misses a ball','86.2K','932','4,410','12.9K'],
- ['eggs.at.midnight','#FFB547','3 eggs, 1 flip, no plan','241K','3,118','15.2K','48.7K'],
- ['park.loops','#F96A78','First try (it was not)','57.9K','644','2,083','6,512'],
- ['after.hours.club','#858EE5','Friday mood, again','193K','2,760','9,874','33.1K'],
- ['court.solo','#EE6C4D','Late session, no music','74.3K','1,120','3,307','9,946'],
- ['nightcourt.crew','#59CD90','Same crew, new move','112K','1,488','6,950','18.3K'],
- ['river.dog.daily','#3FA7D6','Round two','64.8K','701','2,996','8,804']];
+const ACC={ // fictional accounts and captions, per clip; a clip seen again gets the next entry
+ 51295:[['nightcourt.crew','#59CD90','Sunday practice, take 14','128K','1,904','8,231','21.4K'],['nightcourt.crew','#59CD90','Same crew, new move','112K','1,488','6,950','18.3K'],['nightcourt.crew','#59CD90','One more time','97.1K','1,213','5,402','14.6K']],
+ 1494:[['river.dog.daily','#3FA7D6','He never misses a ball','86.2K','932','4,410','12.9K'],['river.dog.daily','#3FA7D6','Round two','64.8K','701','2,996','8,804']],
+ 42910:[['eggs.at.midnight','#FFB547','3 eggs, 1 flip, no plan','241K','3,118','15.2K','48.7K']],
+ 34382:[['park.loops','#F96A78','First try (it was not)','57.9K','644','2,083','6,512'],['park.loops','#F96A78','Same spot, better landing','48.3K','517','1,876','5,240']],
+ 46874:[['after.hours.club','#858EE5','Friday mood, again','193K','2,760','9,874','33.1K'],['after.hours.club','#858EE5','Nobody went home','154K','2,105','7,630','25.8K'],['after.hours.club','#858EE5','Last song, we swear','131K','1,744','6,118','20.2K']],
+ 51314:[['court.solo','#EE6C4D','Late session, no music','74.3K','1,120','3,307','9,946'],['court.solo','#EE6C4D','Back on the court','61.5K','906','2,740','8,115']]};
+const SEEN={};
 const feed=$('feed'),SLOTS=[];
-FEED.slots.forEach((sl,i)=>{const d=document.createElement('div');d.className='slot';const a=ACC[i%ACC.length];
+FEED.slots.forEach((sl,i)=>{const d=document.createElement('div');d.className='slot';const n=SEEN[sl.clip]=(SEEN[sl.clip]??-1)+1,L=ACC[sl.clip],a=L[n%L.length];
  let ui='<img class="v"><div class="scrim"></div>';
  [['heart',a[3],555],['comment',a[4],617],['repost',a[5],679],['send',a[6],741]].forEach(([k,n,y])=>{ui+=`<div class="rc" style="top:${y}px">${IC[k]}<b>${n}</b></div>`});
  ui+=`<div class="rc" style="top:796px">${IC.dots}</div><div class="thumb" style="background:${a[1]}"></div>`;
@@ -227,12 +226,12 @@ const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
  const P=100,S=64;
  // title scrim: on only while there is a title over the scene
- const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(fade(-1,T.OMG-.2),fade(T.KEY+.1,T.END+.2));
+ const fade=(a,b)=>Math.min(sm((t-a)/.3),sm((b-t)/.3));let sv=Math.max(fade(T.L1-.15,T.OMG-.2),fade(T.KEY+.1,T.END+.2));
  $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
- const X1=T.OMG-.25;               // hook, read whole for ~1.7 s before the label lands
+ const X1=T.OMG-.25;               // hook over the scrolling feed (no text for the first L1 s: plain autoplay)
  if(t<T.OMG){
-  line([['Did'],['you'],['know'],["they're"]],280,S,[0,0,0,0],0,X1,t);
-  line([['gonna'],['start'],['putting']],350,S,[1.1,1.5,1.9],0,X1,t);
+  line([['Did'],['you'],['know'],["they're"]],280,S,[T.L1,T.L1,T.L1,T.L1],0,X1,t);
+  line([['gonna'],['start'],['putting']],350,S,[T.L2,T.L2+.4,T.L2+.8],0,X1,t);
   line([['WARNINGS',YEL,1]],420,P,[T.SLAM-.12],0,X1,t);
   line([['on'],['phones?!']],540,S,[T.SLAM+.55,T.SLAM+.85],0,X1,t)}
  // OMG to KEY: no title, the label itself is the text
