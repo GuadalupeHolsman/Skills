@@ -232,12 +232,15 @@ function drawRays(ctx,t0,t,cx,cy){const k=(t-t0)/1.1;if(k<0||k>1)return;const a=
 
 // ---------- captions (inside the IG safe zone x 65-940, y 270-1250)
 function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createElement('div');el.className='line';el.style.top=y+'px';el.style.columnGap=Math.round(size*.28)+'px';
+ // words flow in one after another (T.WS apart) but every word keeps its place, so the line is centred from the start
+ const t0=Array.isArray(tIn)?tIn[0]:tIn;
  words.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w[0];s.style.fontSize=size+'px';s.style.setProperty('--sw',Math.round(size*.2)+'px');
-  if(w[1])s.style.color=w[1];const ti=Array.isArray(tIn)?tIn[0]:tIn;const k=(t-ti)/.3;   // the whole line appears at once, so it is always centred
-  let sc=ti<=0&&t<0.3?1:.3+.7*eob(k),op=ti<=0?1:cl(k*3);if(tOut!=null&&t>tOut)op*=1-cl((t-tOut)/.16);
+  if(w[1])s.style.color=w[1];const ti=t0+i*T.WS,k=(t-ti)/.22;
+  let op=t0<=0?1:cl(k*2.5),dy=t0<=0?0:22*(1-eo(k)),sc=t0<=0?1:.82+.18*eob(cl(k));
   if(w[2]&&t>=ti&&t<ti+.25)sc*=1+.18*(1-(t-ti)/.25); // hit word punches
-  s.style.opacity=op;el.appendChild(s);el.style.transform=`scale(${sc})`});   // the line scales as one block: words never overlap
- el.style.transformOrigin='50% 60%';$('caps').appendChild(el)}
+  if(tOut!=null&&t>tOut)op*=1-cl((t-tOut)/.16);
+  s.style.opacity=op;s.style.transform=`translateY(${dy.toFixed(1)}px) scale(${sc.toFixed(3)})`;el.appendChild(s)});
+ $('caps').appendChild(el)}
 const CLEAN=location.search.includes('clean');
 function captions(t){$('caps').innerHTML='';
  const P=100,S=64;
@@ -246,20 +249,20 @@ function captions(t){$('caps').innerHTML='';
  $('capscrim').style.opacity=CLEAN?0:sv;if(CLEAN)return;
  const X1=T.OMG-.25;               // hook over the scrolling feed (no text for the first L1 s: plain autoplay)
  if(t<T.OMG){
-  line([['Did'],['you'],['know'],["they're"]],280,S,[T.L1,T.L1,T.L1,T.L1],0,X1,t);
-  line([['gonna'],['start'],['putting']],350,S,[T.L2,T.L2+.4,T.L2+.8],0,X1,t);
+  line([['Did'],['you'],['know'],["they're"]],280,S,T.L1,0,X1,t);
+  line([['gonna'],['start'],['putting']],350,S,T.L2,0,X1,t);
   line([['WARNINGS',YEL,1]],420,P,[T.SLAM-.12],0,X1,t);
-  line([['on'],['phones?!']],540,S,[T.SLAM+.55,T.SLAM+.85],0,X1,t)}
+  line([['on'],['phones?!']],540,S,T.SLAM+.55,0,X1,t)}
  // OMG to KEY: no title, the label itself is the text
  else if(t>=T.KEY+.25&&t<T.NEAR+.3){const o=T.NEAR+.22;
-  line([["Don't"],['wait']],285,P,T.KEY+.3,BEAT/2,o,t);
-  line([['for'],['the'],['label.']],400,P,T.KEY+.3+BEAT,BEAT/2,o,t)}
+  line([["Don't"],['wait']],285,P,T.KEY+.3,0,o,t);
+  line([['for'],['the'],['label.']],400,P,T.KEY+.3+T.G2,0,o,t)}
  else if(t>=T.NEAR+.35&&t<T.DROP+.45){const o=T.DROP+.36;
-  line([['Scan'],['your']],285,P,T.NEAR+.4,BEAT/2,o,t);
-  line([['loomlock',COR],['key.',COR]],400,P,T.NEAR+.4+BEAT,BEAT/2,o,t)}
+  line([['Scan'],['your']],285,P,T.NEAR+.4,0,o,t);
+  line([['loomlock',COR],['key.',COR]],400,P,T.NEAR+.4+T.G2,0,o,t)}
  else if(t>=T.DROP+.45&&t<T.CALM){const o=T.CALM-.1;
-  line([['Set',COR],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
-  line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+BEAT,BEAT/2,o,t)}
+  line([['Set',COR],['your',COR]],285,P,T.DROP+.5,0,o,t);
+  line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+T.G2,0,o,t)}
  else if(t>=T.CALM){
   const yo=t>=T.END+.2?280*eo((t-T.END-.2)/.5):0;   // closing block (line + logo) centred in the visible area (y 565-1154, centre ~860)
   line([['Build'],['a']],285+yo,P,T.CALM+.15,.18,null,t);

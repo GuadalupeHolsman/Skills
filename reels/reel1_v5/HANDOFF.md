@@ -107,3 +107,8 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
 - 16 clips Mixkit nuevos (lista en SONIDO.md); cuentas ficticias por clip en ACC. Cada video tiene su fragmento de canción (TRACKS en sound_v5.py) y foley por clip (FOLEY).
 - Dynamic Island centrada (#pill left 172px: la pantalla mide 468 px).
 - lib/stock.py ya no deja archivos vacíos si falla una descarga; feed_build.py cae a 720p si no hay 1080p.
+
+## Ronda 8 · texto fluido y scroll más rápido
+- Todo desde WARNINGS se adelantó 4 tiempos: el reel dura 22.2 s (SLAM 5.32, OMG 7.74, DROP 14.03).
+- Scroll: un video nuevo cada ~0.4-0.5 s (gesto de 0.28-0.30 s), 16 videos antes de la omelette.
+- Texto: las palabras entran una tras otra cada T.WS = 0.12 s (sube y aparece); cada palabra ya ocupa su lugar final, así que el renglón queda centrado. El segundo renglón de cada par entra T.G2 = 0.32 s después del primero. El gancho: L1 3.42 s, L2 4.17 s, WARNINGS 5.20 s.

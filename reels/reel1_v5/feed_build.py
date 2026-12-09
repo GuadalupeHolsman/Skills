@@ -26,28 +26,29 @@ DUR = {51295: 18.1, 1494: 11.0, 42910: 10.0, 34382: 9.09, 46874: 10.9, 51314: 21
 # Swipes: (beat the content lands on, gesture length s, next clip, start in the clip s).
 # Uneven on purpose: quick flicks, clips that hold for several beats, one "peek" that springs back.
 SWIPES = [
-    # doomscroll: a new video every 0.5-0.7 s, no stopping, until the omelette, where the label lands
-    (1.5, 0.38, 1494, 0.2),    # dog in the river
-    (3, 0.38, 45468, 1.0),     # dancer, yellow wall
-    (4.5, 0.38, 39968, 0.5),   # confetti
-    (6, 0.38, 34382, 0.6),     # skate
-    (7.25, 0.36, 47711, 3.0),  # cat
-    (8.5, 0.36, 49279, 4.0),   # fire
-    (9.75, 0.36, 46874, 1.0),  # party
-    (11, 0.36, 48179, 1.0),    # cupcake
-    (12, 0.34, 45867, 1.0),    # corgi
-    (13, 0.34, 51314, 0.4),    # dancer on the court
-    (14, 0.34, 47779, 3.0),    # singer on stage
-    (15.5, 0.34, 40486, 1.0),  # toast (after the WARNINGS hit)
-    (16.5, 0.32, 50667, 1.0),  # dog smiling
-    (17.5, 0.32, 44146, 2.0),  # keyboard
-    (18.75, 0.36, 42910, 3.6), # omelette: the label lands on it at OMG
-    (26, 0.50, 39976, 2.0),    # behind the label, once the camera is back from the key close-up
-    (28, 0.45, 48593, 2.0),
-    (29.5, 0.42, 40408, 3.0),
-    (30.5, 0.36, 47133, 3.0),  # quicker now: the scroll speeds up into the drop
-    (31.5, 0.34, 48246, 1.0),
-    (32.4, 0.30, 52371, 1.0),
+    # doomscroll: a new video every ~0.4-0.5 s, no stopping; the omelette lands just before the label
+    (1, 0.3, 1494, 0.2),
+    (2, 0.3, 45468, 1.0),
+    (3, 0.3, 39968, 0.5),
+    (3.9, 0.3, 34382, 0.6),
+    (4.8, 0.3, 47711, 3.0),
+    (5.7, 0.3, 49279, 4.0),
+    (6.6, 0.28, 46874, 1.0),
+    (7.4, 0.28, 48179, 1.0),
+    (8.2, 0.28, 45867, 1.0),
+    (9, 0.28, 51314, 0.4),
+    (9.8, 0.28, 47779, 3.0),
+    (10.6, 0.28, 40486, 1.0),
+    (11.4, 0.28, 50667, 1.0),
+    (12.2, 0.28, 44146, 2.0),
+    (13, 0.28, 39976, 2.0),
+    (14.25, 0.30, 42910, 3.6), # omelette: the label lands on it at OMG
+    (22, 0.50, 48593, 2.0),    # behind the label, once the camera is back from the key close-up
+    (24, 0.45, 40408, 3.0),
+    (25.5, 0.42, 47133, 3.0),
+    (26.5, 0.36, 48246, 1.0),  # quicker now: the scroll speeds up into the drop
+    (27.5, 0.34, 52371, 1.0),
+    (28.4, 0.30, 51295, 13.0),
 ]
 PEEKS = []  # (start, length, how far the drag goes before springing back); none now: the feed stays calm while the label is read
 FIRST = (51295, 2.0)

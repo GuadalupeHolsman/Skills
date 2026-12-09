@@ -192,8 +192,9 @@ def effects():
     for i, w in enumerate(FEED["swipes"]):                        # the flick itself
         fx.add(swish if i % 2 == 0 else low, w["t0"] + w["d"] * 0.3, -10)
     # every caption line pops in with a short "pop" (alternating two takes so it does not sound looped)
-    lines = [T["L1"], T["L2"], T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + BEAT, T["NEAR"] + .4, T["NEAR"] + .4 + BEAT,
-             T["DROP"] + .5, T["DROP"] + .5 + BEAT, T["CALM"] + .15, T["CALM"] + .5]
+    G2 = T["G2"]
+    lines = [T["L1"], T["L2"], T["SLAM"] + .55, T["KEY"] + .3, T["KEY"] + .3 + G2, T["NEAR"] + .4, T["NEAR"] + .4 + G2,
+             T["DROP"] + .5, T["DROP"] + .5 + G2, T["CALM"] + .15, T["CALM"] + .5]
     for i, t in enumerate(lines):
         fx.add(pop if i % 2 == 0 else pop2, t, -9 if t < T["CALM"] else -13)
     # "WARNINGS" slams in: the feed ducks under it
