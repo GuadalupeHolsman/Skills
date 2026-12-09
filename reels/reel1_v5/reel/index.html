@@ -57,10 +57,10 @@ canvas{position:absolute;left:0;top:0}
 #lbtn{position:absolute;left:64px;top:540px;width:340px;height:76px;border-radius:38px;background:#F96A78;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;gap:8px}
 #ltap{position:absolute;left:234px;top:580px;width:78px;height:78px;margin:-39px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);box-shadow:0 0 0 2px rgba(255,255,255,.35);opacity:0}
 #dim{position:absolute;inset:0;background:#05061a;opacity:0}
-#ring{position:absolute;left:234px;top:494px;width:10px;height:10px;margin:-5px;border-radius:50%;border:6px solid #FFB547;opacity:0}
+#ring{position:absolute;left:234px;top:494px;width:10px;height:10px;margin:-5px;border-radius:50%;border:6px solid #858EE5;opacity:0}
 #pill{position:absolute;left:188px;top:38px;width:124px;height:36px;border-radius:18px;background:#000}
 #sheen{position:absolute;inset:0;mix-blend-mode:screen}
-#label{position:absolute;left:44px;top:330px;width:380px;height:290px;background:#F4F1EA;border:28px solid #0c0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;
+#label{position:absolute;left:60px;top:330px;width:380px;height:290px;background:#F4F1EA;border:28px solid #0c0c0c;display:flex;flex-direction:column;align-items:center;justify-content:center;transform-origin:50% 50%;
  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.4px);background-size:5px 5px;box-shadow:0 6px 18px rgba(0,0,0,.45);clip-path:polygon(0 0,100% 0,100% 88%,91% 100%,0 100%)}
 #label .l1{font-weight:800;font-size:46px;letter-spacing:1px;color:#0c0c0c;line-height:1.05}
 #label .l2{font-weight:800;font-size:25px;color:#0c0c0c;line-height:1.5;letter-spacing:.5px}
@@ -73,12 +73,12 @@ canvas{position:absolute;left:0;top:0}
 #key .kface{position:absolute;inset:0;backface-visibility:hidden;box-shadow:inset 0 0 0 2px rgba(133,142,229,.55)}
 #key .ks{position:absolute;inset:0;border-radius:30px;background:#2a2a30}
 #capscrim{position:absolute;left:0;top:0;width:1080px;height:820px;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.38) 55%,transparent);pointer-events:none}
-#caps{position:absolute;left:65px;top:0;width:875px;height:1920px;pointer-events:none}
-.line{position:absolute;left:0;width:875px;display:flex;flex-wrap:wrap;justify-content:center;row-gap:0}
+#caps{position:absolute;left:140px;top:0;width:800px;height:1920px;pointer-events:none}
+.line{position:absolute;left:0;width:800px;display:flex;flex-wrap:wrap;justify-content:center;row-gap:0}
 .w{display:inline-block;font-weight:800;color:#fff;-webkit-text-stroke:var(--sw) #000;paint-order:stroke fill;white-space:nowrap;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));transform-origin:50% 60%}
 #end{position:absolute;inset:0;opacity:0}
 #endglow{position:absolute;left:140px;top:520px;width:800px;height:640px;border-radius:50%;background:#858EE5;filter:blur(120px)}
-#endlogo{position:absolute;left:160px;top:780px;width:760px;opacity:0}
+#endlogo{position:absolute;left:160px;top:878px;width:760px;opacity:0}
 #bg,#floor,.strip,#glow,#shadow,#back,#fxc,#endglow,#endfx,#endpill{display:none}
 #endpill{position:absolute;left:540px;top:1040px;transform:translateX(-50%);background:#F96A78;color:#fff;font-weight:800;font-size:52px;padding:18px 56px;border-radius:60px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0}
 </style></head><body>
@@ -218,7 +218,7 @@ function drawRays(ctx,t0,t,cx,cy){const k=(t-t0)/1.1;if(k<0||k>1)return;const a=
 // ---------- captions (inside the IG safe zone x 65-940, y 270-1250)
 function line(words,y,size,tIn,step,tOut,t,opt={}){const el=document.createElement('div');el.className='line';el.style.top=y+'px';el.style.columnGap=Math.round(size*.28)+'px';
  words.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w[0];s.style.fontSize=size+'px';s.style.setProperty('--sw',Math.round(size*.2)+'px');
-  if(w[1])s.style.color=w[1];const ti=Array.isArray(tIn)?tIn[i]:tIn+i*step;const k=(t-ti)/.3;
+  if(w[1])s.style.color=w[1];const ti=Array.isArray(tIn)?tIn[0]:tIn;const k=(t-ti)/.3;   // the whole line appears at once, so it is always centred
   let sc=ti<=0&&t<0.3?1:.3+.7*eob(k),op=ti<=0?1:cl(k*3);if(tOut!=null&&t>tOut)op*=1-cl((t-tOut)/.16);
   if(w[2]&&t>=ti&&t<ti+.25)sc*=1+.18*(1-(t-ti)/.25); // hit word punches
   s.style.opacity=op;s.style.transform=`scale(${sc})`;el.appendChild(s)});
@@ -246,7 +246,7 @@ function captions(t){$('caps').innerHTML='';
   line([['Set',COR,1],['your',COR]],285,P,T.DROP+.5,BEAT/2,o,t);
   line([['own',COR],['limit.',COR]],400,P,T.DROP+.5+BEAT,BEAT/2,o,t)}
  else if(t>=T.CALM){
-  const yo=t>=T.END+.2?182*eo((t-T.END-.2)/.5):0;   // the closing block (line + logo) sits centred in the safe zone
+  const yo=t>=T.END+.2?280*eo((t-T.END-.2)/.5):0;   // closing block (line + logo) centred in the visible area (y 565-1154, centre ~860)
   line([['Build'],['a']],285+yo,P,T.CALM+.15,.18,null,t);
   line([['better'],['day.']],400+yo,P,T.CALM+.5,.18,null,t)}
 }
@@ -276,11 +276,7 @@ function setTime(t){
  $('cam').style.transform=`translate(${C.sx-C.fx*C.s+shx}px,${C.sy-C.fy*C.s+shy}px) scale(${C.s})`;
  // phone pose
  let px=0,py=0,pz=0,ry,rx=3,rz=0;
- if(t<T.SLAM)ry=lerp(-16,-11,t/T.SLAM);
- else if(t<T.KEY)ry=lerp(-11,-5,(t-T.SLAM)/(T.KEY-T.SLAM));
- else if(t<T.DROP)ry=lerp(-5,-12,sm((t-T.KEY)/(T.DROP-T.KEY)));
- else if(t<T.CALM)ry=lerp(-12,-6,sm((t-T.DROP-.25)/1.9));
- else{ry=lerp(-6,0,sm((t-T.CALM)/1.2))}
+ ry=t<T.CALM?-3:lerp(-3,0,sm((t-T.CALM)/1.2));   // near-frontal: the phone reads centred
  if(t>=T.OMG&&t<T.OMG+.14)py+=9*Math.sin(Math.PI*(t-T.OMG)/.14);
  if(t>=T.DROP&&t<T.DROP+.14)pz-=14*Math.sin(Math.PI*(t-T.DROP)/.14);
  phone.style.opacity=1-sm((t-T.END+.1)/.45);
@@ -301,7 +297,7 @@ function setTime(t){
   $('lbtn').innerHTML=done?'<svg viewBox="0 0 24 24" style="position:static;width:30px;height:30px;transform:none"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Limit set':'Set limit'}
  $('dim').style.opacity=.72*sm((t-T.CALM)/.8);
  // scan pulse on the glass
- const rk=(t-T.DROP)/.55;$('ring').style.opacity=rk>=0&&rk<1?1-rk:0;const rr=lerp(10,900,eo(rk));$('ring').style.width=rr+'px';$('ring').style.height=rr+'px';$('ring').style.margin=(-rr/2)+'px';$('ring').style.borderWidth=lerp(14,3,cl(rk))+'px';$('ring').style.boxShadow=`0 0 30px ${AMBH}`;
+ const rk=(t-T.DROP)/.55;$('ring').style.opacity=rk>=0&&rk<1?1-rk:0;const rr=lerp(10,900,eo(rk));$('ring').style.width=rr+'px';$('ring').style.height=rr+'px';$('ring').style.margin=(-rr/2)+'px';$('ring').style.borderWidth=lerp(14,3,cl(rk))+'px';$('ring').style.boxShadow='0 0 30px #858EE5';
  // sheen: a strip-light reflection sweeping over the glass
  const ph=(t*.42)%1,bx=lerp(-120,220,ph);
  $('sheen').style.background=`linear-gradient(115deg,transparent ${bx-14}%,${rgb(hl,.22)} ${bx-6}%,${rgb(hl,.07)} ${bx}%,transparent ${bx+3}%,${rgb(hl,.12)} ${bx+8}%,transparent ${bx+11}%)`;
@@ -311,15 +307,15 @@ function setTime(t){
  else if(t<T.OMG){const k=ei((t-(T.OMG-.3))/.3);lt=`translateZ(${lerp(1500,2,k)}px) rotateZ(${lerp(-18,0,k)}deg) rotateX(${lerp(25,0,k)}deg)`;lb=lerp(3,0,k)}
  else if(t<T.RIP){const k=(t-T.OMG)/.3;const sq=k<1?1+.08*Math.sin(Math.PI*cl(k*2))*(1-k):1;lt=`translateZ(2px) rotateZ(${k<1?3*(1-eob(k)):0}deg) scale(${sq},${2-sq})`;
   if(t>T.DROP){const w=(t-T.DROP)/.5;lt+=` rotateX(${8*Math.sin(Math.PI*cl(w))}deg)`}}
- else if(t<T.RIP+.8){const k=(t-T.RIP)/.8;lt=`translate3d(${lerp(0,-900,ei(k)*.5+k*.5)}px,${lerp(0,-700,ei(k))-260*Math.sin(Math.PI*k)}px,${lerp(2,500,k)}px) rotateZ(${lerp(0,-210,k)}deg) rotateY(${lerp(0,55,k)}deg) rotateX(${lerp(0,30,k)}deg)`;lb=2*Math.sin(Math.PI*k)}
+ else if(t<T.RIP+.8){const k=(t-T.RIP)/.8;lt=`translate3d(0px,${(950*ei(k)).toFixed(1)}px,${lerp(2,90,k).toFixed(1)}px) rotateZ(${lerp(0,-10,k)}deg) rotateX(${lerp(0,45,k)}deg)`;lb=1.5*Math.sin(Math.PI*k)}
  else lo=0;
  label.style.opacity=lo;label.style.transform=lt;{const db=0;const bb=Math.max(lb,db);label.style.filter=bb>.3?`blur(${bb.toFixed(1)}px)`+(db>.3?` brightness(${(1-.05*db).toFixed(2)})`:''):'none'}
  // key
  let kv=1,kx,ky,kz,kry,krx=0,krz;
  if(t<T.KEY)kv=0;
- else if(t<T.NEAR){const k=eo((t-T.KEY)/1.2);kx=lerp(-520,300,k);ky=lerp(1330,1250,k)+6*Math.sin((t-T.KEY)*2.2);kz=lerp(320,120,k);kry=lerp(560,18,k);krz=lerp(-26,-6,k)}
- else if(t<T.DROP){const h=6*Math.sin((t-T.KEY)*2.2),k=ei((t-(T.DROP-.45))/.45);kx=lerp(300,400,k);ky=lerp(1250+h,1180,k);kz=lerp(120,40,k);kry=lerp(18,-8,k);krz=lerp(-6,0,k)}
- else if(t<T.CALM){const k=eo((t-T.DROP)/.6),x=ei((t-T.DROP-.9)/.6);kx=lerp(400,310,k)+5*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3)-820*x;ky=lerp(1180,1260,k)+150*x;kz=lerp(40,120,k);kry=lerp(-8,12,k)+200*x;krz=lerp(0,-4,k)-20*x;kv=x<1?1:0}
+ else if(t<T.NEAR){const k=eo((t-T.KEY)/1.2);kx=540;ky=lerp(2050,1325,k)+6*Math.sin((t-T.KEY)*2.2);kz=lerp(300,120,k);kry=lerp(360,0,k);krx=lerp(-35,0,k);krz=0}
+ else if(t<T.DROP){const h=6*Math.sin((t-T.KEY)*2.2),k=ei((t-(T.DROP-.45))/.45);kx=540;ky=lerp(1325+h,1230,k);kz=lerp(120,30,k);kry=0;krz=0}
+ else if(t<T.CALM){const k=eo((t-T.DROP)/.6),x=ei((t-T.DROP-.9)/.6);kx=540+4*Math.sin((t-T.DROP)*20)*Math.max(0,1-(t-T.DROP)/.3);ky=lerp(1230,1325,k)+760*x;kz=lerp(30,120,k);kry=0;krx=-25*x;krz=0;kv=x<1?1:0}
  else kv=0;
  key.style.opacity=kv;
  {const u=(t-T.KEY-.4)/.8,x=lerp(-40,140,u);$('ksh').style.background=u>0&&u<1?`linear-gradient(115deg,transparent ${x-18}%,rgba(255,255,255,.08) ${x-8}%,rgba(255,255,255,.42) ${x}%,rgba(255,255,255,.08) ${x+8}%,transparent ${x+18}%)`:'none'}

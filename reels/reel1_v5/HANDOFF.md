@@ -85,3 +85,12 @@ Láminas del chequeo: `reels/previews/reel1_v5_chequeo_1.jpg` y `_2.jpg` (errore
 - **Cierre sin placa**: el teléfono se apaga y quedan "Build a better day." con el logo debajo, centrados sobre negro. Sin "Link in bio".
 - **Post** (`post_v3.py`): solo un bloom neutro suave y grano leve. Sin flashes, aberración ni viñeta.
 - **Entregas**: `reel1_autoplay_v5.mp4` sin música (efectos solos), `reel1_autoplay_v5_con_musica.mp4` (alternativa, tema A) y `reel1_autoplay_v5_clean.mp4` sin textos ni música.
+- **Revisión de centrado** (todo medido cada 0,5 s con `measure2.js`):
+  - Los textos estaban centrados en la zona segura asimétrica (x 502). Ahora `#caps` va de x 140 a 940, centrado en 540, y sigue respetando los botones de Instagram.
+  - La etiqueta estaba corrida 16 px: ahora `left:60px` sobre el frente del teléfono.
+  - La key va centrada debajo de la pantalla, escanea el medio del vidrio y cae.
+  - El teléfono está casi de frente (`ry` −3) y queda derecho en la calma.
+  - Cada línea de texto aparece entera, para que nunca quede descentrada a medio aparecer.
+  - La etiqueta se despega hacia abajo dentro del teléfono.
+  - El pulso del escaneo va en lavanda de marca.
+  - El bloque del cierre (frase + logo) va centrado en el área visible.
