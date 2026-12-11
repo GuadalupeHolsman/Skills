@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script src="timing.js"></script>
+<style>
+@font-face{font-family:M;src:url(Montserrat-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:M;src:url(Montserrat-Bold.ttf);font-weight:700}
+@font-face{font-family:M;src:url(Montserrat-SemiBold.ttf);font-weight:600}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1E2470;font-family:M;color:#fff}
+#root{position:absolute;inset:0;overflow:hidden}
+#sky{position:absolute;inset:0}
+.layer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.w{position:absolute}
+/* far city (parallax) */
+.bld{position:absolute;bottom:0;background:#262d86;border-radius:6px 6px 0 0}
+.bld i{position:absolute;width:10px;height:14px;background:#FDEE21;border-radius:2px}
+#fog{position:absolute;left:0;right:0;height:900px;background:linear-gradient(transparent,rgba(48,59,177,.0))}
+/* ribbon */
+.rib{position:absolute;left:460px;width:160px;background-repeat:repeat-y;background-size:160px auto;box-shadow:0 0 40px rgba(20,24,90,.45)}
+.rib::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,36,112,.28),rgba(255,255,255,.22) 30%,rgba(255,255,255,0) 52%,rgba(255,255,255,.14) 74%,rgba(30,36,112,.32))}
+.rib b{position:absolute;left:0;top:0;bottom:0;width:20px;background-repeat:repeat-y}
+/* phone */
+#phone{left:320px;width:440px;height:900px;border-radius:72px;background:#0b0d26;box-shadow:inset 0 0 0 4px #3a3f8a,0 40px 80px rgba(0,0,0,.45)}
+#scr{position:absolute;left:16px;top:16px;width:408px;height:868px;border-radius:58px;overflow:hidden;background:#F4F5FF}
+#feedS{position:absolute;inset:0;background-repeat:repeat-y;background-size:408px auto}
+#app{position:absolute;inset:0;background:url(app_ready.webp) center/cover;opacity:0}
+#blue{position:absolute;inset:0;background:#303BB1;opacity:0}
+#isl{position:absolute;left:144px;top:14px;width:120px;height:34px;border-radius:17px;background:#0b0d26}
+#ground{position:absolute;left:-3000px;width:7000px;height:3000px;background:linear-gradient(#20277a,#141a55 400px)}
+/* keys */
+.kc{position:absolute;width:420px;height:265px;transform-style:preserve-3d}
+.kc img{position:absolute;inset:0;width:100%;height:100%;border-radius:26px;backface-visibility:hidden}
+.kc img.b{transform:rotateY(180deg)}
+.kc .rim{position:absolute;inset:-5px;border-radius:30px;box-shadow:0 0 0 5px #fff,0 18px 40px rgba(20,24,90,.5)}
+/* milestones */
+#door{left:690px;width:230px;height:450px;background:#F4F5FF;border-radius:10px 10px 0 0;padding:22px 20px 0}
+#door::before{content:"";position:absolute;left:20px;right:20px;top:22px;bottom:0;background:#858EE5;border-radius:6px 6px 0 0;box-shadow:inset 0 -2px 0 #6b74d6}
+#door i{position:absolute;left:30px;right:30px;height:120px;border:4px solid #F4F5FF;border-radius:6px}
+#door u{position:absolute;right:34px;top:250px;width:18px;height:18px;border-radius:50%;background:#F96A78}
+#pitch{left:670px;width:320px;height:760px;background:repeating-linear-gradient(#3f9a4f 0 76px,#358a45 76px 152px);border:6px solid #F4F5FF}
+#pitch i{position:absolute;border:5px solid #F4F5FF}
+#tower{left:660px;width:360px;height:3600px}
+.dash{position:absolute;left:-3000px;width:7000px;height:0;border-top:8px dashed #F96A78}
+.cloud{position:absolute}
+.cloud i{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff,#eef0ff 55%,#c9cdf6)}
+/* overlays (screen space) */
+.ov{position:absolute}
+.line{position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap}
+.line span{display:inline-block;margin:0 .13em;will-change:transform}
+.big{font-weight:800;font-size:104px;letter-spacing:-1px;text-shadow:0 6px 24px rgba(20,24,90,.55)}
+.mid{font-weight:800;font-size:84px;text-shadow:0 6px 24px rgba(20,24,90,.55)}
+.sub{font-weight:800;font-size:60px;color:#F96A78;text-shadow:0 4px 18px rgba(20,24,90,.45)}
+#cnt{left:80px;top:290px;padding:18px 34px 20px;border-radius:34px;background:rgba(30,36,112,.62);border:4px solid #fff;transform-origin:0 0}
+#num{font-weight:800;font-size:112px;line-height:1;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+#num small{font-size:64px;margin-left:10px}
+#lab{font-weight:700;font-size:36px;margin-top:8px;white-space:nowrap;height:44px}
+#ring{position:absolute;left:0;top:0;width:0;height:0}
+#ring i{position:absolute;border-radius:50%;border:12px solid #F96A78;box-shadow:0 0 24px rgba(249,106,120,.6)}
+#speed{position:absolute;inset:0;opacity:0}
+#speed i{position:absolute;width:6px;border-radius:3px;background:rgba(255,255,255,.55)}
+#end{position:absolute;inset:0;background:#303BB1;opacity:0}
+#endIn{position:absolute;inset:0;transform-origin:540px 900px}
+#logo{position:absolute;left:230px;top:560px;width:620px}
+#ul{position:absolute;left:300px;top:908px;height:12px;border-radius:6px;background:#F96A78}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head><body>
+<div id="root">
+  <div id="sky"></div>
+  <div class="layer" id="far"></div>
+  <div class="layer" id="world">
+    <div class="w" id="ground" style="top:0"></div>
+    <div class="w" id="door" style="top:-2600px"><i style="top:60px"></i><i style="top:260px;height:150px"></i><u></u></div>
+    <div class="w" id="pitch" style="top:-4600px"></div>
+    <div class="w" id="tower" style="top:-8200px"></div>
+    <div class="w dash" style="top:-8204px"></div>
+    <div class="w" id="clouds"></div>
+    <div class="w rib" id="ribUp"><b></b></div>
+    <div class="w rib" id="rib"><b></b></div>
+    <div class="w kc" id="key0" style="left:690px;top:-250px;transform:rotate(-9deg) scale(.62);transform-origin:50% 50%"><img src="key_front.png"><div class="rim" style="z-index:-1"></div></div>
+    <div class="w kc" id="key"><div class="rim" style="z-index:-1"></div><img class="f" src="key_front.png"><img class="b" src="key_back.png"></div>
+    <div class="w" id="phone" style="top:-900px"><div id="scr"><div id="feedS"></div><div id="app"></div><div id="blue"></div></div><div id="isl"></div></div>
+    <div class="w" id="ring"></div>
+    <div class="w" id="cloudsF"></div>
+  </div>
+  <div id="speed"></div>
+  <div class="ov" id="cnt"><div id="num">0<small>m</small></div><div id="lab"></div></div>
+  <div class="line big" id="h1" style="top:330px">How long is</div>
+  <div class="line big" id="h2" style="top:450px">your feed?</div>
+  <div class="line mid" id="nev" style="top:860px;font-size:74px;color:#1E2470;text-shadow:0 0 18px rgba(255,255,255,.9),0 0 40px rgba(255,255,255,.7)">And it never ends.</div>
+  <div class="line mid" id="g1" style="top:300px">Give it an end.</div>
+  <div class="line sub" id="g2" style="top:410px">Scan your loomlock key.</div>
+  <div id="end"><div id="endIn">
+    <img id="logo" src="logo_white.png">
+    <div class="line mid" id="bb" style="top:800px;font-size:76px">Build a better day.</div>
+    <div id="ul"></div>
+    <div class="kc" id="keyE" style="left:330px;top:0"><div class="rim" style="z-index:-1"></div><img src="key_front.png"></div>
+  </div></div>
+  <div id="flash"></div>
+</div>
+<script>
+const T=window.TIMING, CLEAN=location.search.includes('clean');
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const eo=u=>1-Math.pow(1-cl(u),3), ei=u=>Math.pow(cl(u),3), eio=u=>{u=cl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2};
+const eob=u=>{u=cl(u);const c=1.7;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
+const fade=(t,a,b,d=.2)=>cl((t-a)/d)*(b==null?1:1-cl((t-b)/d));
+
+/* ---------- monotone cubic interpolation (Fritsch-Carlson) ---------- */
+function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);m[i]=k*a*d[i];m[i+1]=k*b*d[i]}}
+  return x=>{if(x<=xs[0])return ys[0];if(x>=xs[n-1])return ys[n-1];let i=0;while(x>xs[i+1])i++;const h=xs[i+1]-xs[i],u=(x-xs[i])/h,u2=u*u,u3=u2*u;
+    return (2*u3-3*u2+1)*ys[i]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*ys[i+1]+(u3-u2)*h*m[i+1]}}
+
+/* ---------- camera path (rise) ---------- */
+// altitudes (world px): door top 1900 = 2 m, pitch top 4600 = 100 m, tower top 8200 = 196 m
+const CY=mono([0,1.2,2.4,3.2,3.9,4.4,5.3,5.9,6.4,7.5,8.1,8.7,9.7,10.8,12.2],
+              [700,900,2050,2600,2850,3300,4600,4800,5600,8200,8300,9300,10500,10850,10950]);
+const CZ=mono([0,2.4,3.2,4.4,5.3,6.4,7.5,8.7,10.8,12.2],[1,.86,.8,.7,.62,.55,.5,.55,.6,.6]);
+const CNT=mono([0,860,2600,4600,8200,9300],[0,0,2,100,196,1000]);
+const CNT2=mono([0,860,2600,4600,8200,10950],[0,0,2,100,196,1000]);
+const LAND_Y=660; // camY when the key lands on the phone
+const KW=420,KH=265;
+
+/* ---------- textures: generic feed cards (no app logos) ---------- */
+function tile(W,scale){const c=document.createElement('canvas'),s=scale;c.width=W*s;c.height=W*5.5*s;const g=c.getContext('2d');g.scale(s,s);
+  g.fillStyle='#F4F5FF';g.fillRect(0,0,W,W*5.5);
+  const cols=['#858EE5','#FDEE21','#F96A78','#5b66d6','#9fd3c7','#ffb38a'];const H=W*5.5/4,p=W*.07;
+  for(let k=0;k<4;k++){const y=k*H+p;
+    g.fillStyle='#fff';rr(g,p,y,W-2*p,H-2*p,W*.07);g.fill();
+    g.fillStyle=cols[k%cols.length];g.beginPath();g.arc(p+W*.11,y+W*.11,W*.055,0,7);g.fill();
+    g.fillStyle='#c9cdf6';rr(g,p+W*.2,y+W*.08,W*.4,W*.05,W*.025);g.fill();
+    g.fillStyle=cols[(k+2)%cols.length];rr(g,p+W*.05,y+W*.22,W-2*p-W*.1,H*.52,W*.04);g.fill();
+    g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(W/2,y+W*.22+H*.26,W*.09,0,7);g.fill();
+    g.fillStyle='#d6d9f7';rr(g,p+W*.05,y+H*.8,W*.55,W*.045,W*.02);g.fill();rr(g,p+W*.05,y+H*.86,W*.35,W*.045,W*.02);g.fill();}
+  return c.toDataURL();
+  function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}}
+const RT=tile(160,2),ST=tile(408,2),TILE_H=160*5.5;
+for(const id of['rib','ribUp']){$(id).style.backgroundImage=`url(${RT})`;
+  $(id).querySelector('b').style.backgroundImage='repeating-linear-gradient(to top,#1E2470 0 4px,transparent 4px 40px),repeating-linear-gradient(to top,#1E2470 0 4px,transparent 4px 200px)';
+  $(id).querySelector('b').style.backgroundSize='12px 40px, 20px 200px';}
+$('feedS').style.backgroundImage=`url(${ST})`;
+
+/* ---------- build far city, tower, pitch, clouds ---------- */
+(function(){let x=-700,r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const far=$('far');
+  while(x<1800){const w=110+rnd()*150,h=300+rnd()*900;const b=document.createElement('div');b.className='bld';
+    b.style.cssText=`left:${x}px;bottom:0;width:${w}px;height:${h}px;top:${-h}px`;
+    for(let yy=40;yy<h-30;yy+=46)for(let xx=18;xx<w-24;xx+=34)if(rnd()<.45){const i=document.createElement('i');i.style.left=xx+'px';i.style.top=yy+'px';b.appendChild(i)}
+    far.appendChild(b);x+=w+14;}
+  // Torre Colpatria-like silhouette: slender slab, stepped crown, mast
+  const tw=$('tower');tw.innerHTML=`
+    <div style="position:absolute;left:160px;top:-150px;width:10px;height:150px;background:#F4F5FF;border-radius:5px"></div>
+    <div style="position:absolute;left:150px;top:-160px;width:30px;height:30px;border-radius:50%;background:#F96A78"></div>
+    <div style="position:absolute;left:110px;top:0;width:110px;height:120px;background:#1E2470;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)"></div>
+    <div style="position:absolute;left:60px;top:110px;width:210px;height:160px;background:#232a80;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)"></div>
+    <div id="tbody" style="position:absolute;left:30px;top:260px;width:270px;height:3340px;background:linear-gradient(90deg,#1E2470,#2a3290 60%,#1a1f63);border-radius:4px"></div>`;
+  const tb=document.getElementById('tbody');
+  for(let yy=30;yy<3300;yy+=56)for(let xx=22;xx<250;xx+=40)if(rnd()<.62){const i=document.createElement('i');i.style.cssText=`position:absolute;left:${xx}px;top:${yy}px;width:18px;height:28px;border-radius:3px;background:#FDEE21;opacity:${.55+rnd()*.45}`;tb.appendChild(i)}
+  tb.style.webkitMaskImage=tb.style.maskImage='linear-gradient(#000 70%,transparent)';
+  // pitch markings (pitch on end, vertical)
+  const P=$('pitch');P.innerHTML=`<i style="left:-6px;right:-6px;top:374px;height:0;border-width:5px 0 0"></i>
+   <i style="left:100px;top:314px;width:120px;height:120px;border-radius:50%"></i>
+   <i style="left:70px;top:-6px;width:180px;height:110px;border-top:0"></i><i style="left:70px;bottom:-6px;width:180px;height:110px;border-bottom:0"></i>
+   <i style="left:125px;top:-6px;width:70px;height:40px;border-top:0"></i><i style="left:125px;bottom:-6px;width:70px;height:40px;border-bottom:0"></i>`;
+  P.style.webkitMaskImage=P.style.maskImage='linear-gradient(#000 80%,rgba(0,0,0,.25))';
+  // clouds
+  function cloud(par,x,A,s,o){const c=document.createElement('div');c.className='cloud';c.style.cssText=`left:${x}px;top:${-A}px;transform:scale(${s});opacity:${o}`;
+    [[0,40,180],[110,0,230],[260,30,200],[380,70,150],[60,90,160],[200,100,190]].forEach(([a,b,d])=>{const i=document.createElement('i');i.style.cssText=`left:${a}px;top:${b}px;width:${d}px;height:${d}px`;c.appendChild(i)});par.appendChild(c)}
+  const C=$('clouds');[[-260,9300,1.3,1],[700,9700,1.5,1],[-500,10300,1.6,1],[760,10750,1.2,1],[-120,11300,1.4,1],[600,11800,1.7,1],[-400,12300,1.5,1],[300,9050,1.1,.9],[200,12900,1.6,1]].forEach(a=>cloud(C,...a));
+  const F=$('cloudsF');[[-600,9900,2.2,.9],[780,10450,2.0,.85],[-700,11700,2.4,.85]].forEach(a=>cloud(F,...a));
+  // speed lines
+  const sp=$('speed');for(let k=0;k<26;k++){const i=document.createElement('i');i.style.left=(40+rnd()*1000)+'px';i.style.top=(rnd()*1920-300)+'px';i.style.height=(250+rnd()*500)+'px';sp.appendChild(i)}
+})();
+
+/* ---------- word-flow text (as Reel 1) ---------- */
+function prep(id){const el=$(id);el.innerHTML=el.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');return[...el.children]}
+const W={};['h1','h2','nev','g1','g2','bb'].forEach(id=>W[id]=prep(id));
+function line(id,t,tIn,tOut,punch){const ws=W[id];ws.forEach((s,i)=>{const ti=tIn+i*.11,k=(t-ti)/.22;
+  let op=tIn<=0?1:cl(k*2.5),dy=tIn<=0?0:22*(1-eo(k)),sc=tIn<=0?1:.82+.18*eob(cl(k));
+  if(punch!=null&&i===ws.length-1&&t>=punch&&t<punch+.3)sc*=1+.16*(1-(t-punch)/.3);
+  if(tOut!=null&&t>tOut)op*=1-cl((t-tOut)/.16);
+  if(CLEAN)op=0;s.style.opacity=op;s.style.transform=`translateY(${dy}px) scale(${sc})`})}
+
+/* ---------- sky colour by altitude ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,u)=>{a=hex(a);b=hex(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*u)).join(',')})`};
+function skyAt(A){const st=[[0,'#141a55','#303BB1'],[3000,'#1E2470','#3d48c0'],[7000,'#303BB1','#5c66d4'],[9200,'#6f79dd','#A9AFF2'],[12000,'#858EE5','#C9CDF6']];
+  let i=0;while(i<st.length-2&&A>st[i+1][0])i++;const u=cl((A-st[i][0])/(st[i+1][0]-st[i][0]));
+  return[mix(st[i][1],st[i+1][1],u),mix(st[i][2],st[i+1][2],u)]}
+
+/* ---------- main ---------- */
+const R0=10950-1; // ribbon tip altitude before the catch (way above frame)
+function setTime(t){
+  const CATCH=T.CATCH, LAND=T.LAND, DIVE=T.DIVE, END=T.END;
+  // --- key screen position / camera during rewind ---
+  let camY=CY(t), z=CZ(t), shakeX=0, shakeY=0;
+  let kx=540, ky=700, krot=0, kflip=0, kvis=0;
+  if(t>=T.KEYIN&&t<CATCH){const u=cl((t-T.KEYIN)/1.0);kx=lerp(1400,540,eo(u));ky=lerp(520,700,eo(u))+Math.sin((t-T.KEYIN)*4)*10*cl(u*2);
+    krot=lerp(-25,0,eo(u));kflip=180*eio((t-T.KEYIN-.25)/.95);kvis=1;
+    if(t>CATCH-.22)ky+=40*Math.sin(Math.PI*cl((t-CATCH+.22)/.22));}
+  let keyA=null;
+  if(t>=CATCH){kvis=1;kflip=180;const u=cl((t-CATCH)/(LAND-CATCH));
+    const p=u<.28?.06*Math.pow(u/.28,2):.06+.94*Math.pow((u-.28)/.72,2.2); // slow, then fast
+    camY=lerp(10950,LAND_Y,p);
+    z=u<1?(p<.55?lerp(.6,.2,eio(p/.55)):lerp(.2,1,eo((p-.55)/.45))):1;
+    ky=700;
+    if(t>=LAND){const s=t-LAND;ky=700+26*Math.exp(-7*s)*Math.sin(s*22); // bounce
+      shakeX=18*Math.exp(-9*s)*Math.sin(s*61);shakeY=14*Math.exp(-9*s)*Math.cos(s*53);}
+  }
+  // after landing: dive
+  if(t>=LAND){camY=LAND_Y;z=1;}
+  if(t>=DIVE){const u=cl((t-DIVE)/(END-DIVE));camY=lerp(LAND_Y,450,eio(u));z=Math.exp(lerp(0,Math.log(9),eio(u)));}
+
+  // world transform
+  const L=$('world');L.style.transform=`translate(${540+shakeX}px,${960+shakeY}px) scale(${z}) translate(-540px,${camY}px)`;
+  const pz=Math.max(.35,z*.8),pc=camY*.22;$('far').style.transform=`translate(${540+shakeX}px,${960+shakeY}px) scale(${pz}) translate(-540px,${pc+200}px)`;
+  $('far').style.opacity=cl(1-(camY-2600)/1400);
+  const[s1,s2]=skyAt(camY);$('sky').style.background=`linear-gradient(${s1},${s2})`;
+
+  // --- key world coords (constant screen size: scale 1/z) ---
+  const ks=1/z;
+  const kAx=540+(kx-540)/z, kAy=camY+(960-ky)/z; // world altitude of key centre
+  keyA=kAy;
+  const K=$('key');K.style.display=kvis?'block':'none';
+  K.style.left=(kAx-KW/2)+'px';K.style.top=(-kAy-KH/2)+'px';
+  K.style.transform=`scale(${ks}) rotate(${krot}deg) rotateY(${kflip}deg)`;
+
+  // --- ribbon ---
+  // offset: feed pours upward out of the phone; rewinds fast after the catch
+  let off;
+  if(t<CATCH) off=t*1500+t*t*120; else {const u=cl((t-CATCH)/(LAND-CATCH));off=CATCH*1500+CATCH*CATCH*120-Math.pow(u,2.2)*26000;}
+  if(t>=LAND) off=CATCH*1500+CATCH*CATCH*120-26000;
+  const ribBot=780;
+  const top=t<CATCH?20000:Math.max(ribBot,kAy-KH*.2/z);
+  const rb=$('rib');rb.style.top=(-top)+'px';rb.style.height=(top-ribBot)+'px';
+  rb.style.backgroundPosition=`0 ${-off}px`;rb.querySelector('b').style.backgroundPosition=`0 ${-off}px`;
+  // the cut-off upper part flies away right after the catch
+  const up=$('ribUp');const uu=(t-CATCH)/.3;
+  if(t>=CATCH&&uu<1){up.style.display='block';const base=kAy+40;up.style.top=(-(base+6000)-uu*900)+'px';up.style.height='6000px';up.style.opacity=1-uu;}
+  else up.style.display='none';
+  // phone screen feed
+  $('feedS').style.backgroundPosition=`0 ${-(t<LAND?off*1.2:0)}px`;
+  $('app').style.opacity=cl((t-LAND-.1)/.25);
+  $('blue').style.opacity=cl((t-DIVE-.02)/.3);
+  $('key0').style.opacity=t<T.KEYIN?1:0;
+
+  // --- scan rings (from the key's scan icon, every beat) ---
+  const RG=$('ring');RG.innerHTML='';
+  if(t>LAND+.15&&t<DIVE+.3){const B=60/T.BPM;for(let k=0;k<3;k++){const a=((t-LAND-.15)/B-k*.33);const ph=a-Math.floor(a);if(a<0)continue;
+      const d=120+ph*520,i=document.createElement('i');i.style.cssText=`left:${540-d/2}px;top:${-(kAy+KH*.04)-d/2}px;width:${d}px;height:${d}px;opacity:${(1-ph)*.9*(1-cl((t-DIVE)/.3))}`;RG.appendChild(i)}}
+
+  // --- speed lines + flash ---
+  const sv=t>=CATCH&&t<LAND?Math.sin(Math.PI*cl((t-CATCH-.15)/(LAND-CATCH-.1))):0;
+  $('speed').style.opacity=sv*.8;$('speed').style.transform=`translateY(${-(t*5200)%600}px)`;
+  $('flash').style.opacity=t>=CATCH&&t<CATCH+.12?.55*(1-(t-CATCH)/.12):(t>=LAND&&t<LAND+.1?.35*(1-(t-LAND)/.1):0);
+
+  // --- counter ---
+  let v=CNT(camY),lab='';
+  if(t>=CATCH)v=CNT2(keyA);
+  const inf=t>=T.CLOUD&&t<CATCH;
+  const cOp=CLEAN?0:fade(t,2.25,LAND+.02,.14);
+  const C=$('cnt');C.style.opacity=cOp;const pop=t<2.5?.7+.3*eob((t-2.25)/.25):1;
+  if(t>=2.85&&t<4.3)lab='A door'; else if(t>=4.6&&t<6.3)lab='A football pitch, on end'; else if(t>=6.6&&t<8.6)lab='Torre Colpatria';
+  // milestone punch
+  let pk=1;for(const m of[3.2,5.3,7.5,T.CLOUD])if(t>=m&&t<m+.25)pk=1+.1*(1-(t-m)/.25);
+  C.style.transform=`scale(${pop*pk})`;
+  $('num').innerHTML=(inf?'∞':Math.round(v).toLocaleString('en-US')+'<small>m</small>');
+  $('lab').textContent=lab;$('lab').style.display=lab?'block':'none';
+
+  // --- texts ---
+  line('h1',t,0,1.95);line('h2',t,0,1.95,.5);
+  line('nev',t,T.CLOUD+.15,T.KEYIN-.1);
+  line('g1',t,LAND+.2,DIVE-.05);line('g2',t,LAND+.55,DIVE-.05);
+
+  // --- end card ---
+  const E=$('end');E.style.opacity=t>=END-.02?1:0;
+  if(t>=END-.02){const e=t-END;
+    $('endIn').style.transform=`scale(${1+.05*cl(e/3.9)})`;
+    const lg=$('logo');lg.style.opacity=cl(e/.2);lg.style.transform=`scale(${.85+.15*eob(e/.4)})`;
+    line('bb',t,END+.45);
+    $('ul').style.width=(480*eo((e-1.0)/.4))+'px';$('ul').style.opacity=CLEAN?0:1;
+    const kf=(e-1.25)/.55,KE=$('keyE');
+    let y=lerp(-400,1110,cl(kf)*cl(kf));if(kf>1){const s=(kf-1)*.55;y=1110-60*Math.exp(-6*s)*Math.abs(Math.sin(s*9))}
+    KE.style.transform=`translateY(${y}px) rotate(${lerp(18,-6,eo(kf))}deg)`;KE.style.opacity=kf>0?1:0;}
+}
+setTime(0);
+</script></body></html>
