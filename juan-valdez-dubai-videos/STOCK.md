@@ -25,3 +25,13 @@ Sin clip todavía: R2-S3 (la llave real en el posavasos + celular boca abajo), q
 | R1-S3 Grano | gemini_generated_video_8768d907 | 0:00.8–0:04 (la otra toma: 4329b990) |
 | R1-S4 Skyline | gemini_generated_video_7c0a422a | 0:03–0:09.4 a doble velocidad |
 | R3-S5 Mesa de cata | gemini_generated_video_5de1e793 | 0:07.2–0:09.4 (final de la otra toma del skyline) |
+
+# Audio (Mixkit, licencia gratis: https://mixkit.co/license/)
+
+| Reel | Música | Efectos |
+|---|---|---|
+| 1 | Forever in My Heart (797), guitarra acústica | Morning birds (2472), Breeze through the trees (2427), Dry leaves rustling (2430), Liquid bubble (3000, más grave), Urban city ambience at night (2678, filtrado), Select click (1109) |
+| 2 | Smooth Grooves (101): filtrado hasta 0:05 y entra entero en la caída | Restaurant crowd talking (444, filtrado), Smartphone typing (1393), Tick tock clock (1059), Dish placed on wood table (2933), Glasses clink (154), Females laugh (425) |
+| 3 | Lo-Fi 04 (766) desde 0:11 | Message pop alert (2354) ×6, Water pour light stream (1318), Mouth sipping a hot small drink (153) |
+
+La mezcla está en `tools/mix.py` (tiempos y volúmenes) y los WAV en `audio/`.

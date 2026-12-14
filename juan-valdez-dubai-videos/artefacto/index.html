@@ -372,7 +372,7 @@ const frameSVG=(s,marks)=>`<svg viewBox="0 0 180 320" preserveAspectRatio="xMidY
 const legend=Object.values(SRC).map(v=>`<span><i class="${v[1]}"></i>${v[0]}</span>`).join('');
 document.getElementById('reels').innerHTML=R.map((r,ri)=>{const tot=r.shots.reduce((a,s)=>a+s.d,0);return `<section class="band reel" id="${r.id}"><div class="wrap">
 <div class="rtop"><div class="player" data-r="${ri}"><div class="stage"><video src="video/reel-${ri+1}.mp4" poster="video/reel-${ri+1}.jpg" playsinline preload="metadata" aria-label="${r.n} draft video"></video><span class="now">Shot 1 · ${r.shots[0].t}</span><div class="bar"><i></i></div><button class="playbig" aria-label="Play the ${r.n} draft"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></button></div>
-<div class="pctl"><button class="btn solid" data-act="play">Play draft</button><span>${tot} s · draft, no sound yet</span></div></div>
+<div class="pctl"><button class="btn solid" data-act="play">Play draft</button><span>${tot} s · draft with sound</span></div></div>
 <div><p class="kick">${r.n} · storyboard</p><h2>${r.t}</h2><p class="sum">${r.sum}</p><div class="chips">${r.chips.map(c=>`<span>${c}</span>`).join('')}</div>
 <div class="tl"><h3>Timeline</h3><div class="track">${r.shots.map((s,i)=>`<div class="${SRC[s.src][1]}" style="--d:${s.d}" data-i="${i}" role="button" tabindex="0" aria-label="Go to shot ${i+1}">S${i+1} · ${s.d}s<small>${s.size}</small></div>`).join('')}${r.beat?`<span class="beat" style="--at:${(r.beat/tot*100).toFixed(1)}%" title="Beat drop"></span>`:''}</div>
 <div class="aud">${r.shots.map(s=>`<div style="--d:${s.d}">${s.aud.replace(/\[(\w+)\]/g,'<b>$1</b>')}</div>`).join('')}</div>
