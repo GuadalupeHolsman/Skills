@@ -464,10 +464,11 @@ function shake(f,f0,amp,dur=8){const t=f-f0;if(t<0||t>dur)return [0,0,0];const k
 // ---------- captions ----------
 const tx=$('tx');
 const CAPS=[ // [start,end, top px, lines:[[text,class]] ] words pop on the beat-ish cadence
-  {a:2,b:70,y:290,lines:[['7:58 a.m. Just',''],['checking the time.','']]},
+  {a:2,b:70,y:250,lines:[['7:58 a.m. Just',''],['checking the time.','']]},
   {a:103,b:157,y:330,lines:[['just one more','']]},
   {a:159,b:200,y:300,lines:[['ok. LAST one.','']]},
   {a:232,b:302,y:300,lines:[['wait. what was','',],['I doing?','']]},
+  {a:316,b:358,y:300,lines:[['huh?',''],["what's that?",'yel']]},
   {a:360,b:424,y:300,st:2.2,lines:[['Found the bottom.',''],['Scan your loomlock key.','coral']]},
   {a:437,b:533,y:290,lines:[['7:58 a.m. *Actually*',''],['just checking the time.','']]},
 ];
