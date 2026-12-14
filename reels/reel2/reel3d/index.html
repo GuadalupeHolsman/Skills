@@ -101,7 +101,7 @@ const wOf=Y=>.058*dOf(Y)/D0;                          // ribbon width: constant 
 const azOf=Y=>.2+.22*((u=>u*u*(3-2*u))(Math.min(1,Math.log(Y+1)/Math.log(1400))));
 // place a landmark k metres behind the ribbon (along the view axis at its altitude) and s metres to the side
 const place=(Y,k,s)=>{const a=azOf(Y);return[-Math.sin(a)*k+Math.cos(a)*s,-Math.cos(a)*k-Math.sin(a)*s,a]};
-const P_PITCH=place(100,150,46),P_COLP=place(196,60,-42),P_EIFF=place(330,130,78),P_BURJ=place(828,700,-250);
+const P_PITCH=place(100,150,-46),P_COLP=place(196,60,42),P_EIFF=place(330,300,-130),P_BURJ=place(828,1000,330);
 
 /* ---------- renderer ---------- */
 const W=1080,H=1920;
@@ -328,8 +328,8 @@ const roofs=new THREE.Mesh(mergeGeometries(roofG),roofMat);roofs.receiveShadow=t
     const m=new THREE.Mesh(g,gm);m.position.y=y0;m.rotation.y=i*.18;m.castShadow=true;G.add(m)});
   const sm=new THREE.MeshStandardMaterial({color:'#e8eaff',metalness:.8,roughness:.2,emissive:'#858EE5',emissiveIntensity:.25});
   const core=new THREE.Mesh(new THREE.CylinderGeometry(6.5,8.5,60,12),sm);core.position.y=630;G.add(core);
-  const spire=new THREE.Mesh(new THREE.CylinderGeometry(.6,6.5,168,12),sm);spire.position.y=744;G.add(spire);
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(2.2,12,8),new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:6}));tip.position.y=828;G.add(tip);
+  const spire=new THREE.Mesh(new THREE.CylinderGeometry(1.6,6.5,168,12),sm);spire.position.y=744;G.add(spire);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(5,12,8),new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:6}));tip.position.y=828;G.add(tip);
   scene.add(G);}
 
 /* ---------- clouds ---------- */
@@ -440,13 +440,13 @@ window.setTime=function(t){
     const kTop=Y+dOf(Y)*.24;const yk=Math.exp(lerp(Math.log(kTop),Math.log(LANDK),p));
     // camera altitude keeps the key 24% of the crane distance above centre, easing into the close-up
     Y=Math.max(.06,yk-dOf(yk)*.24);d=dOf(Y);
-    const close=ss((u-.85)/.15);d=lerp(d,.27,close);Y=lerp(Y,.085,close);
+    const close=ss((u-.85)/.15);d=lerp(d,.27,close);Y=lerp(Y,.112,close);
     kscale=Math.max(1,dOf(yk)/D0*1.5);kscale=lerp(kscale,1,close);
     kpos=new THREE.Vector3(0,yk,lerp(dOf(yk)*.04,-PD/2-KD/2-.0012,close));
     kRotY=Math.PI;kRotZ=-p*Math.PI*14;                      // reel spin while winding
     kRotZ=lerp(kRotZ,-Math.PI*14+2*Math.PI*Math.round(14),close);
     ribTop=yk;}
-  if(t>=T.LAND){const s=t-T.LAND;Y=.085;d=.27;kscale=1;kpos=new THREE.Vector3(0,LANDK+.006*Math.exp(-9*s)*Math.sin(s*30),-PD/2-KD/2-.0012);kRotY=Math.PI;kRotZ=0;ribTop=0;
+  if(t>=T.LAND){const s=t-T.LAND;Y=.112;d=.27;kscale=1;kpos=new THREE.Vector3(0,LANDK+.006*Math.exp(-9*s)*Math.sin(s*30),-PD/2-KD/2-.0012);kRotY=Math.PI;kRotZ=0;ribTop=0;
     shx=.006*Math.exp(-8*s)*Math.sin(s*57);shy=.005*Math.exp(-8*s)*Math.cos(s*49);
     d=lerp(.27,.235,ss((t-T.LAND)/2.2));}
   // ---- camera ----
@@ -503,7 +503,7 @@ window.setTime=function(t){
   let v=Y;if(t>=T.CATCH)v=Math.max(0,kpos?kpos.y:0);if(t>=T.CATCH&&t<T.LAND)v=Math.max(0,ribTop);
   const inf=t>=T.CLOUD&&t<T.CATCH;
   // snap exactly onto each milestone while it holds
-  for(const m of MS)if(t>=m.t-.03&&t<m.t+.32&&t<T.CATCH)v=lerp(v,m.y,ss(1-Math.abs(t-m.t-.1)/.25));
+  for(const m of MS)if(t<T.CATCH){const k=t<m.t?ss((t-m.t+.12)/.1):1-ss((t-m.t-.24)/.12);if(k>0)v=lerp(v,m.y,k)}
   $('num').innerHTML=inf?'<span class="col inf">∞</span>':odo(Math.round(v));
   let lab='',lt=0;for(const m of MS)if(t>=m.t-.05&&t<m.t+.85){lab=m.lab;lt=t-m.t+.05}
   if(inf){lab='And counting';lt=t-T.CLOUD}
