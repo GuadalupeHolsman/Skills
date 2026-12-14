@@ -99,8 +99,8 @@ function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((y
 
 /* ---------- camera altitude (= the counter), in log space ---------- */
 // real heights: door 2 m · pitch 100 m · Torre Colpatria 196 m · Eiffel Tower 330 m · Burj Khalifa 828 m
-const KT=[0,.55,1.25,T.DOOR,T.DOOR+.55,T.PITCH,T.PITCH+.5,T.COLP,T.COLP+.5,T.EIFF,T.EIFF+.4,T.BURJ,T.BURJ+.35,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
-const KY=[.1,.22,.95,2,2.5,100,112,196,212,330,352,828,870,1250,100000,160000,700000,3500000];
+const KT=[0,T.HOOK-.6,T.HOOK+.2,T.DOOR,T.DOOR+.55,T.PITCH,T.PITCH+.5,T.COLP,T.COLP+.5,T.EIFF,T.EIFF+.4,T.BURJ,T.BURJ+.35,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
+const KY=[.1,.2,.95,2,2.5,100,112,196,212,330,352,828,870,1250,100000,160000,700000,3500000];
 const LY=mono(KT,KY.map(Math.log));
 const camAlt=t=>Math.exp(LY(t));
 const dOf=Y=>.3+Math.pow(Math.max(Y,0),.92);          // crane distance grows with altitude
@@ -480,7 +480,7 @@ const LMK=[];
 
 
 /* ---------- highlight: an x-ray silhouette of the landmark being measured ---------- */
-const GHOST=LMK.map(G=>{const list=[];G.updateMatrixWorld(true);const src=[];G.traverse(o=>{if(o.isMesh)src.push(o)});
+const GHOST=LMK.map((G,gi)=>{const list=[];G.updateMatrixWorld(true);const src=[];G.traverse(o=>{if(o.isMesh&&!(gi===0&&o.position.x<-1))src.push(o)});   // door: only the door, not the window beside it
   for(const o of src){const am=Array.isArray(o.material)?o.material[0]:o.material;const m=new THREE.MeshBasicMaterial({color:'#FDEE21',transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false,side:THREE.DoubleSide,
       alphaMap:am.alphaMap||null,alphaTest:am.alphaMap?.4:0});
     const gm=new THREE.Mesh(o.geometry,m);gm.renderOrder=10;o.parent.add(gm);gm.position.copy(o.position);gm.quaternion.copy(o.quaternion);gm.scale.copy(o.scale);list.push(m)}
@@ -700,7 +700,7 @@ window.setTime=function(t){
   let tilt=t<T.CATCH?cl(vel*.05,0,.22):0;
   const az=azOf(Y);
   let cx=Math.sin(az)*d,cz=Math.cos(az)*d,cy=Y,tx=0,ty=Y+tilt*d,tz=0;
-  if(t<1.4){ty+=d*.12*(1-ss(t/1.4))}
+  if(t<T.HOOK+.2){ty+=d*.12*(1-ss((t-T.HOOK+1.2)/1.4))}
   if(t<T.LAND)ty-=d*lookDn(Y);          // in orbit: look down at the curve of the Earth                           // opening: phone low in frame
   if(t>=T.DIVE){const u=eio((t-T.DIVE)/(T.END-T.DIVE));const scr=new THREE.Vector3(0,PH/2,PD/2);
     cx=lerp(cx,0,u);cy=lerp(cy,scr.y,u);cz=lerp(cz,.012,Math.pow(u,.8));tx=0;ty=lerp(ty,scr.y,u);tz=0;}
@@ -741,7 +741,7 @@ window.setTime=function(t){
   key.visible=!!kpos;if(kpos){key.position.copy(kpos);key.scale.setScalar(kscale);key.rotation.set(kRotX,kRotY,kRotZ)}
   if(window.EIFF_SPARK)EIFF_SPARK.opacity=.9*(Math.sin(t*23)*.25+.75)*cl((Y-150)/80);
   // ---- highlight the landmark being measured (before rendering) ----
-  let hk=0,hi_=-1;MS.forEach((m,i)=>{if(i>=GHOST.length)return;const h=Math.min(1.5,((MS[i+1]?MS[i+1].t:T.CLOUD)-m.t)-.12);
+  let hk=0,hi_=-1;MS.forEach((m,i)=>{if(i>=GHOST.length)return;const h=Math.min(1.2,((MS[i+1]?MS[i+1].t:T.CLOUD)-m.t)-.12);
     const k=CLEAN?0:ss((t-m.t+.2)/.2)*(1-ss((t-m.t-h)/.25));GHOST[i].forEach(g=>g.opacity=.55*k);if(k>hk){hk=k;hi_=i}});
   LMAT.forEach((ms,i)=>{const f=i===hi_?1:1-.55*hk;ms.forEach(([c,e],m)=>{m.color.copy(c).multiplyScalar(f);if(m.emissiveIntensity!==undefined)m.emissiveIntensity=e*f})});
   FMAT.forEach(m=>{m.color.setScalar(1-.42*hk);m.emissiveIntensity=1.15*(1-.55*hk)});roofMat.color.setScalar(1-.42*hk);
@@ -753,7 +753,7 @@ window.setTime=function(t){
   const fx=tx-cx,fz=tz-cz,fl=Math.hypot(fx,fz)||1;
   let py=proj(cam.position.x+fx/fl*5000,cam.position.y,cam.position.z+fz/fl*5000)[1];py=cl(py,720,1240);
   let ml=0,mY=py,mX=540;for(const m of MS){const k=1-Math.abs(t-m.t-.08)/.5;if(k>ml){const[sx,sy,sz]=proj(...m.p);if(sz<1){ml=k;mY=sy;mX=sx}}}
-  const cin=(t-1.6)/.4,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
+  const cin=(t-T.HOOK-.35)/.4,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
   let v=Y;if(t>=T.CATCH)v=Math.max(0,kpos?kpos.y:0);if(t>=T.CATCH&&t<T.LAND)v=Math.max(0,ribTop);
   const inf=t>=T.SPACE+.95&&t<T.CATCH;
   for(const m of MS)if(t<T.CATCH){const k=t<m.t?ss((t-m.t+.12)/.1):1-ss((t-m.t-.24)/.12);if(k>0)v=lerp(v,m.y,k)}
@@ -773,7 +773,7 @@ window.setTime=function(t){
     const top=base-(base-ty_)*ss(hk*1.25);BR.style.opacity=hk;BR.style.left=tx_+'px';BR.style.top=top+'px';BR.style.height=Math.max(0,base-top)+'px';BR.classList.toggle('nob',by_>1890||bz_>=1)}else BR.style.opacity=0;
   if(window.BEACON)BEACON.material.opacity=(Math.sin(t*Math.PI*2*.8)>.2?1:.15)*cl((Y-25)/40);
   // texts
-  line('h1',t,0,1.22);line('h2',t,0,1.22,.07,60/T.BPM);
+  line('h1',t,.1,T.HOOK-.15);line('h2',t,.3,T.HOOK-.15,.07,2*60/T.BPM);
   line('nev',t,T.CLOUD+.12,T.KEYIN-.25);
   line('g1',t,T.LAND+.24,T.DIVE-.12);line('g2',t,T.LAND+.73,T.DIVE-.12);
   // scan rings from the key's scan icon
