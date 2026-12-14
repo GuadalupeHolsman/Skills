@@ -17,9 +17,11 @@ T = json.loads(open(os.path.join(HERE, "reel3d", "timing.js")).read().split("win
 DUR, BEAT = T["DUR"], 60 / T["BPM"]
 
 
-def lib(name, start=0.0, dur=None):
+def lib(name, start=0.0, dur=None, semis=0):
     cmd = ["ffmpeg", "-loglevel", "error", "-ss", str(start), "-i", os.path.join(VIDIQ, name + ".wav")]
     if dur: cmd += ["-t", str(dur)]
+    if semis:   # retune the recorded sound (no synthesis): resample, keep the length
+        r = 2 ** (semis / 12); cmd += ["-af", f"asetrate={SR}*{r:.5f},aresample={SR},atempo={1/r:.5f}"]
     raw = subprocess.run(cmd + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 
@@ -30,12 +32,14 @@ def effects():
     fx.add(lib("boom_impact"), 0.0, -7, max_len=1.6, fade_out=.8)
     fx.add(lib("wh_long_low"), 0.05, -6)
     # 02-06 · the climb: one whoosh into each landmark, a pop when the counter lands on it
-    fx.add(lib("wh_med_high"), T["DOOR"] - 0.45, -9)
-    for k, name in (("PITCH", "wh_long_mid"), ("COLP", "wh_long_low"), ("EIFF", "wh_long_mid"), ("BURJ", "wh_long_low")):
-        fx.add(lib(name), T[k] - 0.95, -5, fade_out=.3)
-    for i, k in enumerate(("DOOR", "PITCH", "COLP", "EIFF", "BURJ")):
-        fx.add(lib("pop" if i % 2 == 0 else "pop2"), T[k] - 0.01, -9)
-    fx.add(lib("ding"), T["BURJ"] + 0.02, -15, fade_out=.4)
+    fx.add(lib("wh_med_high"), T["GROW"] - 0.05, -9)                          # the feed slides out of the screen
+    fx.add(lib("swish"), T["GROW"] + 0.1, -12)
+    for k, name in (("DOOR", "wh_med_mid"), ("PITCH", "wh_long_mid"), ("EIFF", "wh_long_low"), ("WTC", "wh_long_mid"), ("BURJ", "wh_long_low")):
+        fx.add(lib(name), T[k] - 0.95, -7, fade_out=.3)
+    # the mark: each landmark lights up with a ding that climbs a step each time, over a soft pop
+    for i, (k, st) in enumerate((("DOOR", 0), ("PITCH", 2), ("EIFF", 4), ("WTC", 7), ("BURJ", 9))):
+        fx.add(lib("ding", semis=st), T[k] - 0.18, -9, fade_out=.6)
+        fx.add(lib("pop" if i % 2 == 0 else "pop2"), T[k] - 0.01, -11)
     fx.add(lib("chime"), T["CLOUD"] + 0.05, -11, fade_out=.8)
     fx.add(lib("wh_long_low"), T["CLOUD"] - 0.4, -10)
     # 06b · we leave the atmosphere: deep hit on "Edge of space", long airy whoosh into orbit

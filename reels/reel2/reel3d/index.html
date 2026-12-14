@@ -73,12 +73,16 @@ canvas#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
+import { LoopSubdivision } from 'three/addons/subdiv/LoopSubdivision.js';
+import { buildHand } from './hand.js';
 
 const T=window.TIMING, CLEAN=location.search.includes('clean');
 const $=id=>document.getElementById(id);
@@ -98,9 +102,12 @@ function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((y
     return (2*u3-3*u2+1)*ys[i]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*ys[i+1]+(u3-u2)*h*m[i+1]}}
 
 /* ---------- camera altitude (= the counter), in log space ---------- */
-// real heights: door 2 m · pitch 100 m · Torre Colpatria 196 m · Eiffel Tower 330 m · Burj Khalifa 828 m
-const KT=[0,T.HOOK-.6,T.HOOK+.2,T.DOOR,T.DOOR+.55,T.PITCH,T.PITCH+.5,T.COLP,T.COLP+.5,T.EIFF,T.EIFF+.4,T.BURJ,T.BURJ+.35,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
-const KY=[.1,.2,.95,2,2.5,100,112,196,212,330,352,828,870,1250,100000,160000,700000,3500000];
+// real heights: door 2 m · pitch 100 m · Eiffel Tower 330 m · One World Trade Center 541 m · Burj Khalifa 828 m
+// the phone is held at chest height: the world sits HG below it, and the counter reads height above the street
+const HG=1.25;
+const KT=[0,T.GROW,T.GROW+1.1,T.DOOR,T.DOOR+.9,T.PITCH,T.PITCH+.9,T.EIFF,T.EIFF+.9,T.WTC,T.WTC+.9,T.BURJ,T.BURJ+.9,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
+const KY=[.1,.11,.42,2-HG,2.3-HG,100-HG,106-HG,330-HG,345-HG,541-HG,562-HG,828-HG,860-HG,1250,100000,160000,700000,3500000];
+const shown=y=>y+HG*cl(y/.5);                        // world altitude -> metres above the street
 const LY=mono(KT,KY.map(Math.log));
 const camAlt=t=>Math.exp(LY(t));
 const dOf=Y=>.3+Math.pow(Math.max(Y,0),.92);          // crane distance grows with altitude
@@ -109,7 +116,7 @@ const wOf=Y=>.058*dOf(Y)/D0;                          // ribbon width: constant 
 const azOf=Y=>.2+.22*((u=>u*u*(3-2*u))(Math.min(1,Math.log(Y+1)/Math.log(1400))));
 // place a landmark k metres behind the ribbon (along the view axis at its altitude) and s metres to the side
 const place=(Y,k,s)=>{const a=azOf(Y);return[-Math.sin(a)*k+Math.cos(a)*s,-Math.cos(a)*k-Math.sin(a)*s,a]};
-const P_PITCH=place(100,150,-46),P_COLP=place(196,60,42),P_EIFF=place(330,300,-88),P_BURJ=place(828,1000,330);
+const P_PITCH=place(100,150,-46),P_WTC=place(541,340,-125),P_EIFF=place(330,300,-88),P_BURJ=place(828,1000,330);
 
 /* ---------- renderer ---------- */
 const W=1080,H=1920;
@@ -293,7 +300,7 @@ for(let gx=-44;gx<=44;gx++)for(let gz=-56;gz<=24;gz++){
   for(const[ox,oz,L]of lots){const x=bx+ox+(rnd()-.5)*3,z=bz+oz+(rnd()-.5)*3;
     if(Math.abs(x)<26&&z>-30&&z<26)continue;
     if(Math.hypot(x-P_PITCH[0],z-P_PITCH[1])<50)continue;
-    if(Math.hypot(x-P_COLP[0],z-P_COLP[1])<34)continue;
+    if(Math.hypot(x-P_WTC[0],z-P_WTC[1])<52)continue;
     if(Math.hypot(x-P_EIFF[0],z-P_EIFF[1])<110)continue;
     if(Math.hypot(x-P_BURJ[0],z-P_BURJ[1])<90)continue;
     const front=z>0&&Math.abs(x)<z*.9+40,cap=front?Math.max(6,z*.55):1e9;
@@ -405,29 +412,7 @@ const LMK=[];
     const l=new THREE.Mesh(new THREE.BoxGeometry(7,3,1),new THREE.MeshStandardMaterial({color:'#fff',emissive:'#fff6d8',emissiveIntensity:6}));l.position.set(x,104,-1);G.add(l)}
   scene.add(G);LMK.push(G);}
 
-/* ---------- milestone 3: Torre Colpatria (196 m) ---------- */
-{const G=new THREE.Group();G.position.set(P_COLP[0],0,P_COLP[1]);G.rotation.y=P_COLP[2]+.45;
-  const[c,g]=cv(512,1024);seed=21;
-  // dark blue glass, a dense grid of thin white mullions, a few offices still lit
-  for(let r=0;r<48;r++)for(let k=0;k<20;k++){const x=k*25.6,y=r*21.33,l=22+rnd()*10;g.fillStyle=`hsl(${228+rnd()*10},38%,${l}%)`;g.fillRect(x,y,25.6,21.33)}
-  const gr=g.createLinearGradient(0,0,512,1024);gr.addColorStop(0,'rgba(255,214,230,.22)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(160,150,230,.18)');g.fillStyle=gr;g.fillRect(0,0,512,1024);
-  const[e,ge]=cv(512,1024);ge.fillStyle='#000';ge.fillRect(0,0,512,1024);
-  for(let r=0;r<48;r++){const busy=rnd()<.2;for(let k=0;k<20;k++)if(rnd()<(busy?.6:.04)){const col=COOL[(rnd()*4)|0],a=.5+rnd()*.5;ge.globalAlpha=a;ge.fillStyle=col;ge.fillRect(k*25.6+3,r*21.33+3,19.6,15.3);g.globalAlpha=.8*a;g.fillStyle=col;g.fillRect(k*25.6+3,r*21.33+3,19.6,15.3);g.globalAlpha=ge.globalAlpha=1}}
-  g.fillStyle='#c9cce6';for(let k=0;k<=20;k++)g.fillRect(k*25.6-1.5,0,3,1024);g.fillStyle='rgba(201,204,230,.6)';for(let r=0;r<=48;r++)g.fillRect(0,r*21.33-1,512,2);
-  const ft=tex(c),fe=tex(e);const fm=new THREE.MeshStandardMaterial({map:ft,emissiveMap:fe,emissive:'#ffffff',emissiveIntensity:1,roughness:.3,metalness:.35});
-  const sh=new THREE.Mesh(new THREE.BoxGeometry(36,170,26),fm);sh.position.y=85;sh.castShadow=true;G.add(sh);
-  // LED corner strips (the tower is known for its lit facade)
-  const led=new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:3});
-  for(const sx of[-1,1])for(const sz of[-1,1]){const s=new THREE.Mesh(new THREE.BoxGeometry(.8,170,.8),led);s.position.set(sx*18,85,sz*13);G.add(s)}
-  const cr=new THREE.MeshStandardMaterial({color:'#1E2470',roughness:.5,metalness:.3});
-  const c1=new THREE.Mesh(new THREE.BoxGeometry(30,8,21),cr);c1.position.y=174;G.add(c1);
-  const c2=new THREE.Mesh(new THREE.CylinderGeometry(6,14,12,4,1),cr);c2.rotation.y=Math.PI/4;c2.position.y=184;G.add(c2);
-  const ring=new THREE.Mesh(new THREE.BoxGeometry(31,.8,22),new THREE.MeshStandardMaterial({color:'#858EE5',emissive:'#858EE5',emissiveIntensity:3}));ring.position.y=178.3;G.add(ring);
-  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.35,.7,7.5,8),new THREE.MeshStandardMaterial({color:'#EEF0FF',metalness:.6,roughness:.3}));mast.position.y=192.2;G.add(mast);
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:5}));tip.position.y=196;G.add(tip);
-  scene.add(G);LMK.push(G);}
-
-/* ---------- milestone 4: Eiffel Tower (330 m) ---------- */
+/* ---------- milestone 3: Eiffel Tower (330 m) ---------- */
 {const G=new THREE.Group();G.position.set(P_EIFF[0],0,P_EIFF[1]);G.rotation.y=P_EIFF[2]+.3;
   const[c,g]=cv(256,256);g.clearRect(0,0,256,256);g.strokeStyle='#fff';g.lineWidth=14;g.strokeRect(0,0,256,256);g.lineWidth=9;
   g.beginPath();g.moveTo(0,0);g.lineTo(256,256);g.moveTo(256,0);g.lineTo(0,256);g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
@@ -462,6 +447,29 @@ const LMK=[];
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
   const spm=new THREE.PointsMaterial({color:'#fff8d0',size:2.6,sizeAttenuation:true,transparent:true,opacity:.0});
   const pts=new THREE.Points(sg,spm);G.add(pts);window.EIFF_SPARK=spm;
+  scene.add(G);LMK.push(G);}
+
+/* ---------- milestone 4: One World Trade Center (541 m) ---------- */
+{const G=new THREE.Group();G.position.set(P_WTC[0],0,P_WTC[1]);G.rotation.y=P_WTC[2]+.25;
+  const t=FMAT[GLASS].map.clone(),te=FMAT[GLASS].emissiveMap.clone();t.repeat.set(1/24,1/24);te.repeat.set(1/24,1/24);t.needsUpdate=te.needsUpdate=true;
+  const gm=new THREE.MeshStandardMaterial({map:t,emissiveMap:te,emissive:'#ffffff',emissiveIntensity:.55,color:'#cfe0ff',roughness:.16,metalness:.62,side:THREE.DoubleSide});
+  const S=30.5,Y0w=57,Y1w=417,R=30.5;
+  // the chamfered shaft: a square base twisting into a 45-degree square roof, eight tall triangles
+  const B=[[-S,-S],[S,-S],[S,S],[-S,S]],Tc=[[0,-R],[R,0],[0,R],[-R,0]];
+  const P=[],U=[];const tri=(a,b,c)=>{const v=[a,b,c];const e1=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),up=new THREE.Vector3(0,1,0),h=e1.clone().normalize();
+    for(const q of v){P.push(...q);const d=new THREE.Vector3(...q).sub(new THREE.Vector3(...a));U.push(d.dot(h),q[1])}};
+  for(let i=0;i<4;i++){const b0=B[i],b1=B[(i+1)%4],t0=Tc[i],tp=Tc[(i+3)%4];
+    tri([b0[0],Y0w,b0[1]],[t0[0],Y1w,t0[1]],[b1[0],Y0w,b1[1]]);        // upright triangle on each base edge
+    tri([b0[0],Y0w,b0[1]],[tp[0],Y1w,tp[1]],[t0[0],Y1w,t0[1]]);}       // inverted triangle rising from each corner
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));sg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));sg.computeVertexNormals();
+  const shaft=new THREE.Mesh(sg,gm);shaft.castShadow=true;G.add(shaft);
+  const pod=new THREE.Mesh(new THREE.BoxGeometry(2*S,Y0w,2*S),new THREE.MeshStandardMaterial({color:'#b9c0d8',roughness:.35,metalness:.6,map:t}));pod.position.y=Y0w/2;pod.castShadow=true;G.add(pod);
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(R*1.02,R*1.02,6,4,1),new THREE.MeshStandardMaterial({color:'#dfe4f5',metalness:.7,roughness:.25}));roof.position.y=Y1w+3;G.add(roof);
+  const sm=new THREE.MeshStandardMaterial({color:'#eef0ff',metalness:.8,roughness:.2,emissive:'#858EE5',emissiveIntensity:.25});
+  const drum=new THREE.Mesh(new THREE.CylinderGeometry(7,9,12,16),sm);drum.position.y=Y1w+12;G.add(drum);
+  const spire=new THREE.Mesh(new THREE.CylinderGeometry(.7,2.2,118,12),sm);spire.position.y=Y1w+18+59;G.add(spire);
+  for(const y of[440,465,490]){const r=new THREE.Mesh(new THREE.TorusGeometry(3.2,.35,6,24),sm);r.position.y=y;r.rotation.x=Math.PI/2;G.add(r)}
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:6}));tip.position.y=541;G.add(tip);
   scene.add(G);LMK.push(G);}
 
 /* ---------- milestone 5: Burj Khalifa (828 m) ---------- */
@@ -659,8 +667,8 @@ const v3=new THREE.Vector3();
 function proj(x,y,z){v3.set(x,y,z).project(cam);return[(v3.x*.5+.5)*W,(-v3.y*.5+.5)*H,v3.z]}
 
 /* ---------- milestones ---------- */
-const MS=[{t:T.DOOR,y:2,lab:'A door',p:[.45,2,-1.2]},{t:T.PITCH,y:100,lab:'A football pitch, on end',p:[P_PITCH[0],100,P_PITCH[1]]},
-  {t:T.COLP,y:196,lab:'Torre Colpatria',p:[P_COLP[0],196,P_COLP[1]]},{t:T.EIFF,y:330,lab:'Eiffel Tower',p:[P_EIFF[0],330,P_EIFF[1]]},{t:T.BURJ,y:828,lab:'Burj Khalifa',p:[P_BURJ[0],828,P_BURJ[1]]},{t:T.SPACE,y:100000,lab:'Edge of space',p:[0,100000,0]}];
+const MS=[{t:T.DOOR,y:2,lab:'A door',p:[.45,2-HG,-1.2]},{t:T.PITCH,y:100,lab:'A football pitch, on end',p:[P_PITCH[0],100-HG,P_PITCH[1]]},
+  {t:T.EIFF,y:330,lab:'Eiffel Tower',p:[P_EIFF[0],330-HG,P_EIFF[1]]},{t:T.WTC,y:541,lab:'One World Trade Center',p:[P_WTC[0],541-HG,P_WTC[1]]},{t:T.BURJ,y:828,lab:'Burj Khalifa',p:[P_BURJ[0],828-HG,P_BURJ[1]]},{t:T.SPACE,y:100000,lab:'Edge of space',p:[0,100000,0]}];
 
 /* ---------- main ---------- */
 const spKof=Y=>ss((Math.log(Math.max(Y,1))-Math.log(20000))/(Math.log(120000)-Math.log(20000)));
@@ -727,6 +735,7 @@ window.setTime=function(t){
   if(t>=T.LAND)scroll=T.CATCH*6+T.CATCH*T.CATCH*.35-120;
   RIBTEX.offset.y=-scroll/RIBLEN;
   shapeRibbon(t,scroll);
+  if(t<T.CATCH){const u=cl((t-T.GROW)/1.8);ribTop=u<=0?Y0:Math.exp(lerp(Math.log(Y0),Math.log(YMAX),Math.pow(u,2.4)))}
   const iTop=idxAt(ribTop);rib.visible=t<T.LAND;rib.geometry.setDrawRange(0,Math.max(0,iTop-1)*6);
   // the piece above the catch point is cut and flies off
   if(t>=T.CATCH&&t<T.CATCH+.5){const u=(t-T.CATCH)/.5;ribCut.visible=true;ribCut.geometry=ribG;
@@ -737,7 +746,7 @@ window.setTime=function(t){
     const i0=idxAt(rY[idxAt(keyAlt(Y))]);g2.setDrawRange(i0*6,(RN-1-i0)*6);ribCut.geometry=g2;}
   // ---- phone screen / keys ----
   drawScreen(t,scroll);
-  key0.visible=t<T.KEYIN;
+  key0.visible=false;
   key.visible=!!kpos;if(kpos){key.position.copy(kpos);key.scale.setScalar(kscale);key.rotation.set(kRotX,kRotY,kRotZ)}
   if(window.EIFF_SPARK)EIFF_SPARK.opacity=.9*(Math.sin(t*23)*.25+.75)*cl((Y-150)/80);
   // ---- highlight the landmark being measured (before rendering) ----
@@ -753,8 +762,8 @@ window.setTime=function(t){
   const fx=tx-cx,fz=tz-cz,fl=Math.hypot(fx,fz)||1;
   let py=proj(cam.position.x+fx/fl*5000,cam.position.y,cam.position.z+fz/fl*5000)[1];py=cl(py,720,1240);
   let ml=0,mY=py,mX=540;for(const m of MS){const k=1-Math.abs(t-m.t-.08)/.5;if(k>ml){const[sx,sy,sz]=proj(...m.p);if(sz<1){ml=k;mY=sy;mX=sx}}}
-  const cin=(t-T.HOOK-.35)/.4,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
-  let v=Y;if(t>=T.CATCH)v=Math.max(0,kpos?kpos.y:0);if(t>=T.CATCH&&t<T.LAND)v=Math.max(0,ribTop);
+  const cin=(t-T.GROW-.9)/.4,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
+  let v=shown(Y);if(t>=T.CATCH)v=shown(Math.max(0,kpos?kpos.y:0));if(t>=T.CATCH&&t<T.LAND)v=shown(Math.max(0,ribTop));
   const inf=t>=T.SPACE+.95&&t<T.CATCH;
   for(const m of MS)if(t<T.CATCH){const k=t<m.t?ss((t-m.t+.12)/.1):1-ss((t-m.t-.24)/.12);if(k>0)v=lerp(v,m.y,k)}
   drawTape(v,py,cOp*ex(cin*1.2),inf?(t-T.SPACE-.95):-1,t);
@@ -812,7 +821,21 @@ const KF=tex(kf),KB=tex(kb);
 key0=keyMesh(KF,KB);key0.position.set(.072,.027,.03);key0.rotation.set(-.3,-.18,.05);scene.add(key0); // leaning on the phone, Jog face out
 key0.traverse(o=>{if(o.isMesh)o.castShadow=true});
 key=keyMesh(KF,KB);scene.add(key);
+// ---- the hand holding the phone (WebXR generic hand, MIT), with a forearm in a sleeve ----
+{const gl=await new GLTFLoader().loadAsync('models/hand_right.glb');
+  const HP={f:[-1,.25,0],n:[0,0,1],k:[.003,.045,-.0145],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.3,0,0],[0,0,0],[0,0,0]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#b9785a'};
+  const hand=buildHand(THREE,gl,HP,skClone);hand.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});phone.add(hand);
+  const bw=hand.userData.bones,wr=bw.wrist.clone(),kn=bw['middle-finger-phalanx-proximal'].clone();
+  const dir=wr.clone().sub(kn).normalize().add(new THREE.Vector3(.15,-.55,-.45)).normalize();
+  const arm=(r0,r1,len,mat,off)=>{const g=new THREE.CylinderGeometry(r1,r0,len,40,8,false);g.translate(0,len/2,0);const m=new THREE.Mesh(g,mat);
+    m.position.copy(wr).addScaledVector(dir,off);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);m.castShadow=true;phone.add(m);return m};
+  const skinM=hand.children[0].material;
+  arm(.024,.03,.12,skinM,-.012);                                                   // forearm
+  const knit=new THREE.MeshStandardMaterial({color:'#2b2f63',roughness:.95});
+  const sl=arm(.036,.042,.5,knit,.07);                                             // sleeve
+  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.036,.007,12,40),knit);cuff.position.copy(wr).addScaledVector(dir,.072);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);phone.add(cuff);}
 const KEEP=new Set([EARTH,STARS,sky,rib,ribCut,phone,key,key0,sun,sun.target,hemi,fill,...CLOUDS,window.SEA]);
+for(const o of scene.children)if(!KEEP.has(o)&&o!==sun.target)o.position.y-=HG;     // the street is HG below the hand
 const LOWS=scene.children.filter(o=>!KEEP.has(o)&&!o.isLight);window.LOWS=LOWS;
 setTime(0);
 window.READY=true;

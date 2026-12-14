@@ -97,6 +97,9 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 ## Imagen de stock (Reel 2)
 - Cielo del atardecer: foto de **Atsadawut Chaiseeha** en Unsplash ([Mv3mEpWDhSM](https://unsplash.com/photos/pink-and-purple-clouds-in-sky-Mv3mEpWDhSM)), licencia Unsplash (uso comercial permitido, sin obligación de crédito). Recortada y usada como fondo del cielo en `reel2/reel3d/sky.jpg`.
 - La Tierra vista desde el espacio: **NASA Blue Marble** (dominio público), copia de 4096×2048 del ejemplo de `three-globe` (jsDelivr), en `reel2/reel3d/earth.jpg`. Las nubes sobre el planeta son procedurales.
+- Mano que sostiene el teléfono: modelo "generic-hand" de WebXR Input Profiles (Amazon, licencia MIT), en `reel2/reel3d/models/hand_right.glb`. Se posa y se suaviza en `reel2/reel3d/hand.js` con three-subdivide (Stephens Nunnally, licencia MIT, en `vendor/addons/subdiv/`). El antebrazo y la manga son geometría propia.
+- One World Trade Center: modelo propio y simplificado (541 m hasta la punta de la antena).
+- Marca de cada edificio: `ding` de vidIQ, re-afinado un paso más arriba en cada objeto (0, +2, +4, +7 y +9 semitonos), sobre un `pop` suave.
 - Fotos del feed (`reel2/reel3d/feed/p1–p8.jpg`, recortadas a 600×600), todas de Unsplash con licencia Unsplash. Ninguna lleva logos de apps reales:
   - p1 perro pinscher: **Amie Barron** (hz_BchTSLX8)
   - p2 recital: **Austin Neill** (kKlVSrFbjYY)
