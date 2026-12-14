@@ -38,16 +38,16 @@ const TOTAL=537, BEAT=FPS*60/124, DROP=360;
 // The voice (0.86-5.38 s) plays over a freeze of the disaster; on "situation" the tape rewinds
 // to 7:58 and the story replays on the music (126.6 BPM, first beat 5.5635 s), hard cuts on beats.
 const MEME=new URLSearchParams(location.search).get('cut')==='meme';
-const MEME_TOTAL=448, MB0=166.9, MBP=14.217, KB=k=>MB0+MBP*k;
+const MEME_TOTAL=558, MB0=166.9, MBP=14.217, KB=k=>MB0+MBP*k;
 const FREEZE=250, FRZ_O=11, RW_O=152;
 const MSEG=[ // [out0,out1,src0,src1]
   [0,FRZ_O,238,FREEZE],[FRZ_O,RW_O,FREEZE,FREEZE],[RW_O,KB(0),FREEZE,8],
-  [KB(0),KB(1),8,26],[KB(1),KB(3),26,62],            // phone wakes, Locky lands on beat 1
-  [KB(3),KB(5),70,98],                                // pulled into the screen
-  [KB(5),272,99,155],                                 // the feed: "just one more"
-  [272,KB(8),200,208],[KB(8),KB(11),208,290],         // notification hit on the kick, dizzy, 9:14
-  [KB(11),KB(13),318,360],[KB(13),KB(16),360,404],    // the key rises, lands on the kick, scan
-  [KB(16),KB(17),433,455],[KB(17),MEME_TOTAL,455,500]];// actually just checking the time + logo
+  [KB(0),KB(1),8,26],[KB(1),KB(4),26,66],             // phone wakes, Locky lands on beat 1, the ping
+  [KB(4),KB(6),70,98],                                // pulled into the screen
+  [KB(6),KB(11.5),99,196],                            // the feed: "just one more", "ok. LAST one." (clock pill runs)
+  [KB(11.5),KB(12),200,208],[KB(12),KB(16),208,290],  // notification hit on the beat, dizzy, 9:14
+  [KB(16),KB(21),302,360],[KB(21),KB(24),360,404],    // the key rises, lands on the kick, scan
+  [KB(24),MEME_TOTAL,433,512]];                       // actually just checking the time (7:59, +1 min) + logo
 function memeSrc(o){for(const [o0,o1,s0,s1] of MSEG)if(o<o1){const u=(o-o0)/(o1-o0);
     if(o0===RW_O){const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return s0+(s1-s0)*e;}return s0+(s1-s0)*u;}return 500;}
 let _O=-1; // current output frame in meme mode
@@ -370,6 +370,7 @@ ov.innerHTML=`<defs>
     <feFlood flood-color="${LOOK==='lav'?'#3a3f8f':'#02031a'}" flood-opacity="${LK==='none'?0:(LOOK==='lav'?.45:.7)}"/><feComposite in2="so" operator="in" result="sh"/>
     <feMerge><feMergeNode in="sh"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
+  <radialGradient id="doomV" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#3a0618" stop-opacity="0"/><stop offset="1" stop-color="#3a0618" stop-opacity=".55"/></radialGradient>
   <filter id="cblur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
   <radialGradient id="spot"><stop offset="0" stop-color="${LOOK==='lav'?'#ffffff':'#8a90cc'}" stop-opacity="${LOOK==='lav'?.8:.34}"/><stop offset=".55" stop-color="${LOOK==='lav'?'#ffffff':'#6a74f0'}" stop-opacity="${LOOK==='lav'?.3:.14}"/><stop offset="1" stop-color="#6a74f0" stop-opacity="0"/></radialGradient></defs><g id="fxB"></g><g id="Lwrap" filter="url(#lsep)">${LOCKY}</g><g id="fxF"></g>`;
 const $=id=>document.getElementById(id);
@@ -483,7 +484,22 @@ function drawMemeCaps(o,f){
       <path d="M395,905 L440,965 L492,915" opacity="${cl(ar*3-2)}"/></g></svg>`;}
   // keep the 9:14 tag on the clock: it is the punchline of the freeze
   {const [cx,cy]=w2px(clock.position);h+=`<div class="cap yel" style="top:${cy+clockR_px()+6}px;left:${cx-200}px;width:400px;font-size:96px">9:14</div>`;}
-  tx.innerHTML=h;
+  h+=timePill(f);tx.innerHTML=h;
+}
+function timePill(f){
+  let mins,good=false,a=0;
+  if(f>=99&&f<300){mins=4+72*Math.pow(cl((f-99)/(246-99)),1.6);a=cl((f-99)/6)*(1-cl((f-294)/6));}
+  else if(f>=440&&f<=TOTAL){mins=1;good=true;a=cl((f-440)/6);}
+  if(!a)return '';
+  mins=Math.round(mins);const t=7*60+58+mins,hh=Math.floor(t/60),mm=String(t%60).padStart(2,'0');
+  const late=good?0:cl((mins-15)/50),col=good?'#FDEE21':`rgb(${Math.round(255-(255-249)*late)},${Math.round(255-(255-106)*late)},${Math.round(255-(255-120)*late)})`;
+  const el=good?'+1 min':(mins<60?`+${mins} min`:`+1 h ${mins-60} min`);
+  const pulse=!good&&mins>=76?1+0.06*Math.sin(f*0.5):1;
+  return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1360}px;display:flex;justify-content:center;opacity:${a}">
+    <div style="display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;background:#161a4dE6;border:6px solid ${col};transform:scale(${pulse})">
+      <svg width="58" height="58" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="${col}" stroke-width="6"/><path d="M30,16 V30 L40,36" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/></svg>
+      <span style="font-size:70px;color:${col};-webkit-text-stroke:0">${hh}:${mm}</span>
+      <span style="font-size:42px;font-weight:700;color:${good?'#FDEE21':'#ffffffcc'};-webkit-text-stroke:0">${el}</span></div></div>`;
 }
 function drawCaps(f){
   let h='';
@@ -502,7 +518,7 @@ function drawCaps(f){
   if(f>=466&&f<533){const u=cl((f-466)/8),u2=cl((f-476)/8);const out=f>525?cl((533-f)/8):1;
     h+=`<img src="../handoff_reel4/ref/brand/logo_white.png" style="position:absolute;left:${540-170}px;top:1455px;width:340px;opacity:${u*out};transform:scale(${lerp(.7,1,spring(u,1.4,6))})">`;
     h+=`<div class="cap" style="top:1585px;font-size:40px;font-weight:700;-webkit-text-stroke:10px ${INK};opacity:${u2*out}"><span class="yel">Build a better day.</span></div>`;}
-  tx.innerHTML=h;
+  h+=timePill(f);tx.innerHTML=h;
 }
 let _clockR=0;function clockR_px(){return _clockR;}
 
@@ -789,6 +805,8 @@ function render(f,mode='full'){
   // contact shadow where Locky stands on something (phone, key)
   if((shot<=2||shot===9||shot===11)&&pose.pivot!=='center'&&(pose.opacity??1)>0.02){const ss=(pose.s??1)*BASE_S*(pose.sx??1);const [,gy]=shot===9?[0,pose.y]:lockyFeetOnPhone();const lift=cl((gy-pose.y)/400);if(lift>=1){}else
     spot+=`<ellipse cx="${pose.x+4}" cy="${gy+6}" rx="${250*ss*(1-0.5*lift)}" ry="${34*ss*(1-0.5*lift)}" fill="#02031a" opacity="${.55*(1-lift)}" filter="url(#cblur)"/>`;}
+  {const sh=shotOf(f)[0];let d=0;if(sh>=4&&sh<=7)d=Math.pow(cl((f-99)/(262-99)),1.3);if(sh===8)d=1-eIO(seg(f,302,330));
+   if(d>0)spot+=`<rect width="1080" height="1920" fill="#F96A78" opacity="${0.17*d}"/><rect width="1080" height="1920" fill="url(#doomV)" opacity="${d}"/>`;}
   fxB.innerHTML=spot+fb;fxF.innerHTML=ff;
   stageFX(stg);
   if(MEME&&_O>=0&&_O<KB(0)){ // freeze: slow push on Locky, colour drains; rewind: tape wobble
