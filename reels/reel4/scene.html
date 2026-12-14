@@ -283,18 +283,13 @@ function paintCards(f){for(const c of cardCan){if(c.d[0]==='video')drawPost(c,c.
 function buildCards(){for(const c of cardCan){if(c.d[0]==='notifs')drawNotifs(c);else drawPost(c,c.d,0);}}
 const cards=[];const cardG=new THREE.Group();scene.add(cardG);
 const CARD_GLASS=new THREE.MeshBasicMaterial({color:0x1c1f3f,fog:true}); // solid card body (glass is kept for phone UI only)
-for(let i=0;i<70;i++){
-  const z=-34+rnd()*30; // depth
-  const sc=0.9+rnd()*0.9;
+// one ordered feed column, like the real app: cards stacked top to bottom, scrolling up in thumb flicks
+const COL_W=740,COL_SC=COL_W*PX/1.6,COL_GAP=34,COL_PITCH=COL_W*1.25+COL_GAP,NC=6;
+for(let i=0;i<NC;i++){const sc=COL_SC;
   const m=new THREE.Group();
   const slab=new THREE.Mesh(new RoundedBoxGeometry(1.6*sc,2.0*sc,0.16*sc,5,0.08*sc+0.0001),CARD_GLASS);m.add(slab);
-  const ui=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,2.0*sc),new THREE.MeshBasicMaterial({map:cardTexs[i%cardTexs.length],transparent:true,toneMapped:false,fog:true,depthWrite:false}));ui.position.z=0.082*sc;m.add(ui);m.userData.ui=ui;
-  // keep cards out of the central column near the camera
-  let x=(rnd()*2-1);const spread=(20-z)*Math.tan(15*Math.PI/180)*W/H*1.15;
-  x=x*spread; if(z>-6&&Math.abs(x)<1.4)x=Math.sign(x||1)*(1.4+rnd());
-  Object.assign(m.userData,{x,z,y0:rnd()*60,rz:(rnd()-.5)*0.5,ry:(rnd()-.5)*0.7,sp:0.9+rnd()*0.3});
-  cards.push(m);cardG.add(m);
-}
+  const ui=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,2.0*sc),new THREE.MeshBasicMaterial({map:cardTexs[i],transparent:true,toneMapped:false,fog:true,depthWrite:false}));ui.position.z=0.082*sc;m.add(ui);m.userData.ui=ui;
+  Object.assign(m.userData,{i,z:0});cards.push(m);cardG.add(m);}
 const streaks=[];
 scene.fog=new THREE.Fog(LS.fog,22,52);
 
@@ -304,14 +299,17 @@ function fallDist(f){ // integrated speed: fast in 04-07, slowing in 08, stop in
 const _sp={};
 function speed(i){if(i<99)return 0;if(i<302)return 0.55; if(i<360)return lerp(0.55,0.12,eOut(seg(i,302,360))); return Math.max(0,0.12*(1-seg(i,360,375)));}
 let fallCache=[0];for(let i=1;i<=TOTAL;i++)fallCache[i]=fallCache[i-1]+speed(i-1);
+function scrollCards(f){if(f<99)return 0;
+  const g=t=>{const n=Math.floor(t/BEAT),u=(t-n*BEAT)/BEAT;let S=0;for(let k=0;k<n;k++)S+=1+1.6*cl(k/11);return S+(1+1.6*cl(n/11))*eOut(cl(u*1.7));};
+  if(f<302)return g(f-99);return g(302-99)+0.9*eOut(seg(f,302,345));}
+function colY(i,f){ // screen y (px) of card i's centre; cyc counts how often it wrapped (new post each time)
+  const S=scrollCards(f),span=NC*COL_PITCH,y0=(i-S)*COL_PITCH;const yr=((y0%span)+span)%span;return {y:yr-COL_PITCH*1.4+H/2,cyc:Math.round((yr-y0)/span)};}
 
 function layoutCards(f,alpha){
-  const ff_=Math.min(f,TOTAL),i0=Math.floor(ff_),D=lerp(fallCache[i0],fallCache[Math.min(i0+1,TOTAL)]??fallCache[i0],ff_-i0); // fractional frames (meme cut)
-  for(const m of cards){const u=m.userData;const span=40;
-    let y=((u.y0+D*u.sp*(1+(u.z+34)/40))%span)-span/2;
-    m.position.set(u.x,y,u.z);m.rotation.set(0,u.ry,u.rz);m.userData.ui.material.opacity=alpha;m.visible=alpha>0.02;}
-  for(const m of streaks){const u=m.userData;const span=30;m.position.set(u.x,((u.y0+D*u.sp*1.6)%span)-span/2,u.z);
-    m.material.opacity=0.28*alpha*cl(speed(f)/0.3);}
+  for(const m of cards){const u=m.userData;const {y,cyc}=colY(u.i,f);const p=px2w(540,y);
+    m.position.set(p.x,p.y,0);m.rotation.set(0,0,0);
+    const ti=((u.i+NC*cyc)%cardTexs.length+cardTexs.length)%cardTexs.length;if(u.ui.material.map!==cardTexs[ti]){u.ui.material.map=cardTexs[ti];u.ui.material.needsUpdate=true;}
+    u.ui.material.opacity=alpha;m.visible=alpha>0.02&&y>-700&&y<H+700;}
 }
 
 // ---------- Locky (2D, official art) ----------
@@ -533,9 +531,7 @@ let _clockR=0;function clockR_px(){return _clockR;}
 
 // ---------- distraction: Locky looks at the posts falling past him ----------
 const clS=v=>Math.max(-1,Math.min(1,v));
-function cardScreen(m,f){const u=m.userData;const ff_=Math.min(f,TOTAL),i0=Math.floor(ff_),D=lerp(fallCache[i0],fallCache[Math.min(i0+1,TOTAL)],ff_-i0);const span=40;
-  const y=((u.y0+D*u.sp*(1+(u.z+34)/40))%span)-span/2;const k=20/(20-u.z);
-  return [W/2+u.x*k/PX,H/2-y*k/PX];}
+function cardScreen(m,f){return [540,colY(m.userData.i,f).y];}
 const GAZE_SLOT=13; // eyes hop to a new post every ~13 frames (a saccade), and track it while it slides up
 function pickCard(fs,lx,ly){let best=null,bd=1e9;
   for(const m of cards){if(m.userData.z<-16)continue;const [sx,sy]=cardScreen(m,fs);
@@ -657,7 +653,7 @@ function shotLogic(f){
      pose.x+=clS((ts[0]-lx)/420)*40*eIO(seg(l,24,50));}
     if(window.COVER){pose.mouth='o';pose.eyeK=1.1;pose.mouthK=1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;pose.eyeDx=0;pose.eyeDy=0;pose.faceDx=0;pose.turn=0;}
     // a plain wall clock drifts past in the tunnel: 8:05, nothing else
-    clock.visible=true;const ct=seg(l,8,52);const p=px2w(990,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.78);
+    clock.visible=false;const ct=seg(l,8,52);const p=px2w(990,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.78);
     clock.rotation.z=0;setClock(8,5);
   }
   if(shot===5){
@@ -817,9 +813,13 @@ function render(f,mode='full'){
     spot+=`<ellipse cx="${pose.x+4}" cy="${gy+6}" rx="${250*ss*(1-0.5*lift)}" ry="${34*ss*(1-0.5*lift)}" fill="#02031a" opacity="${.55*(1-lift)}" filter="url(#cblur)"/>`;}
   {const sh=shotOf(f)[0];let d=0;if(sh>=4&&sh<=7)d=Math.pow(cl((f-99)/(262-99)),1.3);if(sh===8)d=1-eIO(seg(f,302,330));
    if(d>0)spot+=`<rect width="1080" height="1920" fill="#F96A78" opacity="${0.17*d}"/><rect width="1080" height="1920" fill="url(#doomV)" opacity="${d}"/>`;}
+  {const sh=shotOf(f)[0];let k=0;if(sh>=4&&sh<=7)k=1;if(sh===8)k=1-eIO(seg(l,40,56));if(sh===4)k*=eIO(seg(l,0,8));
+   if(k>0)spot=`<defs><linearGradient id="scT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2c" stop-opacity=".93"/><stop offset=".62" stop-color="#0b0d2c" stop-opacity=".82"/><stop offset="1" stop-color="#0b0d2c" stop-opacity="0"/></linearGradient>
+   <linearGradient id="scB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2c" stop-opacity="0"/><stop offset="1" stop-color="#0b0d2c" stop-opacity=".75"/></linearGradient></defs>
+   <rect width="1080" height="660" fill="url(#scT)" opacity="${k}"/><rect y="1300" width="1080" height="620" fill="url(#scB)" opacity="${k}"/>`+spot;}
   fxB.innerHTML=spot+fb;fxF.innerHTML=ff;
   {const sh=shotOf(f)[0];let k=0;if(sh>=4&&sh<=7)k=sh===4?eIO(seg(l,0,12)):1;if(sh===8)k=1-eIO(seg(l,18,40));
-   glc.style.filter=k>0?`blur(${(3.2*k).toFixed(2)}px) brightness(${(1-0.24*k).toFixed(3)}) saturate(${(1-0.22*k).toFixed(3)})`:'';}
+   glc.style.filter=k>0?`blur(${(1.6*k).toFixed(2)}px) brightness(${(1-0.26*k).toFixed(3)}) saturate(${(1-0.15*k).toFixed(3)})`:'';}
   window._pose={x:pose.x,y:pose.y,s:pose.s??1,rot:pose.rot||0,aL:pose.armL||0,aR:pose.armR||0,op:pose.opacity??1,shot,l};
   stageFX(stg);
   if(MEME&&_O>=0&&_O<KB(0)){ // freeze: slow push on Locky, colour drains; rewind: tape wobble
