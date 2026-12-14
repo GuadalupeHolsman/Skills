@@ -56,21 +56,39 @@ def effects():
     fx.add(lib("bounce"), T["LAND"] + 0.02, -12)
     fx.add(load(SFX(772)), T["LAND"] + 0.08, -10, max_len=1.0, fade_out=.5)
     fx.add(load(SFX(2344)), T["LAND"] + 0.15, -7, max_len=2.2, fade_out=.8)
-    fx.add(lib("pop"), T["LAND"] + 0.22, -13)
-    fx.add(lib("pop2"), T["LAND"] + 0.60, -13)
+    fx.add(lib("pop"), T["LAND"] + 0.24, -13)
+    fx.add(lib("pop2"), T["LAND"] + 0.73, -13)
     # 10 · dive into the screen
     fx.add(load(SFX(1490)), T["DIVE"] - 0.15, -6, max_len=1.2, fade_out=.3)
     # 11 · close: sparkle, the line, the key lands
     fx.add(load(SFX(2633)), T["END"] + 0.05, -10, max_len=2.6, fade_out=.8)
-    fx.add(lib("pop"), T["END"] + 0.38, -13)
-    fx.add(lib("boom_tail"), T["END"] + 1.79, -12, max_len=.8, fade_out=.4)
-    fx.add(lib("ding"), T["END"] + 1.83, -14, fade_out=.5)
+    fx.add(lib("pop"), T["END"] + 0.48, -13)
+    fx.add(lib("swish"), T["END"] + 0.80, -14)
+    fx.add(lib("boom_tail"), T["END"] + 1.44, -12, max_len=.8, fade_out=.4)
+    fx.add(lib("ding"), T["END"] + 1.47, -14, fade_out=.5)
     return fx
+
+
+def drop_window(url):
+    """Start (on a beat onset) that puts the track's quietest bars under the break (KEYIN-CATCH) and its
+    strongest entry on the catch, so the musical drop lands on the key catching the ribbon."""
+    y = load(url).mean(axis=1); hop = 512; fps = SR / hop; n = len(y) // hop
+    e = np.sqrt(np.add.reduceat(y[: n * hop] ** 2, np.arange(0, n * hop, hop)) / hop)
+    on = np.r_[0, np.maximum(0, np.diff(e))]
+    seg = lambda a, b: e[int(a * fps):int(b * fps)].mean()
+    best, bs = -1e9, 0.0
+    for k in range(int(2 * fps), n - int((DUR + 1) * fps), 2):
+        if on[k] < np.percentile(on, 90): continue          # only start on a clear onset (beat)
+        t0 = k / fps
+        sc = seg(t0 + T["CATCH"], t0 + T["CATCH"] + 4 * BEAT) - seg(t0 + T["KEYIN"], t0 + T["CATCH"]) + 0.3 * seg(t0, t0 + DUR)
+        if sc > best: best, bs = sc, t0
+    print("music window start", round(bs, 2))
+    return bs
 
 
 def music(mid):
     url = MUSIC(mid); dur = DUR + 0.5
-    s = best_window(url, dur)
+    s = drop_window(url)
     m = Mix(DUR); m.add(load(url, s, dur), 0, -4)
     m.y[: int(0.06 * SR)] *= np.linspace(0, 1, int(0.06 * SR))[:, None]
     m.duck(T["KEYIN"] - 0.1, T["CATCH"] - 0.05, -13, 0.25)    # break: toms carry it
@@ -89,7 +107,7 @@ def write(m, path):
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
-    mus = music(int(sys.argv[2]) if len(sys.argv) > 2 else 130)
+    mus = music(int(sys.argv[2]) if len(sys.argv) > 2 else 623)   # 623 is a true 124 BPM track (130 measured ~122 BPM and drifted)
     fx = effects()
     full = Mix(DUR); full.y = mus.y + fx.y
     write(full, os.path.join(out, "mix.m4a")); write(fx, os.path.join(out, "sfx.m4a"))

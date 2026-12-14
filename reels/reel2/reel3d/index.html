@@ -26,37 +26,38 @@ canvas#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
 #num .cm{width:.3em}
 #num .u{font-size:60px;line-height:60px;margin:0 0 12px 12px;color:#A9AFF2}
 #num .inf{font-size:150px;line-height:118px;width:auto}
-#lab{display:inline-block;margin-top:12px;padding:8px 18px 9px;border-radius:16px;background:#F96A78;color:#fff;font-weight:700;font-size:32px;white-space:nowrap;transform-origin:0 50%}
+#lab{display:inline-block;margin-top:12px;padding:8px 18px 9px;border-radius:16px;background:#F96A78;color:#141a55;font-weight:800;font-size:32px;white-space:nowrap;transform-origin:0 50%}
 /* milestone line */
 #mline{position:absolute;left:0;width:1080px;height:0;border-top:7px dashed #F96A78;filter:drop-shadow(0 0 8px rgba(249,106,120,.7))}
 #mdot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#F96A78;box-shadow:0 0 0 8px rgba(249,106,120,.3),0 0 30px #F96A78}
 #rings{position:absolute;left:0;top:0}
 #rings i{position:absolute;border-radius:50%;border:9px solid #F96A78;box-shadow:0 0 26px rgba(249,106,120,.65),inset 0 0 18px rgba(249,106,120,.4)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
+#scrim{position:absolute;left:0;right:0;top:0;height:820px;background:linear-gradient(rgba(12,15,60,.55),rgba(12,15,60,.25) 55%,transparent)}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 75% 60% at 50% 48%,transparent 60%,rgba(8,10,45,.42))}
 /* end card */
 #end{position:absolute;inset:0;opacity:0;overflow:hidden;background:radial-gradient(ellipse 80% 55% at 50% 48%,#3d4ad0 0%,#303BB1 55%,#252e96 100%)}
 #endIn{position:absolute;inset:0;transform-origin:540px 960px}
-#logo{position:absolute;left:220px;top:560px;width:640px}
-#ul{position:absolute;left:290px;top:902px;height:12px;border-radius:6px;background:#F96A78}
-#kstage{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:1600px;perspective-origin:540px 1150px}
-#keyE{position:absolute;left:325px;top:1040px;width:430px;height:271px;border-radius:30px;background:url(key_front.png) center/cover;box-shadow:0 0 0 7px #A9AFF2,0 0 0 10px rgba(30,36,112,.8),0 0 60px 12px rgba(169,175,242,.45);transform-origin:50% 50%}
-#kshadow{position:absolute;left:340px;top:1335px;width:400px;height:46px;border-radius:50%;background:rgba(10,12,60,.55);filter:blur(16px)}
+#logo{position:absolute;left:220px;top:520px;width:640px}
+#ul{position:absolute;left:290px;top:862px;height:12px;border-radius:6px;background:#F96A78}
+#kstage{position:absolute;left:0;top:0;width:1080px;height:1920px;perspective:1600px;perspective-origin:540px 1090px}
+#keyE{position:absolute;left:325px;top:955px;width:430px;height:271px;border-radius:30px;background:url(key_front.png) center/cover;box-shadow:0 0 0 7px #A9AFF2,0 0 0 10px rgba(30,36,112,.8),0 0 60px 12px rgba(169,175,242,.45);transform-origin:50% 50%}
+#kshadow{position:absolute;left:340px;top:1250px;width:400px;height:46px;border-radius:50%;background:rgba(10,12,60,.55);filter:blur(16px)}
 .spk{position:absolute;width:16px;height:16px;margin:-8px;background:#FDEE21;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 </style></head><body>
 <canvas id="gl" width="1080" height="1920"></canvas>
-<div id="vig"></div>
+<div id="vig"></div><div id="scrim"></div>
 <div id="mline"></div><div id="mdot"></div>
 <div id="rings"></div>
 <div class="ov" id="cnt"><div id="num"></div><div id="lab"></div></div>
 <div class="line hook" id="h1" style="top:300px">How long is</div>
 <div class="line hook" id="h2" style="top:424px">your <span class="y">feed?</span></div>
-<div class="line mid" id="nev" style="top:1180px;color:#1E2470;text-shadow:0 0 22px rgba(255,255,255,.95),0 0 50px rgba(255,255,255,.7)">And it never ends.</div>
+<div class="line mid" id="nev" style="top:1090px;color:#1E2470;text-shadow:0 0 22px rgba(255,255,255,.95),0 0 50px rgba(255,255,255,.7)">And it never ends.</div>
 <div class="line mid" id="g1" style="top:300px">Give it an end.</div>
 <div class="line sub" id="g2" style="top:408px">Scan your loomlock key.</div>
 <div id="end"><div id="endIn">
   <img id="logo" src="logo_white.png">
-  <div class="line mid" id="bb" style="top:796px;font-size:78px">Build a better day.</div>
+  <div class="line mid" id="bb" style="top:756px;font-size:78px">Build a better day.</div>
   <div id="ul"></div>
   <div id="kshadow"></div>
   <div id="kstage"><div id="keyE"></div></div>
@@ -71,6 +72,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const T=window.TIMING, CLEAN=location.search.includes('clean');
 const $=id=>document.getElementById(id);
@@ -91,8 +93,8 @@ function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((y
 
 /* ---------- camera altitude (= the counter), in log space ---------- */
 // real heights: door 2 m · pitch 100 m · Torre Colpatria 196 m · Eiffel Tower 330 m · Burj Khalifa 828 m
-const KT=[0,1.2,2.0,T.DOOR,3.05,T.PITCH,4.45,T.COLP,5.9,T.EIFF,7.35,T.BURJ,8.8,T.CLOUD,T.KEYIN,T.CATCH];
-const KY=[.1,.3,1.15,2,2.55,100,113,196,214,330,362,828,905,1250,1318,1340];
+const KT=[0,.55,1.25,T.DOOR,T.DOOR+.55,T.PITCH,T.PITCH+.5,T.COLP,T.COLP+.5,T.EIFF,T.EIFF+.4,T.BURJ,T.BURJ+.35,T.CLOUD,T.KEYIN,T.CATCH];
+const KY=[.1,.22,.95,2,2.5,100,112,196,212,330,352,828,870,1250,1318,1340];
 const LY=mono(KT,KY.map(Math.log));
 const camAlt=t=>Math.exp(LY(t));
 const dOf=Y=>.3+Math.pow(Math.max(Y,0),.92);          // crane distance grows with altitude
@@ -113,6 +115,9 @@ const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(70,W/H,.01,60000);
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,cam));
+// guard: NaN/Inf pixels would smear into black blocks through the bloom mips
+composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);if(!(c.r==c.r&&c.g==c.g&&c.b==c.b)||any(isinf(c.rgb)))c=vec4(0.,0.,0.,1.);gl_FragColor=vec4(min(c.rgb,vec3(40.)),c.a);}`}));
 const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),.42,.5,.9);composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -214,7 +219,7 @@ const roofs=new THREE.Mesh(mergeGeometries(roofG),roofMat);roofs.receiveShadow=t
   for(let i=0;i<2;i++)for(let j=0;j<2;j++)g.fillRect(i*512+56,j*512+56,400,400);
   g.fillStyle='#FDEE21';for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<8;k++){g.globalAlpha=.55;g.fillRect(i*512+40+k*55,j*512+28,4,4);g.fillRect(i*512+28,j*512+40+k*55,4,4)}g.globalAlpha=1;
   const t=tex(c,true);t.repeat.set(8000/92,8000/92);t.offset.set(.5-23/92,.5-23/92);
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshStandardMaterial({map:t,roughness:.95,emissiveMap:t,emissive:'#3b3f80',emissiveIntensity:.35}));
+  const gr=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000,160,160),new THREE.MeshStandardMaterial({map:t,roughness:.95,emissiveMap:t,emissive:'#3b3f80',emissiveIntensity:.35}));
   gr.rotation.x=-Math.PI/2;gr.position.y=-.002;gr.receiveShadow=true;scene.add(gr);}
 {const[c,g]=cv(512,512);g.fillStyle='#8a90cf';g.fillRect(0,0,512,512);seed=5;
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=`hsl(234,${28+rnd()*8}%,${64+rnd()*7}%)`;g.fillRect(i*64+2,j*64+2,60,60)}
@@ -402,10 +407,11 @@ let key0,key;
 function prep(id){const el=$(id);const walk=n=>[...n.childNodes].flatMap(c=>c.nodeType===3?c.textContent.split(/(\s+)/).filter(s=>s.trim()).map(w=>[w,'']):[[c.textContent,c.className]]);
   const ws=walk(el);el.innerHTML=ws.map(([w,c])=>`<span class="m"><span class="${c}">${w}</span></span>`).join(' ');return[...el.querySelectorAll('.m>span')]}
 const WD={};['h1','h2','nev','g1','g2','bb'].forEach(id=>WD[id]=prep(id));
-function line(id,t,tIn,tOut,stag=.07){WD[id].forEach((s,i)=>{const ti=tIn+i*stag,k=(t-ti)/.42;
-  let y=tIn<=0?0:110*(1-ex(k)),op=tIn<=0?1:cl(k*4);
+function line(id,t,tIn,tOut,stag=.07,punch){const N=WD[id].length;WD[id].forEach((s,i)=>{const ti=tIn+i*stag,k=(t-ti)/.42;
+  let y=tIn<=0?0:110*(1-ex(k)),op=tIn<=0?1:cl(k*4),sc=1;
+  if(punch!=null&&i===N-1&&t>=punch&&t<punch+.35)sc=1+.14*Math.sin(Math.PI*(t-punch)/.35);
   if(tOut!=null&&t>tOut+i*.03){const o=(t-tOut-i*.03)/.28;y=-110*ei(o);op*=1-cl(o*1.2)}
-  if(CLEAN)op=0;s.style.opacity=op;s.style.transform=`translateY(${y}%)`})}
+  if(CLEAN)op=0;s.style.opacity=op;s.style.transform=`translateY(${y}%) scale(${sc})`})}
 // odometer counter
 function odo(v){let s=Math.floor(v).toLocaleString('en-US');let html='',rest=v,place=0;const digits=[];
   // per-digit rolling: last digit rolls with fractional part, higher digits roll when lower ones are at 9
@@ -468,7 +474,7 @@ window.setTime=function(t){
   scene.fog.near=d*3.2+40*a;scene.fog.far=d*14+1200*a+60;
   hemi.intensity=lerp(1.15,1.7,a);
   sun.position.copy(new THREE.Vector3(0,Y,0)).addScaledVector(SUN_DIR,d*6);sun.target.position.set(0,Y,0);
-  const sc=sun.shadow.camera;sc.left=sc.bottom=-d*1.6;sc.right=sc.top=d*1.6;sc.near=d*.5;sc.far=d*14;sc.updateProjectionMatrix();
+  sun.shadow.normalBias=d*.006;sun.shadow.bias=-.0002;const sc=sun.shadow.camera;sc.left=sc.bottom=-d*1.6;sc.right=sc.top=d*1.6;sc.near=d*.5;sc.far=d*14;sc.updateProjectionMatrix();
   // ---- ribbon ----
   let scroll=t*6+t*t*.35;                                       // feed pours upward (in ribbon widths)
   if(t>=T.CATCH){const u=cl((t-T.CATCH)/(T.LAND-T.CATCH));scroll=T.CATCH*6+T.CATCH*T.CATCH*.35-Math.pow(u,1.7)*120}
@@ -493,28 +499,28 @@ window.setTime=function(t){
 
   // ---- overlays ----
   // milestone dashed line + dot, tracking each object's top
-  let ml=0,mY=0,mX=0;for(const m of MS){const k=1-Math.abs(t-m.t-.1)/.75;if(k>ml){const[sx,sy,sz]=proj(...m.p);if(sz<1){ml=k;mY=sy;mX=sx}}}
+  let ml=0,mY=0,mX=0;for(const m of MS){const k=1-Math.abs(t-m.t-.08)/.5;if(k>ml){const[sx,sy,sz]=proj(...m.p);if(sz<1){ml=k;mY=sy;mX=sx}}}
   const mo=CLEAN?0:ss(ml*2.2);$('mline').style.opacity=mo;$('mline').style.top=mY+'px';
   $('mline').style.clipPath=`inset(0 ${100-100*ss(ml*3)}% 0 0)`;
   $('mdot').style.opacity=mo;$('mdot').style.left=mX+'px';$('mdot').style.top=mY+'px';$('mdot').style.transform=`scale(${.6+.4*eob(ml*3)})`;
   // counter
-  const C=$('cnt'),cin=(t-2.15)/.45,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
+  const C=$('cnt'),cin=(t-1.6)/.4,cOp=CLEAN?0:cl(cin*3)*(1-cl((t-T.LAND+.05)/.15));
   C.style.opacity=cOp;C.style.transform=`translateX(${-60*(1-ex(cin))}px) scale(${.92+.08*ex(cin)})`;
   let v=Y;if(t>=T.CATCH)v=Math.max(0,kpos?kpos.y:0);if(t>=T.CATCH&&t<T.LAND)v=Math.max(0,ribTop);
   const inf=t>=T.CLOUD&&t<T.CATCH;
   // snap exactly onto each milestone while it holds
   for(const m of MS)if(t<T.CATCH){const k=t<m.t?ss((t-m.t+.12)/.1):1-ss((t-m.t-.24)/.12);if(k>0)v=lerp(v,m.y,k)}
   $('num').innerHTML=inf?'<span class="col inf">∞</span>':odo(Math.round(v));
-  let lab='',lt=0;for(const m of MS)if(t>=m.t-.05&&t<m.t+.85){lab=m.lab;lt=t-m.t+.05}
+  let lab='',lt=0,hold=.85;MS.forEach((m,i)=>{const h=Math.min(1.5,((MS[i+1]?MS[i+1].t:T.CLOUD)-m.t)-.12);if(t>=m.t-.05&&t<m.t+h&&(v<m.y*1.45+1.5||t<m.t+.5)){lab=m.lab;lt=t-m.t+.05;hold=h}})
   if(inf){lab='And counting';lt=t-T.CLOUD}
   const L=$('lab');L.textContent=lab;L.style.display=lab?'inline-block':'none';
-  const lo=inf?1:1-cl((lt-.78)/.1);L.style.opacity=lo;L.style.transform=`scale(${.6+.4*eob(lt/.3)})`;
+  const lo=inf?1:(1-cl((lt-hold+.02)/.1));L.style.opacity=lo;L.style.transform=`scale(${.6+.4*eob(lt/.3)})`;
   let pk=1;for(const m of MS)if(t>=m.t&&t<m.t+.3)pk=1+.07*Math.sin(Math.PI*(t-m.t)/.3);
   $('num').style.color=pk>1.01?'#FDEE21':'#fff';$('num').style.transform=`scale(${pk})`;$('num').style.transformOrigin='0 100%';
   // texts
-  line('h1',t,0,1.85);line('h2',t,0,1.85);
+  line('h1',t,0,1.22);line('h2',t,0,1.22,.07,60/T.BPM);
   line('nev',t,T.CLOUD+.12,T.KEYIN-.25);
-  line('g1',t,T.LAND+.22,T.DIVE-.12);line('g2',t,T.LAND+.6,T.DIVE-.12);
+  line('g1',t,T.LAND+.24,T.DIVE-.12);line('g2',t,T.LAND+.73,T.DIVE-.12);
   // scan rings from the key's scan icon
   const RG=$('rings');RG.innerHTML='';
   if(t>T.LAND+.12&&t<T.DIVE+.25&&!CLEAN||t>T.LAND+.12&&t<T.DIVE+.25){const[ix,iy]=proj(0,LANDK+KH*.04,0);
@@ -527,14 +533,14 @@ window.setTime=function(t){
   if(t>=T.END-.01){const e=t-T.END;
     $('endIn').style.transform=`scale(${1+.045*ss(e/3.9)})`;
     const lg=$('logo');lg.style.opacity=cl(e/.18);lg.style.transform=`translateY(${30*(1-ex(e/.5))}px) scale(${.9+.1*ex(e/.5)})`;
-    line('bb',t,T.END+.38,null,.08);
-    $('ul').style.width=(500*ex((e-.95)/.5))+'px';$('ul').style.opacity=CLEAN?0:1;
-    const kf=(e-1.2)/.6,KE=$('keyE');let y=lerp(-1500,0,cl(kf)*cl(kf)),rx=lerp(70,0,eo(kf)),rz=lerp(-24,-5,eo(kf));
+    line('bb',t,T.END+.48,null,.08);
+    $('ul').style.width=(500*ex((e-.85)/.45))+'px';$('ul').style.opacity=CLEAN?0:1;
+    const kf=(e-.85)/.6,KE=$('keyE');let y=lerp(-1500,0,cl(kf)*cl(kf)),rx=lerp(70,0,eo(kf)),rz=lerp(-24,-5,eo(kf));
     if(kf>1){const s=(kf-1)*.6;y=-50*Math.exp(-6*s)*Math.abs(Math.sin(s*10));rx=8*Math.exp(-6*s)*Math.sin(s*10)}
     KE.style.transform=`translateY(${y}px) rotateX(${rx}deg) rotateZ(${rz}deg)`;KE.style.opacity=kf>0?1:0;
     $('kshadow').style.opacity=cl(kf)*.9*(1+y/1500);$('kshadow').style.transform=`scale(${.5+.5*cl(kf)})`;
     const sp=$('spk');sp.innerHTML='';if(kf>1){const s=(kf-1)*.6;for(let k=0;k<9;k++){const a=k/9*Math.PI*2+.3,r=230+260*ex(s*2.2),i=document.createElement('i');i.className='spk';
-      i.style.left=(540+Math.cos(a)*r*1.15)+'px';i.style.top=(1175+Math.sin(a)*r*.55)+'px';i.style.opacity=1-cl(s*1.6);i.style.transform=`scale(${1.6-cl(s*1.2)}) rotate(${s*200}deg)`;sp.appendChild(i)}}
+      i.style.left=(540+Math.cos(a)*r*1.15)+'px';i.style.top=(1090+Math.sin(a)*r*.55)+'px';i.style.opacity=1-cl(s*1.6);i.style.transform=`scale(${1.6-cl(s*1.2)}) rotate(${s*200}deg)`;sp.appendChild(i)}}
   }
 };
 
@@ -542,7 +548,7 @@ window.setTime=function(t){
 const[kf,kb,ap]=await Promise.all([loadImg('key_front.png'),loadImg('key_back.png'),loadImg('app_ready.webp')]);
 APPIMG=ap;
 const KF=tex(kf),KB=tex(kb);
-key0=keyMesh(KF,KB);key0.position.set(.068,.026,.012);key0.rotation.set(-.32,-.5,.06);scene.add(key0); // leaning on the phone, Jog face out
+key0=keyMesh(KF,KB);key0.position.set(.072,.027,.03);key0.rotation.set(-.3,-.18,.05);scene.add(key0); // leaning on the phone, Jog face out
 key0.traverse(o=>{if(o.isMesh)o.castShadow=true});
 key=keyMesh(KF,KB);scene.add(key);
 setTime(0);
