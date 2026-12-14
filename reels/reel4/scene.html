@@ -242,9 +242,13 @@ function glassFill(x,w,h,r){ // liquid-glass panel: milky fill, bright top-left 
   const e=x.createLinearGradient(0,0,w,h);e.addColorStop(0,'rgba(255,255,255,.95)');e.addColorStop(.35,'rgba(255,255,255,.25)');e.addColorStop(.7,'rgba(255,255,255,.1)');e.addColorStop(1,'rgba(255,255,255,.6)');
   x.strokeStyle=e;x.lineWidth=3;rr(x,3,3,w-6,h-6,r-1);x.stroke();
 }
+function cardFill(x,w,h,r){ // a plain feed card, like the app in dark mode: solid, a hairline edge, no glass
+  x.fillStyle='#1c1f3f';rr(x,2,2,w-4,h-4,r);x.fill();
+  x.strokeStyle='rgba(255,255,255,.10)';x.lineWidth=2;rr(x,3,3,w-6,h-6,r-1);x.stroke();
+}
 function drawPost(t,d,f){
   const x=t.x;const [kind,media,user,av,likes,cap]=d;
-  x.clearRect(0,0,CW,CH);glassFill(x,CW,CH,30);x.save();x.shadowColor='rgba(10,12,50,.35)';x.shadowBlur=6;
+  x.clearRect(0,0,CW,CH);cardFill(x,CW,CH,30);x.save();x.shadowColor='rgba(10,12,50,.35)';x.shadowBlur=6;
   avatar(x,IMG[av],34,32,17);
   x.fillStyle='#fff';x.font='700 17px M';x.textAlign='left';x.textBaseline='middle';x.fillText(user,62,32);
   x.fillStyle='#fff';for(let i=0;i<3;i++){x.beginPath();x.arc(360+i*9,32,2.3,0,7);x.fill();}
@@ -265,8 +269,8 @@ function drawPost(t,d,f){
 }
 const NOTIFS=[['av2','maya.rios','liked your photo','2m'],['av1','tomi.travels','started following you','5m'],['av4','lu.cooks','commented: "omg recipe pls"','9m'],['av3','border.collie.life','posted a new reel','12m']];
 function drawNotifs(t){
-  const x=t.x;x.clearRect(0,0,CW,CH);glassFill(x,CW,CH,30);x.save();
-  NOTIFS.forEach(([av,u,msg,tm],i)=>{const y=22+i*118;x.fillStyle='rgba(255,255,255,.16)';rr(x,14,y,CW-28,104,26);x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.stroke();
+  const x=t.x;x.clearRect(0,0,CW,CH);cardFill(x,CW,CH,30);x.save();
+  NOTIFS.forEach(([av,u,msg,tm],i)=>{const y=22+i*118;x.fillStyle='#262a52';rr(x,14,y,CW-28,104,26);x.fill();x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=1.5;x.stroke();
     x.save();x.beginPath();x.arc(58,y+52,26,0,7);x.clip();x.drawImage(IMG[av],32,y+26,52,52);x.restore();
     x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 17px M';x.fillText(u,98,y+38);
     x.fillStyle='rgba(255,255,255,.7)';x.font='15px Helvetica, Arial, sans-serif';x.textAlign='right';x.fillText(tm,CW-30,y+38);
@@ -278,7 +282,7 @@ const cardCan=cardTexs.map((t,i)=>({t,x:t.image.getContext('2d'),d:FEED[i]}));
 function paintCards(f){for(const c of cardCan){if(c.d[0]==='video')drawPost(c,c.d,f);}}
 function buildCards(){for(const c of cardCan){if(c.d[0]==='notifs')drawNotifs(c);else drawPost(c,c.d,0);}}
 const cards=[];const cardG=new THREE.Group();scene.add(cardG);
-const CARD_GLASS=frost({roughness:0.22,thickness:0.6,envMapIntensity:2.2,iridescence:0.3});
+const CARD_GLASS=new THREE.MeshBasicMaterial({color:0x1c1f3f,fog:true}); // solid card body (glass is kept for phone UI only)
 for(let i=0;i<70;i++){
   const z=-34+rnd()*30; // depth
   const sc=0.9+rnd()*0.9;
@@ -496,9 +500,12 @@ function timePill(f){
   const el=good?'+1 min':(mins<60?`+${mins} min`:`+1 h ${mins-60} min`);
   const pulse=!good&&mins>=76?1+0.06*Math.sin(f*0.5):1;
   return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1360}px;display:flex;justify-content:center;opacity:${a}">
-    <div style="display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;background:#161a4dE6;border:6px solid ${col};transform:scale(${pulse})">
+    <div style="position:relative;display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;transform:scale(${pulse});
+      background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12)),rgba(14,17,48,.78);
+      border:2.5px solid rgba(255,255,255,.75);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 14px rgba(255,255,255,.12),0 0 0 4px ${col},0 18px 40px rgba(2,3,26,.55)">
+      <div style="position:absolute;left:24px;right:24px;top:5px;height:30%;border-radius:40px;background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,0))"></div>
       <svg width="58" height="58" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="${col}" stroke-width="6"/><path d="M30,16 V30 L40,36" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/></svg>
-      <span style="font-size:70px;color:${col};-webkit-text-stroke:0">${hh}:${mm}</span>
+      <span style="position:relative;font-size:70px;color:${col};-webkit-text-stroke:0;text-shadow:0 2px 10px rgba(0,0,0,.45)">${hh}:${mm}</span>
       <span style="font-size:42px;font-weight:700;color:${good?'#FDEE21':'#ffffffcc'};-webkit-text-stroke:0">${el}</span></div></div>`;
 }
 function drawCaps(f){
