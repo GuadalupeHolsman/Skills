@@ -88,3 +88,11 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 - Temas Mixkit del feed (en orden de aparición): 138, 34, 128, 132, 146, 623, 32 (omelette, la corta el cartel), y apagados detrás del cartel 489, 875, 400, 127, 50, 738 (en caché, no se suben al repo).
 
 - Ronda 9: el scroll suena más fuerte y con más barullo (canciones que se pisan, saturación suave); el cartel corta todo en seco.
+
+## Reel 2 · "How long is your feed?" (reel2/sound_r2.py)
+- Música: Mixkit 623 (124 BPM, igual que el tempo del reel). El script elige el punto de arranque para que la parte más fuerte caiga después de que la llave atrapa la cinta y la parte suave quede en las nubes.
+- Efectos (librería vidIQ grabada + Mixkit): golpe grave y whoosh al arrancar; un whoosh antes de cada hito y un "pop" al llegar (puerta, cancha, Colpatria, Eiffel, Burj; ding en el Burj); campanita y whoosh al entrar a las nubes; redoble mientras entra la llave; al atrapar la cinta, golpe + cinta métrica que se rebobina (clics grabados que se aceleran) hasta el aterrizaje; impacto y rebote al aterrizar; pops en cada línea de texto; cierre con swish y ding cuando cae la llave en la placa final.
+- Mezcla: la música baja bajo cada golpe; master a −14 LUFS, pico −1,5 dBTP.
+
+## Imagen de stock (Reel 2)
+- Cielo del atardecer: foto de **Atsadawut Chaiseeha** en Unsplash ([Mv3mEpWDhSM](https://unsplash.com/photos/pink-and-purple-clouds-in-sky-Mv3mEpWDhSM)), licencia Unsplash (uso comercial permitido, sin obligación de crédito). Recortada y usada como fondo del cielo en `reel2/reel3d/sky.jpg`.
