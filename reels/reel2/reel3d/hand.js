@@ -50,15 +50,15 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .5, sheen: .7, sheenRoughness: .45, sheenColor: new THREE.Color('#ffc2a8'), clearcoat: .12, clearcoatRoughness: .55 });
   const mesh = new THREE.Mesh(g, m);
   // fingernails on the back of each last phalanx
-  const nailM = new THREE.MeshPhysicalMaterial({ color: '#e8b3a4', roughness: .25, clearcoat: .8, clearcoatRoughness: .2, sheen: .3 });
+  const nailM = new THREE.MeshPhysicalMaterial({ color: '#d6a596', roughness: .3, clearcoat: .6, clearcoatRoughness: .2, sheen: .3 });
   for (const f of FING) { const d = wp(B[f + '-phalanx-distal']), tp = wp(B[f + '-tip']); const dir = tp.clone().sub(d).normalize();
     const dq = wq(B[f + '-phalanx-distal']).multiply(Q0[f + '-phalanx-distal'].clone().invert());
     const dors = new THREE.Vector3(1, 0, 0).applyQuaternion(dq); dors.sub(dir.clone().multiplyScalar(dors.dot(dir))).normalize();
     const thumb = f === 'thumb', r = thumb ? .0078 : f === 'pinky-finger' ? .0058 : .0066, L = d.distanceTo(tp);
-    const ng = new THREE.SphereGeometry(1, 20, 12); ng.scale(thumb ? .0068 : .0056, L * .42, .0014);
+    const ng = new THREE.SphereGeometry(1, 20, 12); ng.scale(thumb ? .0064 : .0052, L * .4, .0011);
     const nm = new THREE.Mesh(ng, nailM); const side = new THREE.Vector3().crossVectors(dir, dors);
     nm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, dir, dors));
-    nm.position.copy(d).lerp(tp, .62).addScaledVector(dors, r * (P.nailK ?? .92)); mesh.add(nm); }
+    nm.position.copy(d).lerp(tp, .55).addScaledVector(dors, r * (P.nailK ?? .84)); mesh.add(nm); }
   // place: root rotation maps rest frame (fingers -y, palm -x) onto the grip
   const root = new THREE.Group(); root.add(mesh);
   // basis: rest finger axis (-y) -> P.f, rest palm normal (-x) -> P.n
