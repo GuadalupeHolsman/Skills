@@ -874,17 +874,17 @@ key0.traverse(o=>{if(o.isMesh)o.castShadow=true});
 key=keyMesh(KF,KB);scene.add(key);
 // ---- the hand holding the phone (WebXR generic hand, MIT), with a forearm in a sleeve ----
 {const gl=await new GLTFLoader().loadAsync('models/hand_right.glb');
-  const HP={f:[-1,.25,0],n:[0,0,1],k:[.003,.045,-.032],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.6,.5,.4],[0,0,.3],[0,0,.1]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#c49784'};
+  const HP={f:[-1,.25,0],n:[0,0,1],scale:1.18,box:[PW,PH,PD],k:[.004,.045,-.034],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.6,.5,.5],[0,0,.5],[0,0,.3]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#c49784'};
   const hand=buildHand(THREE,gl,HP,skClone);hand.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});phone.add(hand);
   const bw=hand.userData.bones,wr=bw.wrist.clone(),kn=bw['middle-finger-phalanx-proximal'].clone();
   const dir=wr.clone().sub(kn).normalize().add(new THREE.Vector3(.15,-.55,-.45)).normalize();
   const arm=(r0,r1,len,mat,off)=>{const g=new THREE.CylinderGeometry(r1,r0,len,40,8,false);g.translate(0,len/2,0);const m=new THREE.Mesh(g,mat);
     m.position.copy(wr).addScaledVector(dir,off);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);m.castShadow=true;phone.add(m);return m};
   const skinM=hand.children[0].material;
-  arm(.024,.03,.12,skinM,-.012);                                                   // forearm
+  arm(.027,.033,.12,skinM,-.012);                                                   // forearm
   const knit=new THREE.MeshStandardMaterial({color:'#2b2f63',roughness:.95});
-  const sl=arm(.036,.042,.5,knit,.07);                                             // sleeve
-  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.036,.007,12,40),knit);cuff.position.copy(wr).addScaledVector(dir,.072);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);phone.add(cuff);}
+  const sl=arm(.039,.045,.5,knit,.07);                                             // sleeve
+  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.039,.007,12,40),knit);cuff.position.copy(wr).addScaledVector(dir,.072);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);phone.add(cuff);}
 const KEEP=new Set([EARTH,STARS,sky,rib,ribCut,phone,key,key0,sun,sun.target,hemi,fill,...CLOUDS,window.SEA]);
 for(const o of scene.children)if(!KEEP.has(o)&&o!==sun.target)o.position.y-=HG;     // the street is HG below the hand
 const LOWS=scene.children.filter(o=>!KEEP.has(o)&&!o.isLight);window.LOWS=LOWS;

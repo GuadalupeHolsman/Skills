@@ -1,7 +1,7 @@
 // Pose the WebXR generic right hand (MIT, Amazon) around a phone and bake it to a smooth static mesh.
 // The model's bones are flat (no hierarchy): we chain them, curl each finger about its own hinge axis, then bake.
 export function buildHand(THREE, gltf, P = {}, clone) {
-  const src = clone(gltf.scene);
+  const src = clone(gltf.scene); if (P.scale) src.scale.setScalar(P.scale);
   let skinned; src.traverse(o => { if (o.isSkinnedMesh) skinned = o; });
   const B = {}; src.traverse(o => { if (o.isBone) B[o.name] = o; });
   src.updateMatrixWorld(true);
@@ -46,19 +46,18 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   for (let i = 0; i < pa.count; i++) { q.fromBufferAttribute(pa, i);
     let dt = 1e9; for (const tp of tips) dt = Math.min(dt, q.distanceTo(tp)); let dk = 1e9; for (const kp of knk) dk = Math.min(dk, q.distanceTo(kp));
     const k = Math.max(Math.exp(-dt / .012) * .7, Math.exp(-dk / .009) * .35); cc.copy(base).lerp(pink, k); col.set([cc.r, cc.g, cc.b], i * 3); }
+  // fingernails, painted into the skin's own vertices so they follow the fingertip exactly (no floating discs)
+  const nailC = new THREE.Color('#e2a596'), nailTip = new THREE.Color('#eecbbd'), seg = new THREE.Vector3(), rv = new THREE.Vector3();
+  for (const f of FING) { const d = wp(B[f + '-phalanx-distal']), tp = wp(B[f + '-tip']); const ax = tp.clone().sub(d), L = ax.length(); ax.normalize();
+    const dq = wq(B[f + '-phalanx-distal']).multiply(Q0[f + '-phalanx-distal'].clone().invert());
+    const dors = new THREE.Vector3(1, 0, 0).applyQuaternion(dq); dors.sub(ax.clone().multiplyScalar(dors.dot(ax))).normalize();
+    for (let i = 0; i < pa.count; i++) { q.fromBufferAttribute(pa, i); seg.copy(q).sub(d); const s = seg.dot(ax) / L; if (s < .3 || s > 1.15) continue;
+      rv.copy(seg).addScaledVector(ax, -s * L); const r = rv.length(); if (r < 1e-5 || r > .013) continue; const c = rv.dot(dors) / r;
+      const e = Math.pow((s - .72) / .4, 2) + Math.pow((1 - c) / .42, 2); if (e >= 1) continue; const edge = Math.min(1, (1 - e) / .3);
+      cc.setRGB(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]).lerp(s > 1.0 ? nailTip : nailC, edge * .65); col.set([cc.r, cc.g, cc.b], i * 3); } }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .5, sheen: .7, sheenRoughness: .45, sheenColor: new THREE.Color('#ffc2a8'), clearcoat: .12, clearcoatRoughness: .55 });
   const mesh = new THREE.Mesh(g, m);
-  // fingernails on the back of each last phalanx
-  const nailM = new THREE.MeshPhysicalMaterial({ color: '#d6a596', roughness: .3, clearcoat: .6, clearcoatRoughness: .2, sheen: .3 });
-  for (const f of FING) { const d = wp(B[f + '-phalanx-distal']), tp = wp(B[f + '-tip']); const dir = tp.clone().sub(d).normalize();
-    const dq = wq(B[f + '-phalanx-distal']).multiply(Q0[f + '-phalanx-distal'].clone().invert());
-    const dors = new THREE.Vector3(1, 0, 0).applyQuaternion(dq); dors.sub(dir.clone().multiplyScalar(dors.dot(dir))).normalize();
-    const thumb = f === 'thumb', r = thumb ? .0078 : f === 'pinky-finger' ? .0058 : .0066, L = d.distanceTo(tp);
-    const ng = new THREE.SphereGeometry(1, 20, 12); ng.scale(thumb ? .0064 : .0052, L * .4, .0011);
-    const nm = new THREE.Mesh(ng, nailM); const side = new THREE.Vector3().crossVectors(dir, dors);
-    nm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, dir, dors));
-    nm.position.copy(d).lerp(tp, .55).addScaledVector(dors, r * (P.nailK ?? .84)); mesh.add(nm); }
   // place: root rotation maps rest frame (fingers -y, palm -x) onto the grip
   const root = new THREE.Group(); root.add(mesh);
   // basis: rest finger axis (-y) -> P.f, rest palm normal (-x) -> P.n
@@ -69,6 +68,25 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   // put the knuckle line (index..pinky proximal joints) at P.k
   const K = wp(B['index-finger-phalanx-proximal']).add(wp(B['pinky-finger-phalanx-proximal'])).multiplyScalar(.5).applyQuaternion(mesh.quaternion);
   const k = new THREE.Vector3(...(P.k || [0, .05, -.016])); mesh.position.copy(k.sub(K));
+  // contact: skin that would sink into the phone is pressed flat onto its surface (soft tissue against a hard body)
+  if (P.box) { const [W, H, D] = P.box, M = P.margin ?? .0016, m4 = new THREE.Matrix4().compose(mesh.position, mesh.quaternion, new THREE.Vector3(1, 1, 1)), inv = m4.clone().invert(), pa = g.attributes.position, v = new THREE.Vector3();
+    const hit = new Uint8Array(pa.count), lerp3 = (a, b) => a + (b - a) * .6;
+    // each point is pressed onto the face it lies against, chosen from the skin's own normal: neighbours agree, so the contact edge stays clean
+    const na = g.attributes.normal, nq = mesh.quaternion, nv = new THREE.Vector3(), F = P.soft ?? .0012;
+    const FACES = [['x', 1], ['x', -1], ['z', 1], ['z', -1]];
+    const press = i => { v.fromBufferAttribute(pa, i).applyMatrix4(m4); if (v.y < -M || v.y > H + M) return false;
+      nv.fromBufferAttribute(na, i).applyQuaternion(nq); let best = null, bs = -1e9;
+      for (const [ax, sg] of FACES) { const lim = (ax === 'x' ? W / 2 : D / 2) + M, o = sg * (ax === 'x' ? v.x : v.z), oth = ax === 'x' ? Math.abs(v.z) - D / 2 : Math.abs(v.x) - W / 2;
+        if (oth > 0) continue;                                       // beside this face, not over it
+        if (o - lim > 3 * F) continue;                               // far enough outside: untouched
+        const push = Math.max(0, lim - o); if (push > .008) continue;  // that face is on the far side
+        const sc = -sg * (ax === 'x' ? nv.x : nv.z) - push / .002;    // facing it, and only a short push away
+        if (sc > bs) { bs = sc; best = [ax, sg, lim, o]; } }
+      if (!best) return false; const [ax, sg, lim, o] = best;
+      const on = lim + F * Math.log(1 + Math.exp((o - lim) / F)); if (on - o < 1e-6) return false;
+      if (ax === 'x') v.x = sg * on; else v.z = sg * on; v.applyMatrix4(inv); pa.setXYZ(i, v.x, v.y, v.z); return true; };
+    let n = 0; for (let i = 0; i < pa.count; i++) if (press(i)) n++;
+    pa.needsUpdate = true; g.computeVertexNormals(); root.userData.pressed = n; }
   root.userData.bones = {}; for (const n in B) root.userData.bones[n] = wp(B[n]).applyQuaternion(mesh.quaternion).add(mesh.position);
   return root;
 }
