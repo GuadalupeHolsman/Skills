@@ -18,16 +18,28 @@ def out_of(s):  # story frame -> output frame (first forward segment that contai
     raise ValueError(s)
 n = int(round(TOTAL / FPS * SR)); tt = np.arange(n) / SR
 raw = _load(src_path)
-# the TikTok export stops at 14.93 s: at beat 19 (14.568 s) jump back 8 beats (same spot in the phrase)
-# and keep playing, so the music runs to the end of the longer cut; 15 ms crossfade on the seam
-BEATS = 60 / 126.6; T_SPLICE = 5.5635 + 19 * BEATS; JUMP = 8 * BEATS
+# voice part of the trend audio plays as is; the music waits until Locky dives into the phone and the feed
+# starts (KB(6), the flash), so the beat drops with the videos. Until then only a soft clock tick per beat.
+BEATS = 60 / 126.6; M0 = 5.5635
+i_v = int(M0 * SR); voice = raw[:i_v].copy(); fv = int(0.03 * SR); voice[-fv:] *= np.linspace(1, 0, fv)[:, None]
+# the TikTok export stops at 14.93 s: at beat 19 jump back 8 beats (same spot in the phrase), 15 ms crossfade
+T_SPLICE = M0 + 19 * BEATS; JUMP = 8 * BEATS
 i_s, i_j = int(T_SPLICE * SR), int(JUMP * SR)
-mus = np.vstack([raw[:i_s], raw[i_s - i_j:]])
+rm = np.vstack([raw[:i_s], raw[i_s - i_j:]])
 xf = int(0.015 * SR); w = np.linspace(0, 1, xf)[:, None]
-mus[i_s - xf:i_s] = raw[i_s - xf:i_s] * (1 - w) + raw[i_s - i_j - xf:i_s - i_j] * w
-mus = mus[:n]
-if len(mus) < n: mus = np.vstack([mus, np.zeros((n - len(mus), 2), np.float32)])
+rm[i_s - xf:i_s] = raw[i_s - xf:i_s] * (1 - w) + raw[i_s - i_j - xf:i_s - i_j] * w
+mtrack = rm[i_v:].copy(); fi = int(0.01 * SR); mtrack[:fi] *= np.linspace(0, 1, fi)[:, None]
+T_DROP = KB(6) / FPS
+mus = np.zeros((n, 2), np.float32); mus[:len(voice)] += voice
+i_d = int(T_DROP * SR); L = min(len(mtrack), n - i_d); mus[i_d:i_d + L] += mtrack[:L]
 f = int(0.35 * SR); mus[-f:] *= np.linspace(1, 0, f)[:, None] ** 2   # gentle tail at the end
+def tick(hi=1.0):
+    from scipy.signal import butter, sosfilt
+    nn = int(0.06 * SR); r = np.random.default_rng(7); w = r.standard_normal((nn, 1)).astype(np.float32)
+    w = sosfilt(butter(2, [2500 * hi, 7000 * hi], 'band', fs=SR, output='sos'), w, axis=0)
+    e = np.exp(-np.arange(nn) / SR * 90)[:, None]; return np.repeat(w * e * 0.5, 2, axis=1).astype(np.float32)
+for k in range(0, 6):  # tick, tock... while he is still "just checking the time"
+    t0 = int(KB(k) / FPS * SR); tk = tick(1.0 if k % 2 == 0 else 0.8); e = min(n, t0 + len(tk)); mus[t0:e] += tk[:e - t0] * 0.9
 PEAK = {'600': .119, '1490': .725, '772': .517, '2364': .047, '2894': .082, '746': .051, '395': .80, '2155': .137, '2344': .106, '2149': .203}
 def crash(dur=1.6):
     from scipy.signal import butter, sosfilt
@@ -46,7 +58,7 @@ for fo, id_, g in events:
 # light duck (-3 dB) on the music under the hits; never during the voice
 duck = np.ones(n)
 for t0 in hits:
-    if t0 > 5.5: duck = np.minimum(duck, 1 - 0.3 * np.clip(1 - np.abs(tt - t0 - 0.05) / 0.18, 0, 1))
+    if t0 > T_DROP: duck = np.minimum(duck, 1 - 0.3 * np.clip(1 - np.abs(tt - t0 - 0.05) / 0.18, 0, 1))
 music = mus * duck[:, None]
 def write(p, a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', p], input=a.astype(np.float32).tobytes())
 write(f'{out}/music.wav', music); write(f'{out}/sfx.wav', fx)
