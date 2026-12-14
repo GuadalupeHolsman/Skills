@@ -96,3 +96,14 @@ Videos de **Mixkit** (licencia gratis para uso comercial), recortados a vertical
 
 ## Imagen de stock (Reel 2)
 - Cielo del atardecer: foto de **Atsadawut Chaiseeha** en Unsplash ([Mv3mEpWDhSM](https://unsplash.com/photos/pink-and-purple-clouds-in-sky-Mv3mEpWDhSM)), licencia Unsplash (uso comercial permitido, sin obligación de crédito). Recortada y usada como fondo del cielo en `reel2/reel3d/sky.jpg`.
+- La Tierra vista desde el espacio: **NASA Blue Marble** (dominio público), copia de 4096×2048 del ejemplo de `three-globe` (jsDelivr), en `reel2/reel3d/earth.jpg`. Las nubes sobre el planeta son procedurales.
+- Fotos del feed (`reel2/reel3d/feed/p1–p8.jpg`, recortadas a 600×600), todas de Unsplash con licencia Unsplash. Ninguna lleva logos de apps reales:
+  - p1 perro pinscher: **Amie Barron** (hz_BchTSLX8)
+  - p2 recital: **Austin Neill** (kKlVSrFbjYY)
+  - p3 brunch: **Mettfluencer Mett Lifestyle** (6EE7hP87FVc)
+  - p4 bahía con playa: **Sarah Brown** (H08uUvz25Og)
+  - p5 perro en el agua: **Magdalena Smolnicka** (p-XghHh9mis)
+  - p6 escenario de recital: **Aditya Sethia** (T0TyVwTLlMA)
+  - p7 tazas de café: **Flash Dantz** (ul37npXbla8)
+  - p8 playa: **Bernd Dittrich** (QGVig-pPejs)
+- Sonido nuevo en el paso al espacio (`T.SPACE`): `boom_impact` + `wh_long_low` + `pop`, de la biblioteca de vidIQ, igual que el resto.

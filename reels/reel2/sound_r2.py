@@ -38,6 +38,10 @@ def effects():
     fx.add(lib("ding"), T["BURJ"] + 0.02, -15, fade_out=.4)
     fx.add(lib("chime"), T["CLOUD"] + 0.05, -11, fade_out=.8)
     fx.add(lib("wh_long_low"), T["CLOUD"] - 0.4, -10)
+    # 06b · we leave the atmosphere: deep hit on "Edge of space", long airy whoosh into orbit
+    fx.add(lib("boom_impact"), T["SPACE"] - 0.01, -6, max_len=1.8, fade_out=.9)
+    fx.add(lib("wh_long_low"), T["SPACE"] - 0.7, -8, fade_out=.4)
+    fx.add(lib("pop"), T["SPACE"] + 0.01, -11)
     # 07 · the key comes in: whoosh + tom roll into the catch
     fx.add(lib("wh_med_mid"), T["KEYIN"] - 0.1, -7)
     roll = lib("drumroll")
