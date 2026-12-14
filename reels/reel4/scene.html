@@ -487,19 +487,19 @@ function drawMemeCaps(o,f){
       <path d="M560,390 C470,560 380,760 440,960" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-ar)}"/>
       <path d="M395,905 L440,965 L492,915" opacity="${cl(ar*3-2)}"/></g></svg>`;}
   // keep the 9:14 tag on the clock: it is the punchline of the freeze
-  {const [cx,cy]=w2px(clock.position);h+=`<div class="cap yel" style="top:${cy+clockR_px()+6}px;left:${cx-200}px;width:400px;font-size:96px">9:14</div>`;}
   h+=timePill(f);tx.innerHTML=h;
 }
 function timePill(f){
   let mins,good=false,a=0;
-  if(f>=99&&f<300){mins=4+72*Math.pow(cl((f-99)/(246-99)),1.6);a=cl((f-99)/6)*(1-cl((f-294)/6));}
+  if(f>=99&&f<300){mins=4+72*Math.pow(cl((f-99)/(238-99)),1.6);a=cl((f-99)/6)*(1-cl((f-294)/6));
+    if(f>=157&&f<200)a*=1-cl((f-157)/5);else if(f>=200)a*=cl((f-200)/6);} // out of the way while Locky fills the frame
   else if(f>=440&&f<=TOTAL){mins=1;good=true;a=cl((f-440)/6);}
   if(!a)return '';
   mins=Math.round(mins);const t=7*60+58+mins,hh=Math.floor(t/60),mm=String(t%60).padStart(2,'0');
   const late=good?0:cl((mins-15)/50),col=good?'#FDEE21':`rgb(${Math.round(255-(255-249)*late)},${Math.round(255-(255-106)*late)},${Math.round(255-(255-120)*late)})`;
   const el=good?'+1 min':(mins<60?`+${mins} min`:`+1 h ${mins-60} min`);
   const pulse=!good&&mins>=76?1+0.06*Math.sin(f*0.5):1;
-  return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1360}px;display:flex;justify-content:center;opacity:${a}">
+  return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1462}px;display:flex;justify-content:center;opacity:${a}">
     <div style="position:relative;display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;transform:scale(${pulse});
       background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12)),rgba(14,17,48,.78);
       border:2.5px solid rgba(255,255,255,.75);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 14px rgba(255,255,255,.12),0 0 0 4px ${col},0 18px 40px rgba(2,3,26,.55)">
@@ -510,7 +510,7 @@ function timePill(f){
 }
 function drawCaps(f){
   let h='';
-  for(const c of CAPS){if(f<c.a||f>=c.b)continue;
+  for(const c0 of CAPS){const c=MEME&&c0.a===2?{...c0,a:26}:c0;if(f<c.a||f>=c.b)continue;
     let wi=0;const step=c.st||3.2;const out=c.b-f<5?eIO((c.b-f)/5):1;
     const lines=c.lines.map(([t,cls])=>{
       return `<div class="${cls}">`+t.split(' ').map(w=>{const t0=c.a+wi*step;wi++;const u=cl((f-t0)/5);
@@ -519,7 +519,7 @@ function drawCaps(f){
         return `<span${yc} style="transform:scale(${k}) translateY(${(1-u)*20}px)">${w}</span>`}).join(' ')+'</div>';});
     h+=`<div class="cap" style="top:${c.y-(1-out)*14}px;opacity:${out};font-size:${c.lines.length>2?64:68}px">${lines.join('')}</div>`;}
   // 9:14 tag on clock (shot 07)
-  if(f>=234&&f<302){const [cx,cy]=w2px(clock.position);const u=cl((f-242)/5);if(u>0){const k=lerp(.4,1,spring(u,1.6,6));
+  if(!MEME&&f>=234&&f<302){const [cx,cy]=w2px(clock.position);const u=cl((f-242)/5);if(u>0){const k=lerp(.4,1,spring(u,1.6,6));
     h+=`<div class="cap yel" style="top:${cy+clockR_px()+6}px;left:${cx-200}px;width:400px;font-size:96px;transform:scale(${k})">9:14</div>`;}}
   // logo + tagline (shot 11)
   if(f>=466&&f<533){const u=cl((f-466)/8),u2=cl((f-476)/8);const out=f>525?cl((533-f)/8):1;
@@ -655,7 +655,7 @@ function shotLogic(f){
      pose.x+=clS((ts[0]-lx)/420)*40*eIO(seg(l,24,50));}
     if(window.COVER){pose.mouth='o';pose.eyeK=1.1;pose.mouthK=1;pose.s=1.7;pose.y=1080;pose.x=540;pose.rot=-12;pose.eyeDx=0;pose.eyeDy=0;pose.faceDx=0;pose.turn=0;}
     // a plain wall clock drifts past in the tunnel: 8:05, nothing else
-    clock.visible=true;const ct=seg(l,8,52);const p=px2w(900,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.95);
+    clock.visible=true;const ct=seg(l,8,52);const p=px2w(990,lerp(2300,-400,ct));clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(0.78);
     clock.rotation.z=0;setClock(8,5);
   }
   if(shot===5){
@@ -719,7 +719,7 @@ function shotLogic(f){
       const sq=t<3?lerp(1,0.6,t/3):(t<13?-0.35*Math.sin((t-3)/10*Math.PI):0.4*Math.exp(-(t-13)*0.28)*Math.cos((t-13)*0.6));
       sx=1+0.32*sq;sy=1-0.3*sq;}
     pose={x:540,y,pivot:'feet',s:1.2,sx,sy,eyes:l<3?'wide':(l<16?'happy':'normal'),eyeK:1.3,mouth:l<3?'o':'smile',eyeDy:l<16?0:4,armL:lerp(-60,-6,eIO(seg(l,12,20))),armR:lerp(60,6,eIO(seg(l,12,20)))};
-    fb+=rings3d(540,keyTop,seg(l,3,40),4,700);
+    fb+=rings3d(540,keyTop,seg(l,3,40),4,520);
     if(l>=3&&l<12)ff+=impactBurst(540,keyTop,(l-3)/9,YEL);
     const k=shake(f,CUTS[8]+3,12,10);stg={tx:k[0],ty:k[1],rot:k[2]};
     // background goes from tunnel to flat brand blue
@@ -748,7 +748,7 @@ function shotLogic(f){
     if(l>=26&&l<42)pose.armR=lerp(pose.armR,110,Math.sin(seg(l,26,42)*Math.PI));
     if(l>=30&&l<38)fb+=impactBurst(PH.cx,PH.cy-PH.h/PX/2+120,(l-30)/8,'#fff');
     // scan rings from where key meets phone (top-back)
-    if(l<30)fb+=rings3d(PH.cx,PH.cy-PH.h/PX/2,seg(l,0,30),3,380);
+    if(l<30)fb+=rings3d(PH.cx,PH.cy-PH.h/PX/2,seg(l,0,30),3,250);
     // return exactly to base pose for the loop
     const back=eIO(seg(l,70,80));if(back>0){const b=basePose(f);for(const k of Object.keys(b))if(typeof b[k]==='number'&&typeof pose[k]==='number')pose[k]=lerp(pose[k],b[k],back);}
     if(l>=76){pose.eyes='normal';pose.mouth='smile';}
