@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Montserrat,sans-serif;background:#F6EEDF}
+.sc{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.abs{position:absolute}
+.img{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center}
+.hl{position:absolute;left:90px;right:90px;font-weight:900;font-size:118px;line-height:1.02;letter-spacing:-3px}
+.hl .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:10px;margin-bottom:-10px}
+.hl .w>span{display:inline-block}
+.small{font-weight:700;font-size:34px;letter-spacing:6px;text-transform:uppercase}
+/* phone + feed */
+.phone{position:absolute;width:600px;height:1180px;border-radius:84px;background:#1d2240;padding:22px}
+.screen{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#fff}
+.notch{position:absolute;top:22px;left:50%;width:150px;height:40px;margin-left:-75px;border-radius:20px;background:#1d2240;z-index:5}
+.feed{position:absolute;left:0;right:0;top:0}
+.post{margin:26px 26px 0;border-radius:28px;background:#F2F2F4;padding:22px}
+.post .top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.post .av{width:58px;height:58px;border-radius:50%}
+.post .ln{height:16px;border-radius:8px;background:#D9DAE0}
+.post .pic{height:330px;border-radius:20px}
+.post .bar{display:flex;gap:16px;margin-top:18px}
+.post .bar i{display:block;width:40px;height:40px;border-radius:50%;background:#D9DAE0}
+.ring{position:absolute;border-radius:50%;border:10px solid #F6EEDF}
+.pill{position:absolute;display:flex;align-items:center;gap:22px;padding:26px 44px;border-radius:999px;background:#fff;color:#1d2240;font-weight:800;font-size:44px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.pause{display:flex;gap:10px}.pause i{display:block;width:14px;height:40px;border-radius:4px;background:#303BB1}
+</style></head><body>
+<div id="stage">
+
+<!-- S1 still scrolling -->
+<div class="sc" id="s1" style="background:#F6EEDF">
+  <div class="hl" id="h1" style="top:170px;color:#1d2240">Still scrolling?</div>
+  <div class="phone" id="ph1" style="left:240px;top:560px"><div class="screen"><div class="notch"></div><div class="feed" id="feed1"></div></div></div>
+</div>
+
+<!-- S2 coffee getting cold -->
+<div class="sc" id="s2" style="background:#F6EEDF">
+  <div class="hl" id="h2" style="top:170px;color:#C8102E">Your coffee’s getting cold.</div>
+  <div class="img" id="cupSteam" style="background-image:url(assets/pc-cup.png);left:183px;top:640px;width:714px;height:798px;clip-path:inset(0 0 58% 0)"></div>
+  <div class="img" id="cupBody" style="background-image:url(assets/pc-cup.png);left:183px;top:640px;width:714px;height:798px;clip-path:inset(42% 0 0 0)"></div>
+</div>
+
+<!-- S3 scan in -->
+<div class="sc" id="s3" style="background:#303BB1">
+  <div id="rings"></div>
+  <div class="img" id="key" style="background-image:url(assets/key-back.jpg);left:120px;top:700px;width:840px;height:550px;border-radius:40px;box-shadow:0 40px 90px rgba(0,0,0,.35);background-size:cover"></div>
+  <div class="pill" id="pill" style="left:50%;top:1380px"><div class="pause"><i></i><i></i></div>Feed on pause</div>
+  <div class="hl" id="h3" style="top:200px;color:#F6EEDF">Scan in.<br>The feed waits.</div>
+</div>
+
+<!-- S4 tastes better -->
+<div class="sc" id="s4" style="background:#F6EEDF">
+  <div id="icons"></div>
+  <div class="img" id="cup4" style="background-image:url(assets/pc-cup.png);left:300px;top:760px;width:480px;height:536px"></div>
+  <div class="hl" id="h4" style="top:190px;color:#C8102E">Coffee tastes better…</div>
+</div>
+
+<!-- S5 actually there -->
+<div class="sc" id="s5" style="background:#C8102E">
+  <div class="img" id="mnt" style="background-image:url(assets/pc-mountains-cream.png);left:0;top:0;width:0;height:0"></div>
+  <div class="img" id="sun" style="background-image:url(assets/pc-sun-cream.png);left:740px;top:660px;width:230px;height:226px;opacity:.95"></div>
+  <div class="img" id="donkey" style="background-image:url(assets/donkey-cream.png);left:40px;top:1000px;width:1000px;height:594px"></div>
+  <div class="hl" id="h5" style="top:190px;color:#F6EEDF">…when you’re actually there.</div>
+</div>
+
+<!-- END -->
+<div class="sc" id="s6" style="background:#303BB1">
+  <div class="img" id="pat" style="background-image:url(assets/pattern-cream.png);left:-160px;top:-40px;width:1400px;height:873px;opacity:.10"></div>
+  <div class="img" id="pat2" style="background-image:url(assets/pattern-cream.png);left:-160px;top:1100px;width:1400px;height:873px;opacity:.10"></div>
+  <div class="img" id="ll" style="background-image:url(assets/loomlock-logo-cream.png);left:250px;top:700px;width:580px;height:223px"></div>
+  <div class="abs" id="x" style="left:0;right:0;top:950px;text-align:center;color:#F6EEDF;font-weight:500;font-size:96px;line-height:1">×</div>
+  <div class="img" id="jv" style="background-image:url(assets/jv-word-cream.png);left:190px;top:1060px;width:700px;height:134px"></div>
+  <div class="abs" id="line" style="left:440px;top:1290px;width:200px;height:8px;border-radius:4px;background:#FDEE21"></div>
+  <div class="abs small" id="tag" style="left:0;right:0;top:1340px;text-align:center;color:#F6EEDF">Coffee tasting · Dubai</div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);            // ease out
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// scenes: id, start, end (end card holds)
+const S=[['s1',0,3],['s2',3,5],['s3',5,7],['s4',7,10],['s5',10,12],['s6',12,14]];
+const ORIG={s1:'50% 50%',s2:'50% 75%',s3:'50% 50%',s4:'50% 55%',s5:'0% 100%',s6:'50% 50%'};
+// headline word split
+document.querySelectorAll('.hl').forEach(h=>{
+  h.innerHTML=h.innerHTML.split(/(<br>)/).map(p=>p==='<br>'?p:p.split(' ').filter(Boolean).map(w=>`<span class="w"><span>${w}</span></span>`).join(' ')).join('');
+});
+function words(id,t0,t){
+  $(id).querySelectorAll('.w>span').forEach((s,i)=>{const k=eo(lin(t,t0+i*.07,t0+i*.07+.45));
+    s.style.transform=`translateY(${(1-k)*110}%)`;});
+}
+// feed
+const PAL=['#F4C9B8','#C9D4F2','#E8DCC4','#CFE6D8','#F2D3E0','#D7CCEF','#F6E2B3'];
+const AV=['#F28C8C','#7C8BE8','#E8B04A','#5CB88A','#C77DD6'];
+let fh='';for(let i=0;i<40;i++){fh+=`<div class="post"><div class="top"><div class="av" style="background:${AV[i%5]}"></div><div style="flex:1"><div class="ln" style="width:${40+(i*37)%40}%"></div><div class="ln" style="width:30%;margin-top:10px;opacity:.6"></div></div></div><div class="pic" style="background:${PAL[i%7]}"></div><div class="bar"><i></i><i></i><i></i></div></div>`}
+$('feed1').innerHTML=fh;
+// rings
+let rh='';for(let i=0;i<4;i++)rh+=`<div class="ring" id="r${i}"></div>`;$('rings').innerHTML=rh;
+// icons for s4
+const IC=[['pc-bean.png',150,620,120,150,-20],['pc-branch.png',760,560,240,204,10],['pc-flower.png',70,1180,250,196,-8],['pc-sack.png',780,1240,230,188,6],['pc-bean.png',860,950,100,124,30],['pc-flower.png',820,780,130,102,20],['pc-bean.png',110,960,96,119,-40],['pc-branch.png',120,1460,200,170,-15],['pc-bean.png',600,1500,110,136,15],['pc-flower.png',420,600,120,94,0]];
+$('icons').innerHTML=IC.map((c,i)=>`<div class="img" id="ic${i}" style="background-image:url(assets/${c[0]});left:${c[1]}px;top:${c[2]}px;width:${c[3]}px;height:${c[4]}px"></div>`).join('');
+
+window.__total=()=>14;
+window.__render=t=>{
+  // scene visibility + circular reveal of the incoming scene
+  S.forEach(([id,a,b],i)=>{const el=$(id);const vis=t>=a-0.001&&(t<b+0.45||i===S.length-1);
+    el.style.visibility=vis?'visible':'hidden';el.style.zIndex=i+1;
+    if(i>0){const k=eio(lin(t,a,a+0.42));el.style.clipPath=k>=1?'none':`circle(${k*150}% at ${ORIG[id]})`;}
+  });
+  // S1: feed scrolls faster and faster, phone bobs in
+  {const k=eo(lin(t,0,.6));$('ph1').style.transform=`translateY(${(1-k)*500}px) rotate(${(1-k)*-6}deg)`;
+   const y=60*t+190*t*t; $('feed1').style.transform=`translateY(${-y}px)`;
+   $('feed1').style.filter=`blur(${cl((t-1.2)*3,0,5)}px)`; words('h1',.15,t);}
+  // S2: steam fades away, cup loses colour
+  {const u=t-3;words('h2',3.15,t);const k=lin(u,.3,1.8);
+   $('cupSteam').style.opacity=1-k;$('cupSteam').style.transform=`translateY(${-60*k}px)`;$('cupSteam').style.filter=`blur(${10*k}px)`;
+   $('cupBody').style.filter=`saturate(${1-.75*k}) brightness(${1-.1*k})`;
+   const s=eo(lin(u,0,.5));$('cupBody').style.transform=$('cupSteam').style.transform+'';
+   $('cupBody').style.transform=`scale(${.9+.1*s})`;}
+  // S3: key flies in, scan pulse rings, "Feed on pause"
+  {const u=t-5;const k=back(lin(u,0,.55));
+   $('key').style.transform=`translateY(${(1-k)*700}px) rotate(${(1-k)*14-2*eo(lin(u,.55,2))+2}deg) scale(${.85+.15*k})`;
+   for(let i=0;i<4;i++){const r=lin(u,.65+i*.18,1.55+i*.18);const R=120+r*900;const e=$('r'+i);
+     e.style.width=e.style.height=2*R+'px';e.style.left=(540-R)+'px';e.style.top=(960-R)+'px';e.style.opacity=r>0&&r<1?(1-r)*.7:0;}
+   const p=back(lin(u,1.05,1.5));$('pill').style.transform=`translateX(-50%) scale(${p})`;$('pill').style.opacity=lin(u,1.05,1.2);
+   words('h3',5.1,t);}
+  // S4: icons pop around the cup, steam back
+  {const u=t-7;IC.forEach((c,i)=>{const k=back(lin(u,.25+i*.09,.75+i*.09));const f=Math.sin((t+i)*1.6)*8;
+     $('ic'+i).style.transform=`translateY(${f}px) rotate(${c[5]+Math.sin(t*1.3+i)*4}deg) scale(${k})`;});
+   const k=back(lin(u,0,.5));$('cup4').style.transform=`scale(${.6+.4*k})`;words('h4',7.2,t);}
+  // S5: donkey walks in over the mountains
+  {const u=t-10;const k=eo(lin(u,0,2.4));$('donkey').style.transform=`translateX(${-700+700*k}px) translateY(${Math.abs(Math.sin(u*7))*-10}px)`;
+   $('mnt').style.transform=`translateX(${-200*lin(u,0,2.4)}px)`;$('sun').style.transform=`translateY(${60-60*eo(lin(u,0,1.5))}px) rotate(${u*20}deg)`;
+   words('h5',10.15,t);}
+  // END
+  {const u=t-12;const a=eo(lin(u,.1,.6)),b=eo(lin(u,.35,.85)),c=eo(lin(u,.6,1.1)),d=eo(lin(u,.8,1.3));
+   $('ll').style.transform=`translateY(${(1-a)*60}px)`;$('ll').style.opacity=a;
+   $('x').style.opacity=b;$('jv').style.transform=`translateY(${(1-b)*60}px)`;$('jv').style.opacity=b;
+   $('line').style.transform=`scaleX(${c})`;$('tag').style.opacity=d;$('tag').style.transform=`translateY(${(1-d)*30}px)`;
+   $('pat').style.transform=`translateY(${-u*20}px)`;$('pat2').style.transform=`translateY(${u*20}px)`;}
+};
+</script></body></html>
