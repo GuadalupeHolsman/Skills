@@ -39,6 +39,11 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(g0.index.clone());
   if (P.subdiv && P.LS) { g.scale(100, 100, 100); g = P.LS.modify(g, P.subdiv, { split: false, uvSmooth: false, preserveEdges: false, flatOnly: false }); g.scale(.01, .01, .01); }
   if (P.MV) { g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = P.MV(g, 1e-6); }
+  // open the wrist: drop the cap beyond a plane across the wrist, so a forearm can be lofted from the opening
+  if (P.cut !== undefined && g.index) { const W0 = wp(B.wrist), A = W0.clone().sub(wp(B['middle-finger-metacarpal'])).normalize(), pa = g.attributes.position, ix = g.index.array, keep = [], v = new THREE.Vector3();
+    const out = i => v.fromBufferAttribute(pa, i).sub(W0).dot(A) > P.cut;
+    for (let t = 0; t < ix.length; t += 3) if (!out(ix[t]) && !out(ix[t + 1]) && !out(ix[t + 2])) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+    g.setIndex(keep); }
   g.computeVertexNormals();
   // skin tone: warmer, pinker at the fingertips and over the knuckles
   const FING = ['thumb', ...F], tips = FING.map(f => wp(B[f + '-tip'])), knk = F.map(f => wp(B[f + '-phalanx-proximal'])).concat(F.map(f => wp(B[f + '-phalanx-intermediate'])));
@@ -87,6 +92,14 @@ export function buildHand(THREE, gltf, P = {}, clone) {
       if (ax === 'x') v.x = sg * on; else v.z = sg * on; v.applyMatrix4(inv); pa.setXYZ(i, v.x, v.y, v.z); return true; };
     let n = 0; for (let i = 0; i < pa.count; i++) if (press(i)) n++;
     pa.needsUpdate = true; g.computeVertexNormals(); root.userData.pressed = n; }
+  // the wrist opening: the longest boundary loop of the skin, in root space (a forearm is lofted from it)
+  { const ix = g.index.array, E = new Map(), key = (a, b) => a < b ? a + '_' + b : b + '_' + a;
+    for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) { const a = ix[t + k], b = ix[t + (k + 1) % 3], kk = key(a, b); const e = E.get(kk); if (e) e.n++; else E.set(kk, { a, b, n: 1 }); }
+    const nx = new Map(); for (const e of E.values()) if (e.n === 1) { (nx.get(e.a) || nx.set(e.a, []).get(e.a)).push(e.b); (nx.get(e.b) || nx.set(e.b, []).get(e.b)).push(e.a); }
+    const seen = new Set(); let best = []; for (const st of nx.keys()) { if (seen.has(st)) continue; const loop = [st]; seen.add(st); let prev = -1, cur = st;
+      for (;;) { const nb = nx.get(cur).find(x => x !== prev && !seen.has(x)); if (nb === undefined) break; loop.push(nb); seen.add(nb); prev = cur; cur = nb; }
+      if (loop.length > best.length) best = loop; }
+    const pa = g.attributes.position, w = new THREE.Vector3(); root.userData.wristLoop = best.map(i => w.fromBufferAttribute(pa, i).applyQuaternion(mesh.quaternion).add(mesh.position).clone()); }
   root.userData.bones = {}; for (const n in B) root.userData.bones[n] = wp(B[n]).applyQuaternion(mesh.quaternion).add(mesh.position);
   return root;
 }

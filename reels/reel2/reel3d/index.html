@@ -63,7 +63,7 @@ canvas#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
 <div class="line sub" id="g2" style="top:408px">Scan your <span class="k">loomlock</span> <span class="k">key.</span></div>
 <div id="end"><div id="endIn">
   <img id="logo" src="logo_white.png">
-  <div class="line mid" id="bb" style="top:756px;font-size:78px">Build a better day.</div>
+  <div class="line mid" id="bb" style="top:760px;font-size:70px">Live now, post later.</div>
   <div id="ul"></div>
   <div id="kshadow"></div>
   <div id="kstage"><div id="keyE"></div></div>
@@ -639,7 +639,8 @@ const [sc,sg]=cv(540,1110);const SCRTEX=tex(sc);
 const FEEDH=Math.round(540*POSTH*8);const[FEEDC,FEEDG]=cv(540,FEEDH);
 let APPIMG=null;
 function drawScreen(t,scroll){const g=sg;
-  if(t<T.LAND+.05){const off=(scroll*540*.55)%FEEDH;g.drawImage(FEEDC,0,124-off);g.drawImage(FEEDC,0,124+FEEDH-off);
+  const ua=cl((t-T.LAND-.02)/.4);
+  if(ua<1){const off=(scroll*540*.55)%FEEDH;g.drawImage(FEEDC,0,124-off);g.drawImage(FEEDC,0,124+FEEDH-off);
     g.fillStyle='#fff';g.fillRect(0,0,540,124);g.fillStyle='#111';g.font='700 26px M';g.textBaseline='middle';g.fillText('9:41',52,42);
     g.fillRect(452,32,34,18);g.fillRect(487,37,3,8);g.fillStyle='#fff';g.fillRect(455,35,28,12);g.fillStyle='#111';g.fillRect(457,37,22,8);
     for(let b=0;b<4;b++)g.fillRect(404+b*8,48-b*5,5,6+b*5);
@@ -651,7 +652,8 @@ function drawScreen(t,scroll){const g=sg;
     rr(g,250,1048,40,40,10);g.stroke();g.beginPath();g.moveTo(270,1058);g.lineTo(270,1078);g.moveTo(260,1068);g.lineTo(280,1068);g.stroke();
     rr(g,356,1048,42,40,10);g.stroke();g.beginPath();g.moveTo(371,1058);g.lineTo(386,1068);g.lineTo(371,1078);g.closePath();g.stroke();
     g.beginPath();g.arc(480,1068,18,0,7);g.stroke();g.fillStyle='#111';rr(g,200,1098,140,7,3.5);g.fill()}
-  else{g.drawImage(APPIMG,0,0,540,1110)}
+  if(ua>0){const e=eo(ua),w=540*lerp(.16,1,e),h=1110*lerp(.16,1,e),x=270-w/2,y=lerp(60,0,e);   // app opens from where the key touched
+    g.save();g.globalAlpha=cl(ua*4);rr(g,x,y,w,h,lerp(40,0,e));g.clip();g.drawImage(APPIMG,x,y,w,h);g.restore()}
   const bl=cl((t-T.DIVE-.3)/.3);if(bl>0){g.fillStyle=`rgba(48,59,177,${bl})`;g.fillRect(0,0,540,1110)}
   g.fillStyle='#000';rr(g,190,14,160,46,23);g.fill();
   SCRTEX.needsUpdate=true}
@@ -722,10 +724,12 @@ window.setTime=function(t){
     kpos=new THREE.Vector3(lerp(dk*.9,0,eo(u)),ky-(t>T.CATCH-.28?dk*.07*Math.sin(Math.PI*cl((t-T.CATCH+.28)/.28)):0),lerp(-dk*.1,dk*.04,eo(u)));
     kRotY=lerp(-.9,Math.PI,ss((t-T.KEYIN-.15)/1.1));kRotZ=lerp(.5,0,eo(u));}
   // tape-measure rewind: slow, fast, bounce — the camera rides the key down to the phone
-  const LANDK=PH+.012;
+  const LANDK=PH+.012;let WHITE=0;
   if(t>=T.CATCH){const u=cl((t-T.CATCH)/(T.LAND-T.CATCH));
     const p=u<.22?.05*Math.pow(u/.22,2):.05+.95*Math.pow((u-.22)/.78,1.7);
     const kTop=keyAlt(Y);const yk=Math.exp(lerp(Math.log(kTop),Math.log(LANDK),p));
+    {const pc=(Math.log(kTop)-Math.log(4e4))/(Math.log(kTop)-Math.log(LANDK)),uc=pc<.05?.22*Math.sqrt(Math.max(pc,0)/.05):.22+.78*Math.pow((pc-.05)/.95,1/1.7),tc=T.CATCH+uc*(T.LAND-T.CATCH);
+      WHITE=.9*ss((t-tc+.09)/.09)*(1-ss((t-tc-.04)/.26));}
     // camera altitude keeps the key 24% of the crane distance above centre, easing into the close-up
     Y=Math.max(.06,camForKey(yk));d=dOf(Y);
     const close=ss((u-.85)/.15);d=lerp(d,.27,close);Y=lerp(Y,.112,close);
@@ -842,7 +846,7 @@ window.setTime=function(t){
     for(let k=0;k<3;k++){const a=(t-T.LAND-.12)/B-k*.34;if(a<0)continue;const ph=a-Math.floor(a),dd=140+ph*640,i=document.createElement('i');
       i.style.cssText=`left:${ix-dd/2}px;top:${iy-dd/2}px;width:${dd}px;height:${dd}px;opacity:${(1-ph)*.95*(1-cl((t-T.DIVE)/.25))}`;RG.appendChild(i)}}
   // flashes on the catch and the landing
-  $('flash').style.opacity=t>=T.CATCH&&t<T.CATCH+.1?.5*(1-(t-T.CATCH)/.1):(t>=T.LAND&&t<T.LAND+.08?.3*(1-(t-T.LAND)/.08):0);
+  $('flash').style.opacity=Math.max(WHITE,t>=T.CATCH&&t<T.CATCH+.1?.5*(1-(t-T.CATCH)/.1):(t>=T.LAND&&t<T.LAND+.08?.3*(1-(t-T.LAND)/.08):0));
   // ---- end card ----
   const E=$('end');E.style.opacity=t>=T.END-.01?1:0;
   if(t>=T.END-.01){const e=t-T.END;
@@ -874,17 +878,40 @@ key0.traverse(o=>{if(o.isMesh)o.castShadow=true});
 key=keyMesh(KF,KB);scene.add(key);
 // ---- the hand holding the phone (WebXR generic hand, MIT), with a forearm in a sleeve ----
 {const gl=await new GLTFLoader().loadAsync('models/hand_right.glb');
-  const HP={f:[-1,.25,0],n:[0,0,1],scale:1.18,box:[PW,PH,PD],k:[.004,.045,-.034],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.6,.5,.5],[0,0,.5],[0,0,.3]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#c49784'};
+  const HP={f:[-1,.25,0],n:[0,0,1],scale:1.18,box:[PW,PH,PD],cut:0,k:[.004,.045,-.034],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.6,.5,.5],[0,0,.5],[0,0,.3]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#c49784'};
   const hand=buildHand(THREE,gl,HP,skClone);hand.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});phone.add(hand);
-  const bw=hand.userData.bones,wr=bw.wrist.clone(),kn=bw['middle-finger-phalanx-proximal'].clone();
-  const dir=wr.clone().sub(kn).normalize().add(new THREE.Vector3(.15,-.55,-.45)).normalize();
-  const arm=(r0,r1,len,mat,off)=>{const g=new THREE.CylinderGeometry(r1,r0,len,40,8,false);g.translate(0,len/2,0);const m=new THREE.Mesh(g,mat);
-    m.position.copy(wr).addScaledVector(dir,off);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);m.castShadow=true;phone.add(m);return m};
-  const skinM=hand.children[0].material;
-  arm(.027,.033,.12,skinM,-.012);                                                   // forearm
+  // forearm lofted straight out of the wrist opening (no seam), easing into an oval forearm, then into a knit sleeve
+  const bw=hand.userData.bones,kn=bw['middle-finger-phalanx-proximal'].clone(),LP=hand.userData.wristLoop;
+  const C=LP.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/LP.length);
+  const nrm=new THREE.Vector3();for(let i=0;i<LP.length;i++){const p=LP[i],q=LP[(i+1)%LP.length];nrm.x+=(p.y-q.y)*(p.z+q.z);nrm.y+=(p.z-q.z)*(p.x+q.x);nrm.z+=(p.x-q.x)*(p.y+q.y)}
+  nrm.normalize();if(nrm.dot(C.clone().sub(kn))<0)nrm.negate();
+  const dir=C.clone().sub(kn).normalize().add(new THREE.Vector3(.15,-.55,-.45)).normalize();   // where the arm goes: down and back, toward the body
+  const FL=.3,P0=C,P1=C.clone().addScaledVector(nrm,.06),P2=C.clone().addScaledVector(dir,FL*.55),P3=C.clone().addScaledVector(dir,FL);
+  const bez=t=>{const a=1-t;return P0.clone().multiplyScalar(a*a*a).addScaledVector(P1,3*a*a*t).addScaledVector(P2,3*a*t*t).addScaledVector(P3,t*t*t)};
+  const tanAt=t=>bez(Math.min(1,t+.01)).sub(bez(Math.max(0,t-.01))).normalize();
+  // resample the wrist loop evenly
+  const M=64,seg=[];let tot=0;for(let i=0;i<LP.length;i++){const d=LP[i].distanceTo(LP[(i+1)%LP.length]);seg.push(d);tot+=d}
+  const R0=[];{let i=0,acc=0;for(let k=0;k<M;k++){const tgt=k/M*tot;while(i<LP.length-1&&acc+seg[i]<tgt){acc+=seg[i];i++}const f=(tgt-acc)/seg[i];R0.push(LP[i].clone().lerp(LP[(i+1)%LP.length],f))}}
+  // reference frame at the wrist; angles of the loop points in it
+  const u0=new THREE.Vector3().crossVectors(nrm,new THREE.Vector3(0,0,1)).normalize(),v0=new THREE.Vector3().crossVectors(nrm,u0).normalize();
+  let ru=0,rv=0;const ang=R0.map(p=>{const d=p.clone().sub(C);ru=Math.max(ru,Math.abs(d.dot(u0)));rv=Math.max(rv,Math.abs(d.dot(v0)));return Math.atan2(d.dot(v0),d.dot(u0))});
+  const K=40,pos=[],idx=[],q=new THREE.Quaternion();
+  for(let k=0;k<=K;k++){const t=k/K,c=bez(t),T=tanAt(t);q.setFromUnitVectors(nrm,T);const u=u0.clone().applyQuaternion(q),v=v0.clone().applyQuaternion(q);
+    const w=ss(t/.35),a=lerp(ru,.034,ss(t/.8)),b=lerp(rv,.027,ss(t/.8));          // wrist shape -> oval forearm, slightly wider toward the elbow
+    for(let i=0;i<M;i++){const ell=c.clone().addScaledVector(u,Math.cos(ang[i])*a).addScaledVector(v,Math.sin(ang[i])*b);
+      const p=k===0?R0[i]:R0[i].clone().sub(C).applyQuaternion(q).add(c).lerp(ell,w);pos.push(p.x,p.y,p.z)}}
+  for(let k=0;k<K;k++)for(let i=0;i<M;i++){const a=k*M+i,b=k*M+(i+1)%M,c2=a+M,d2=b+M;idx.push(a,b,c2,b,d2,c2)}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fg.setIndex(idx);fg.computeVertexNormals();
+  {const ftest=fg.attributes.normal,pp=fg.attributes.position,cc=new THREE.Vector3();let out=0;for(let i=0;i<M;i++){cc.fromBufferAttribute(pp,M*5+i).sub(bez(5/K));out+=cc.dot(new THREE.Vector3().fromBufferAttribute(ftest,M*5+i))}if(out<0){idx.reverse();fg.setIndex(idx);fg.computeVertexNormals()}}
+  const skinM=hand.children[0].material,sc=skinM.vertexColors?new THREE.Color(HP.skin):null;
+  if(sc){const c=new Float32Array(pos.length);for(let i=0;i<c.length;i+=3)c.set([sc.r,sc.g,sc.b],i);fg.setAttribute('color',new THREE.BufferAttribute(c,3))}
+  const fore=new THREE.Mesh(fg,skinM);fore.castShadow=fore.receiveShadow=true;phone.add(fore);
+  // knit sleeve from ~7 cm up the forearm
   const knit=new THREE.MeshStandardMaterial({color:'#2b2f63',roughness:.95});
-  const sl=arm(.039,.045,.5,knit,.07);                                             // sleeve
-  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.039,.007,12,40),knit);cuff.position.copy(wr).addScaledVector(dir,.072);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);phone.add(cuff);}
+  const ts=.28,sp=bez(ts),sd=tanAt(ts);
+  const slg=new THREE.CylinderGeometry(.05,.041,.4,40,6,false);slg.translate(0,.2,0);slg.scale(1,1,.85);
+  const sl=new THREE.Mesh(slg,knit);sl.position.copy(sp);sl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),sd);sl.castShadow=true;phone.add(sl);
+  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.041,.008,14,48),knit);cuff.scale.set(1,.85,1);cuff.position.copy(sp);cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),sd);phone.add(cuff);}
 const KEEP=new Set([EARTH,STARS,sky,rib,ribCut,phone,key,key0,sun,sun.target,hemi,fill,...CLOUDS,window.SEA]);
 for(const o of scene.children)if(!KEEP.has(o)&&o!==sun.target)o.position.y-=HG;     // the street is HG below the hand
 const LOWS=scene.children.filter(o=>!KEEP.has(o)&&!o.isLight);window.LOWS=LOWS;
