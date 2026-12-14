@@ -46,8 +46,8 @@ def crash(dur=1.6):
     r = np.random.default_rng(1); nn = int(dur * SR); w = r.standard_normal((nn, 2)).astype(np.float32)
     w = sosfilt(butter(2, [3500, 14000], 'band', fs=SR, output='sos'), w, axis=0)
     return (w * np.exp(-np.arange(nn) / SR * 3.2)[:, None] * np.minimum(1, np.arange(nn) / 40)[:, None] * 0.9).astype(np.float32)
-story = [(26, '2364', .45), (41, '600', .55), (75, '2894', .55), (90, '1490', .7), (99, '395', .35), (157, '772', .7), (157, 'crash', .35),
-         (208, '2364', 1.0), (208, '2894', .55), (209, '746', .5), (239, '2149', .55),
+story = [(26, '2364', .45), (75, '2894', .55), (90, '1490', .7), (99, '395', .35), (157, '772', .7), (157, 'crash', .35),
+         (206, '1490', .6), (209, '746', .5), (239, '2149', .55),
          (360, '772', .9), (360, 'crash', .45), (363, '2344', .5), (434, '2344', .3), (463, '2364', .5)]
 events = [(out_of(s), i, g) for s, i, g in story] + [(KB(0) - 1, '1490', .5)]  # rewind whoosh lands on "situation" -> beat 1
 fx = np.zeros((n, 2), np.float32); hits = []

@@ -284,7 +284,7 @@ function buildCards(){for(const c of cardCan){if(c.d[0]==='notifs')drawNotifs(c)
 const cards=[];const cardG=new THREE.Group();scene.add(cardG);
 const CARD_GLASS=new THREE.MeshBasicMaterial({color:0x1c1f3f,fog:true}); // solid card body (glass is kept for phone UI only)
 // one ordered feed column, like the real app: cards stacked top to bottom, scrolling up in thumb flicks
-const COL_W=740,COL_SC=COL_W*PX/1.6,COL_GAP=34,COL_PITCH=COL_W*1.25+COL_GAP,NC=12;
+const COL_W=760,COL_SC=COL_W*PX/1.6,COL_GAP=34,COL_PITCH=COL_W*1.25+COL_GAP,NC=6;
 for(let i=0;i<NC;i++){const sc=COL_SC;
   const m=new THREE.Group();
   const slab=new THREE.Mesh(new RoundedBoxGeometry(1.6*sc,2.0*sc,0.16*sc,5,0.08*sc+0.0001),CARD_GLASS);m.add(slab);
@@ -299,25 +299,25 @@ function fallDist(f){ // integrated speed: fast in 04-07, slowing in 08, stop in
 const _sp={};
 function speed(i){if(i<99)return 0;if(i<302)return 0.55; if(i<360)return lerp(0.55,0.12,eOut(seg(i,302,360))); return Math.max(0,0.12*(1-seg(i,360,375)));}
 let fallCache=[0];for(let i=1;i<=TOTAL;i++)fallCache[i]=fallCache[i-1]+speed(i-1);
-// doom 0..1: how far gone he is. The feed speeds up and the posts start piling onto each other.
-const colDoom=f=>Math.pow(cl((f-99)/(240-99)),1.15);
-function scrollCards(f){if(f<99)return 0;
-  const g=t=>{const n=Math.floor(t/BEAT),u=(t-n*BEAT)/BEAT;const c=k=>1+3.2*Math.pow(cl(k/9),1.3);
-    let S=0;for(let k=0;k<n;k++)S+=c(k);const sharp=1.7+2.2*cl(n/9);return S+c(n)*eOut(cl(u*sharp));};
-  const cont=t=>0.0009*Math.pow(Math.max(0,t-50),2); // a continuous slide under the flicks: it never rests any more
-  if(f<302)return g(f-99)+cont(f-99);
-  const t=302-99,v=(g(t)-g(t-1))*0+0.0018*(t-50); // leftover speed, bleeds off for the key
-  return g(t)+cont(t)+ (2.4)*eOut(seg(f,302,346));}
-function colPitch(f){return COL_PITCH*lerp(1,0.34,colDoom(f));}
+// scroll speed (posts per frame): thumb flicks on the beat at first, then they merge into one endless fast scroll
+const _BEATB=(Math.PI/(2*0.6));
+function scrollV(f){if(f<99)return 0;const t=f-99;
+  if(f<208){const u=(t%BEAT)/BEAT,fl=u<0.6?_BEATB*Math.sin(Math.PI*u/0.6)/BEAT:0,r=Math.pow(cl((t-22)/87),1.5);return fl*(1-0.8*r)+0.34*r;}
+  if(f<229)return lerp(0.34,0.05,eIO(seg(f,212,229)));   // overload: he spins out, the scroll coasts
+  if(f<302)return 0.05*(1-0.4*seg(f,229,302));           // the feed keeps autoplaying past him
+  return 0.03*(1-eOut(seg(f,302,330)));}
+const _scr=[0];for(let i=1;i<=TOTAL+1;i++)_scr[i]=_scr[i-1]+scrollV(i-1);
+function scrollCards(f){const ff_=Math.max(0,Math.min(f,TOTAL)),i0=Math.floor(ff_);return lerp(_scr[i0],_scr[i0+1],ff_-i0);}
+const colDoom=f=>0;
+function colPitch(f){return COL_PITCH;}
 function colPostY(n,f){return H/2-COL_PITCH*0.4+(n-scrollCards(f))*colPitch(f);}
-function colPostOf(j,f){ // which post the j-th card mesh shows right now (posts n = j mod NC)
-  const S=scrollCards(f),P=colPitch(f),nTop=Math.floor(S-(H/2+800)/P);let n=nTop+((j-nTop)%NC+NC)%NC;return n;}
+function colPostOf(j,f){const S=scrollCards(f),P=colPitch(f),nTop=Math.floor(S-(H/2+800)/P);return nTop+((j-nTop)%NC+NC)%NC;}
 function layoutCards(f,alpha){
   const d=colDoom(f);
   for(const m of cards){const u=m.userData;const n=colPostOf(u.i,f);const y=colPostY(n,f);
     // order at first; as he sinks in, posts drift off-axis and tilt, each new one landing on top of the last
-    const jx=d*(Math.sin(n*2.3)*130+Math.sin(n*0.7)*40),rz=d*Math.sin(n*1.7)*0.16;
-    const p=px2w(540+jx,y);m.position.set(p.x,p.y,0.06*(n-scrollCards(f)));m.rotation.set(0,0,rz);u.n=n;
+    const jx=0,rz=0;
+    const p=px2w(540+jx,y);m.position.set(p.x,p.y,0);m.rotation.set(0,0,rz);u.n=n;
     const ti=((n%cardTexs.length)+cardTexs.length)%cardTexs.length;if(u.ui.material.map!==cardTexs[ti]){u.ui.material.map=cardTexs[ti];u.ui.material.needsUpdate=true;}
     m.renderOrder=n;u.ui.renderOrder=n+0.5;
     u.ui.material.opacity=alpha;m.visible=alpha>0.02&&y>-700&&y<H+700;}
@@ -384,6 +384,7 @@ ov.innerHTML=`<defs>
     <feMerge><feMergeNode in="sh"/><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
   <radialGradient id="doomV" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#3a0618" stop-opacity="0"/><stop offset="1" stop-color="#3a0618" stop-opacity=".55"/></radialGradient>
+  <filter id="tshadow" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#05061a" flood-opacity=".75"/></filter><filter id="vblur" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur id="vblurG" stdDeviation="0 0"/></filter>
   <filter id="cblur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
   <radialGradient id="spot"><stop offset="0" stop-color="${LOOK==='lav'?'#ffffff':'#8a90cc'}" stop-opacity="${LOOK==='lav'?.8:.34}"/><stop offset=".55" stop-color="${LOOK==='lav'?'#ffffff':'#6a74f0'}" stop-opacity="${LOOK==='lav'?.3:.14}"/><stop offset="1" stop-color="#6a74f0" stop-opacity="0"/></radialGradient></defs><g id="fxB"></g><g id="Lwrap" filter="url(#lsep)">${LOCKY}</g><g id="fxF"></g>`;
 const $=id=>document.getElementById(id);
@@ -503,7 +504,7 @@ function drawMemeCaps(o,f){
 function timePill(f){
   let mins,good=false,a=0;
   if(f>=99&&f<300){mins=4+72*Math.pow(cl((f-99)/(238-99)),1.6);a=cl((f-99)/6)*(1-cl((f-294)/6));
-    if(f>=157&&f<200)a*=1-cl((f-157)/5);else if(f>=200)a*=cl((f-200)/6);} // out of the way while Locky fills the frame
+    if(f>=157&&f<200)a*=1-cl((f-157)/5);else if(f>=200&&f<229)a*=cl((f-200)/6)*(1-cl((f-225)/4));else if(f>=229)a=0;} // out of the way while Locky fills the frame
   else if(f>=440&&f<=TOTAL){mins=1;good=true;a=cl((f-440)/6);}
   if(!a)return '';
   mins=Math.round(mins);const t=7*60+58+mins,hh=Math.floor(t/60),mm=String(t%60).padStart(2,'0');
@@ -613,7 +614,7 @@ function shotLogic(f){
         if(t<4){pose.eyes='happy';}}
     }
     if(shot===2){
-      scrMode.notif=l/7;
+      scrMode.notif=0; // no notification: he only meant to check the time
       const t=eOut(seg(l,3,14));
       pose.rot=lerp(0,14,t);pose.eyeDy=lerp(8,26,t);pose.eyeDx=lerp(0,-6,t);pose.sy*=lerp(1,1.06,t);pose.armL=lerp(0,-25,t);pose.armR=lerp(0,30,t);
       pose.eyes='wide';pose.eyeK=lerp(1,1.2,t);pose.mouth=t>.5?'o':'smile';pose.mouthK=0.6;pose.turn=lerp(0,-0.18,t);
@@ -621,7 +622,7 @@ function shotLogic(f){
       ff+=corners(seg(l,0,3)*(1-seg(l,24,29)));
     }
     if(shot===3){
-      scrMode.notif=2;
+      scrMode.notif=0;
       const [fx,fy]=lockyFeetOnPhone();
       const ant=seg(l,0,5),pull=seg(l,5,18);
       // anticipation squash, then stretched down into screen center
@@ -683,13 +684,13 @@ function shotLogic(f){
     pose={x:535,y:1120,pivot:'center',s:1.4,rot:FALL_SWAY(f),eyes:'wide',eyeK:1.3,mouth:'grin',armL:-18,armR:16,legL:8,legR:-8,eyeDy:0};
     const g6=(()=>{const lx=pose.x,ly=pose.y;return {lx,ly,t:gazePost(f,CUTS[3]+12,lx,ly),tl:gazeSmooth(f-2,CUTS[3]+12,lx,ly,12),ts:gazeSmooth(f,CUTS[3]+12,lx,ly,10)};})();
     if(l<hit)applyGaze(pose,g6.t,g6.tl,1,g6.lx,g6.ly);
-    notif.visible=true;
+    notif.visible=false;
     if(l<hit){const t=eIn(l/hit);const a=px2w(lerp(-300,470,t),lerp(500,860,t));notif.position.set(a.x,a.y,2);notif.rotation.set(0,0,lerp(0.6,-0.2,t));notif.scale.setScalar(1.3);}
     else{const t=(l-hit)/20;const a=px2w(lerp(470,1300,t),lerp(860,500,t)-300*Math.sin(t*3));notif.position.set(a.x,a.y,2);notif.rotation.set(0,0,-0.2-t*4);notif.scale.setScalar(1.3);}
     if(l>=hit){const t=l-hit;pose.eyes='x';pose.mouth='wavy';
-      pose.rot+=26*Math.exp(-t*0.14)*Math.sin(t*0.42+0.3);pose.turn=-0.4*Math.exp(-t*0.1)*Math.cos(t*0.3);const k3=eOut(cl(t/4))*(1-0.6*eIO(cl((t-6)/14)));pose.armL=lerp(-18,-120,k3);pose.armR=lerp(16,120,k3);pose.faceDx=-14*Math.exp(-t*0.15);pose.sx=1+0.22*Math.exp(-t*0.22)*Math.cos(t*0.6);pose.sy=1-0.2*Math.exp(-t*0.22)*Math.cos(t*0.6);
+      pose.rot+=26*Math.exp(-t*0.14)*Math.sin(t*0.42+0.3);pose.turn=-0.4*Math.exp(-t*0.1)*Math.cos(t*0.3);const k3=eIO(cl(t/7))*(1-0.6*eIO(cl((t-8)/14))); // whirled by the scroll, not hit: arms fly out over ~7 framespose.armL=lerp(-18,-120,k3);pose.armR=lerp(16,120,k3);pose.faceDx=-14*Math.exp(-t*0.15);pose.sx=1+0.22*Math.exp(-t*0.22)*Math.cos(t*0.6);pose.sy=1-0.2*Math.exp(-t*0.22)*Math.cos(t*0.6);
       pose.stars=eOut(cl(t/4));pose.starsT=t/30;
-      ff+=impactBurst(450,860,t/7);const k=shake(f,CUTS[5]+hit,9,10);stg={tx:k[0],ty:k[1],rot:k[2]};}
+      const k=shake(f,CUTS[5]+hit,9,10);stg={tx:k[0],ty:k[1],rot:k[2]};}
     applyReach(pose,g6.ts,0.9*(1-eOut(seg(l,hit,hit+6))),g6.lx,g6.ly);frame(pose,lerp(1.95,1,back),540,900);
   }
   if(shot===7){
@@ -700,10 +701,13 @@ function shotLogic(f){
       turn:Math.sin(l*0.12)*0.4*limp,stars:1-seg(l,30,45),starsT:(l+21)/30,eyeDy:0};
     if(l>36){pose.eyes='wide';pose.eyeK=lerp(1,1.15,eOut(seg(l,36,46)));pose.mouth='flat';pose.armL=lerp(pose.armL,-20,eIO(seg(l,36,52)));pose.armR=lerp(pose.armR,20,eIO(seg(l,36,52)));}
     // clock sits upper right, readable at 9:14
-    clock.visible=true;const e=eOut(seg(l,0,10));const p=px2w(lerp(1300,770,e),lerp(900,760,e)-l*1.2);clock.position.set(p.x,p.y,1.5);clock.scale.setScalar(1.15);
-    clock.rotation.z=0;setClock(9,14);
-    const r=w2px(new THREE.Vector3(p.x+1.15,p.y,1.5));_clockR=Math.abs(r[0]-w2px(clock.position)[0])+20;
-    {const c=w2px(clock.position),cp=[c[0],c[1]+l*0.6];applyGaze(pose,c,cp,eIO(seg(l,36,54)),pose.x,pose.y);}
+    // the time, the way the iPhone lock screen shows it: date + big numerals, and how long it has been
+    clock.visible=false;{const e=eOut(seg(l,0,10)),TX=765,TY=760+(1-e)*40;
+      fb+=`<g opacity="${e}" style="font-family:M;text-anchor:middle" filter="url(#tshadow)">
+        <text x="${TX}" y="${TY-205}" style="font-weight:700;font-size:40px;fill:rgba(255,255,255,.92)">Tuesday, December 8</text>
+        <text x="${TX}" y="${TY}" style="font-weight:800;font-size:200px;fill:#fff;letter-spacing:-4px">9:14</text>
+        <rect x="${TX-150}" y="${TY+22}" width="300" height="66" rx="33" style="fill:rgba(14,17,48,.85);stroke:#F96A78;stroke-width:3"/><text x="${TX}" y="${TY+70}" style="font-weight:800;font-size:42px;fill:#F96A78">+1 h 16 min</text></g>`;
+      const c=[TX,TY-80],cp=[c[0],c[1]+l*0.6];applyGaze(pose,c,cp,eIO(seg(l,36,54)),pose.x,pose.y);}
   }
   if(shot===8){
     const t=l/58;
@@ -830,7 +834,8 @@ function render(f,mode='full'){
    <rect width="1080" height="660" fill="url(#scT)" opacity="${k}"/><rect y="1300" width="1080" height="620" fill="url(#scB)" opacity="${k}"/>`+spot;}
   fxB.innerHTML=spot+fb;fxF.innerHTML=ff;
   {const sh=shotOf(f)[0];let k=0;if(sh>=4&&sh<=7)k=sh===4?eIO(seg(l,0,12)):1;if(sh===8)k=1-eIO(seg(l,18,40));
-   glc.style.filter=k>0?`blur(${(1.6*k).toFixed(2)}px) brightness(${(1-0.26*k).toFixed(3)}) saturate(${(1-0.15*k).toFixed(3)})`:'';}
+   const mb=Math.min(34,Math.max(0,scrollV(f)-0.07)*COL_PITCH*0.36);document.getElementById('vblurG').setAttribute('stdDeviation',`${(1.4*k).toFixed(2)} ${(1.4*k+mb).toFixed(2)}`);
+   glc.style.filter=k>0?`url(#vblur) brightness(${(1-0.26*k).toFixed(3)}) saturate(${(1-0.15*k).toFixed(3)})`:'';}
   window._pose={x:pose.x,y:pose.y,s:pose.s??1,rot:pose.rot||0,aL:pose.armL||0,aR:pose.armR||0,op:pose.opacity??1,shot,l};
   stageFX(stg);
   if(MEME&&_O>=0&&_O<KB(0)){ // freeze: slow push on Locky, colour drains; rewind: tape wobble
