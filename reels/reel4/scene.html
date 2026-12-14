@@ -219,7 +219,7 @@ const FEED=[ // kind, media, user, avatar, likes, caption
  ['video','1210','two.fluffs','av2','27.5K','brothers'],
  ['photo','golden','sunny.goldie','av3','15.1K','first day home'],
 ];
-const CW=400,CH=500,MEDIA_Y=64,MEDIA_H=318;
+const CW=400,CH=560,MEDIA_Y=64,MEDIA_H=400,TEXS=2; // feed posts: full-bleed like the app (header, square media, actions, caption)
 const IMG={},VID={};
 function heart(x,cx,cy,s,fill){x.beginPath();x.moveTo(cx,cy+s*0.9);x.bezierCurveTo(cx-s*1.3,cy-s*0.1,cx-s*0.6,cy-s*1.05,cx,cy-s*0.35);x.bezierCurveTo(cx+s*0.6,cy-s*1.05,cx+s*1.3,cy-s*0.1,cx,cy+s*0.9);x.closePath();fill?x.fill():x.stroke();}
 function icons(x,y,liked){
@@ -248,11 +248,11 @@ function cardFill(x,w,h,r){ // a plain feed card, like the app in dark mode: sol
 }
 function drawPost(t,d,f){
   const x=t.x;const [kind,media,user,av,likes,cap]=d;
-  x.clearRect(0,0,CW,CH);cardFill(x,CW,CH,30);x.save();x.shadowColor='rgba(10,12,50,.35)';x.shadowBlur=6;
+  x.setTransform(TEXS,0,0,TEXS,0,0);x.fillStyle='#0d0e22';x.fillRect(0,0,CW,CH);x.save();
   avatar(x,IMG[av],34,32,17);
   x.fillStyle='#fff';x.font='700 17px M';x.textAlign='left';x.textBaseline='middle';x.fillText(user,62,32);
   x.fillStyle='#fff';for(let i=0;i<3;i++){x.beginPath();x.arc(360+i*9,32,2.3,0,7);x.fill();}
-  x.save();x.shadowBlur=0;rr(x,12,MEDIA_Y,CW-24,MEDIA_H,20);x.clip();
+  x.save();x.beginPath();x.rect(0,MEDIA_Y,CW,MEDIA_H);x.clip();
   if(kind==='video'){const fr=VID[media];cover(x,fr[Math.floor(f)%fr.length],0,MEDIA_Y,CW,MEDIA_H);
     // reel chrome: progress bar + mute pill
     x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW,4);x.fillStyle='#fff';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW*((f%fr.length)/fr.length),4);
@@ -264,7 +264,7 @@ function drawPost(t,d,f){
   x.fillStyle='#fff';x.font='700 17px M';x.fillText(likes+' likes',18,MEDIA_Y+MEDIA_H+66);
   x.font='700 16px M';x.fillText(user,18,MEDIA_Y+MEDIA_H+94);const uw=x.measureText(user).width;
   x.fillStyle='rgba(255,255,255,.88)';x.font='16px Helvetica, Arial, sans-serif';x.fillText(cap,26+uw,MEDIA_Y+MEDIA_H+94);
-  x.restore();
+  x.restore();x.setTransform(1,0,0,1,0,0);
   t.t.needsUpdate=true;
 }
 const NOTIFS=[['av2','maya.rios','liked your photo','2m'],['av1','tomi.travels','started following you','5m'],['av4','lu.cooks','commented: "omg recipe pls"','9m'],['av3','border.collie.life','posted a new reel','12m']];
@@ -277,18 +277,18 @@ function drawNotifs(t){
     x.textAlign='left';x.fillStyle='rgba(255,255,255,.9)';x.font='16px Helvetica, Arial, sans-serif';x.fillText(msg,98,y+68);});
   x.restore();t.t.needsUpdate=true;
 }
-const cardTexs=FEED.map(()=>canvasTex(CW,CH).t);
+const cardTexs=FEED.map(()=>canvasTex(CW*TEXS,CH*TEXS).t);
+const POSTS=FEED.map((d,i)=>d[0]==='notifs'?-1:i).filter(i=>i>=0); // the column shows posts only
 const cardCan=cardTexs.map((t,i)=>({t,x:t.image.getContext('2d'),d:FEED[i]}));
 function paintCards(f){for(const c of cardCan){if(c.d[0]==='video')drawPost(c,c.d,f);}}
 function buildCards(){for(const c of cardCan){if(c.d[0]==='notifs')drawNotifs(c);else drawPost(c,c.d,0);}}
 const cards=[];const cardG=new THREE.Group();scene.add(cardG);
 const CARD_GLASS=new THREE.MeshBasicMaterial({color:0x1c1f3f,fog:true}); // solid card body (glass is kept for phone UI only)
 // one ordered feed column, like the real app: cards stacked top to bottom, scrolling up in thumb flicks
-const COL_W=760,COL_SC=COL_W*PX/1.6,COL_GAP=34,COL_PITCH=COL_W*1.25+COL_GAP,NC=6;
+const COL_W=1080,COL_SC=COL_W*PX/1.6,COL_PITCH=COL_W*CH/CW,NC=4;
 for(let i=0;i<NC;i++){const sc=COL_SC;
   const m=new THREE.Group();
-  const slab=new THREE.Mesh(new RoundedBoxGeometry(1.6*sc,2.0*sc,0.16*sc,5,0.08*sc+0.0001),CARD_GLASS);m.add(slab);
-  const ui=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,2.0*sc),new THREE.MeshBasicMaterial({map:cardTexs[i],transparent:true,toneMapped:false,fog:true,depthWrite:false}));ui.position.z=0.082*sc;m.add(ui);m.userData.ui=ui;
+  const ui=new THREE.Mesh(new THREE.PlaneGeometry(1.6*sc,1.6*sc*CH/CW),new THREE.MeshBasicMaterial({map:cardTexs[POSTS[i]],toneMapped:false,fog:true}));m.add(ui);m.userData.ui=ui;
   Object.assign(m.userData,{i,z:0});cards.push(m);cardG.add(m);}
 const streaks=[];
 scene.fog=new THREE.Fog(LS.fog,22,52);
@@ -318,9 +318,9 @@ function layoutCards(f,alpha){
     // order at first; as he sinks in, posts drift off-axis and tilt, each new one landing on top of the last
     const jx=0,rz=0;
     const p=px2w(540+jx,y);m.position.set(p.x,p.y,0);m.rotation.set(0,0,rz);u.n=n;
-    const ti=((n%cardTexs.length)+cardTexs.length)%cardTexs.length;if(u.ui.material.map!==cardTexs[ti]){u.ui.material.map=cardTexs[ti];u.ui.material.needsUpdate=true;}
+    const ti=POSTS[((n%POSTS.length)+POSTS.length)%POSTS.length];if(u.ui.material.map!==cardTexs[ti]){u.ui.material.map=cardTexs[ti];u.ui.material.needsUpdate=true;}
     m.renderOrder=n;u.ui.renderOrder=n+0.5;
-    u.ui.material.opacity=alpha;m.visible=alpha>0.02&&y>-700&&y<H+700;}
+    u.ui.material.color.setScalar(alpha);m.visible=alpha>0.02&&y>-900&&y<H+900;}
 }
 
 // ---------- Locky (2D, official art) ----------
@@ -476,11 +476,7 @@ function shake(f,f0,amp,dur=8){const t=f-f0;if(t<0||t>dur)return [0,0,0];const k
 const tx=$('tx');
 const CAPS=[ // [start,end, top px, lines:[[text,class]] ] words pop on the beat-ish cadence
   {a:2,b:70,y:250,lines:[['7:58 a.m. Just',''],['checking the time.','']]},
-  {a:103,b:157,y:330,lines:[['just one more','']]},
-  {a:159,b:200,y:300,lines:[['ok. LAST one.','']]},
-  {a:232,b:302,y:300,lines:[['wait. what was','',],['I doing?','']]},
-  {a:316,b:358,y:300,lines:[['huh?',''],["what's that?",'yel']]},
-  {a:360,b:424,y:300,st:2.2,lines:[['Found the bottom.',''],['Scan your loomlock key.','coral']]},
+  {a:360,b:424,y:300,st:2.2,lines:[['Scan your loomlock key.','coral']]},
   {a:437,b:533,y:290,lines:[['7:58 a.m. *Actually*',''],['just checking the time.','']]},
 ];
 // intro captions follow the voice word by word (whisper timings, seconds)
@@ -803,6 +799,27 @@ function secondary(f){
   return {sm,shk:cl2(ch.shk[0],28),lean:cl2(ch.lean[0],.45),arm:cl2(ch.arm[0],32),leg:cl2(ch.leg[0],35),sq:cl2(ch.sq[0],.35),fx:cl2(ch.fx[0],26),fy:cl2(ch.fy[0],26)};
 }
 
+// fixed app chrome over the feed (generic, no real logos): status bar + app bar on top, tab bar at the bottom
+function appChrome(k,f){const mn=478+Math.round(4+72*Math.pow(cl((f-99)/(238-99)),1.6)),clk=`${Math.floor(mn/60)}:${String(mn%60).padStart(2,'0')}`; // the status-bar time runs away while he scrolls
+ if(k<=0.01)return '';const S='fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"';
+ const hrt=(cx,cy,s)=>`<path d="M${cx},${cy+s*.9} C${cx-s*1.3},${cy-s*.1} ${cx-s*.6},${cy-s*1.05} ${cx},${cy-s*.35} C${cx+s*.6},${cy-s*1.05} ${cx+s*1.3},${cy-s*.1} ${cx},${cy+s*.9}Z" ${S}/>`;
+ return `<g opacity="${k}" font-family="M">
+ <rect width="1080" height="250" fill="#0d0e22"/>
+ <text x="64" y="70" fill="#fff" font-size="40" font-weight="800">${clk}</text>
+ <g fill="#fff">${[0,1,2,3].map(i=>`<rect x="${846+i*15}" y="${66-10-i*7}" width="10" height="${12+i*7}" rx="2"/>`).join('')}</g>
+ <rect x="922" y="44" width="70" height="32" rx="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="927" y="49" width="44" height="22" rx="5" fill="#fff"/><rect x="995" y="54" width="5" height="12" rx="2" fill="#fff" fill-opacity=".6"/>
+ <text x="56" y="192" fill="#fff" font-size="60" font-weight="800" letter-spacing="-1.5">Feed</text><path d="M212,172 l14,14 l14,-14" ${S}/>
+ ${hrt(918,174,24)}<circle cx="936" cy="150" r="9" fill="#ff3040"/>
+ <path d="M988,150 L1036,150 L1009,198 L1005,176 Z M1005,176 L1036,150" ${S}/>
+ <rect y="249" width="1080" height="2" fill="#fff" fill-opacity=".08"/>
+ <rect y="1772" width="1080" height="148" fill="#0d0e22"/><rect y="1772" width="1080" height="2" fill="#fff" fill-opacity=".08"/>
+ <g transform="translate(0,1834)">
+  <path d="M90,22 L90,-6 L126,-30 L162,-6 L162,22 Z" fill="#fff" stroke="#fff" stroke-width="4.5" stroke-linejoin="round"/>
+  <circle cx="324" cy="-6" r="22" ${S}/><path d="M340,10 L356,26" ${S}/>
+  <rect x="512" y="-30" width="56" height="56" rx="16" ${S}/><path d="M540,-14 L540,10 M528,-2 L552,-2" ${S}/>
+  <rect x="728" y="-30" width="56" height="56" rx="16" ${S}/><path d="M748,-14 L768,-2 L748,10 Z" fill="#fff"/>
+  <circle cx="954" cy="-2" r="28" fill="#2a2f66" stroke="#fff" stroke-width="3"/><circle cx="954" cy="-10" r="9" fill="#fff"/><path d="M938,14 Q954,-4 970,14" fill="#fff"/>
+ </g></g>`;}
 function render(f,mode='full'){
   const {shot,l,pose,bgKind,bgA,stg,fb,ff,scrMode}=shotLogic(f);
   const sec=secondary(f);shotLogic(f); // re-run so the 3D objects hold frame f
@@ -831,7 +848,7 @@ function render(f,mode='full'){
   {const sh=shotOf(f)[0];let k=0;if(sh>=4&&sh<=8)k=1;if(sh===9)k=1-seg(l,2,22);if(sh===4)k*=eIO(seg(l,0,8));
    if(k>0)spot=`<defs><linearGradient id="scT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2c" stop-opacity=".93"/><stop offset=".62" stop-color="#0b0d2c" stop-opacity=".82"/><stop offset="1" stop-color="#0b0d2c" stop-opacity="0"/></linearGradient>
    <linearGradient id="scB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2c" stop-opacity="0"/><stop offset="1" stop-color="#0b0d2c" stop-opacity=".75"/></linearGradient></defs>
-   <rect width="1080" height="660" fill="url(#scT)" opacity="${k}"/><rect y="1300" width="1080" height="620" fill="url(#scB)" opacity="${k}"/>`+spot;}
+   <rect width="1080" height="660" fill="url(#scT)" opacity="${k*(MEME&&_O>=FRZ_O&&_O<RW_O?1:0)}"/><rect y="1300" width="1080" height="620" fill="url(#scB)" opacity="${k*.6}"/>`+spot+appChrome(k,f);}
   fxB.innerHTML=spot+fb;fxF.innerHTML=ff;
   {const sh=shotOf(f)[0];let k=0;if(sh>=4&&sh<=7)k=sh===4?eIO(seg(l,0,12)):1;if(sh===8)k=1-eIO(seg(l,18,40));
    const mb=Math.min(34,Math.max(0,scrollV(f)-0.07)*COL_PITCH*0.36);document.getElementById('vblurG').setAttribute('stdDeviation',`${(1.4*k).toFixed(2)} ${(1.4*k+mb).toFixed(2)}`);
