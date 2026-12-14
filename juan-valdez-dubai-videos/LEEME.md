@@ -23,3 +23,9 @@ Todavía no tienen música ni efectos de sonido.
 ## Cómo cambiar una toma pendiente por el clip real
 `node tools/render.js <esta carpeta> salida.mp4 <0|1|2> "" '{"0":"clips/r1s1.mp4"}'`
 (el número de la toma empieza en 0). Los clips se recortan solos al largo de la toma.
+
+## Toma de la llave R2-S3 (provisoria)
+- Fuente: video de Gemini de la llave sobre el posavasos (`key_in`, no incluido). La IA inventó el arte de la tarjeta y redibujó a Locky.
+- `tools/keyfix2.py` pega el arte real (`llave_referencia/llave-experiencia_frente.jpg`) encima de la tarjeta, que no se mueve en el video.
+- Se usan los cuadros 166–213 (2 s): el teléfono se apoya al lado de la llave. Durante el escaneo la mano y el teléfono tapan la tarjeta y el arte inventado se colaba, por eso se dejó fuera.
+- Antes de publicar hay que filmarla de verdad, igual que R1-S5 (sigue con la llave de muestra).
