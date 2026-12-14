@@ -105,7 +105,7 @@ function mono(xs,ys){const n=xs.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((y
 // real heights: door 2 m · pitch 100 m · Eiffel Tower 330 m · One World Trade Center 541 m · Burj Khalifa 828 m
 // the phone is held at chest height: the world sits HG below it, and the counter reads height above the street
 const HG=1.25;
-const KT=[0,T.GROW,T.GROW+1.1,T.DOOR,T.DOOR+.9,T.PITCH,T.PITCH+.9,T.EIFF,T.EIFF+.9,T.WTC,T.WTC+.9,T.BURJ,T.BURJ+.9,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
+const KT=[0,T.GROW,T.GROW+1.1,T.DOOR,T.DOOR+1.1,T.PITCH,T.PITCH+1.1,T.EIFF,T.EIFF+1.1,T.WTC,T.WTC+1.1,T.BURJ,T.BURJ+1.1,T.CLOUD,T.SPACE,T.SPACE+.45,T.KEYIN,T.CATCH];
 const KY=[.1,.11,.42,2-HG,2.3-HG,100-HG,106-HG,330-HG,345-HG,541-HG,562-HG,828-HG,860-HG,1250,100000,160000,700000,3500000];
 const shown=y=>y+HG*cl(y/.5);                        // world altitude -> metres above the street
 const LY=mono(KT,KY.map(Math.log));
@@ -116,7 +116,14 @@ const wOf=Y=>.058*dOf(Y)/D0;                          // ribbon width: constant 
 const azOf=Y=>.2+.22*((u=>u*u*(3-2*u))(Math.min(1,Math.log(Y+1)/Math.log(1400))));
 // place a landmark k metres behind the ribbon (along the view axis at its altitude) and s metres to the side
 const place=(Y,k,s)=>{const a=azOf(Y);return[-Math.sin(a)*k+Math.cos(a)*s,-Math.cos(a)*k-Math.sin(a)*s,a]};
-const P_PITCH=place(100,150,-46),P_WTC=place(541,340,-125),P_EIFF=place(330,300,-88),P_BURJ=place(828,1000,330);
+// each landmark stands in its own direction; the camera orbits round the ribbon to face it (PHI = camera azimuth at that milestone)
+const PHI={DOOR:.2,PITCH:-1.1,EIFF:-2.4,WTC:-3.7,BURJ:-5.0,HIGH:.42-2*Math.PI};   // one continuous clockwise spiral
+const placeA=(a,k,s)=>[-Math.sin(a)*k+Math.cos(a)*s,-Math.cos(a)*k-Math.sin(a)*s,a];
+const P_PITCH=placeA(PHI.PITCH,150,46),P_EIFF=placeA(PHI.EIFF,300,-95),P_WTC=placeA(PHI.WTC,360,120),P_BURJ=placeA(PHI.BURJ,1000,-300);
+// camera azimuth over time: hold facing each landmark, swing (ease in-out) to the next one in between
+const AZK=[[0,PHI.DOOR],['DOOR',.9,PHI.DOOR],['PITCH',-.45,PHI.PITCH],['PITCH',.9,PHI.PITCH],['EIFF',-.45,PHI.EIFF],['EIFF',.9,PHI.EIFF],['WTC',-.45,PHI.WTC],['WTC',.9,PHI.WTC],['BURJ',-.45,PHI.BURJ],['BURJ',.9,PHI.BURJ],['CLOUD',0,PHI.HIGH]]
+  .map(k=>k.length===2?k:[T[k[0]]+k[1],k[2]]);
+const azPath=t=>{if(t<=AZK[0][0])return AZK[0][1];for(let i=1;i<AZK.length;i++)if(t<AZK[i][0]){const[a0,v0]=AZK[i-1],[a1,v1]=AZK[i];const u=(t-a0)/(a1-a0);return lerp(v0,v1,u*u*u*(u*(u*6-15)+10))}return AZK[AZK.length-1][1]};
 
 /* ---------- renderer ---------- */
 const W=1080,H=1920;
@@ -153,7 +160,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(50000,64,32),new THREE.ShaderM
   fragmentShader:`uniform sampler2D uPhoto;uniform vec3 uHaze,uLow;uniform float uAz0,uArcW,uE0,uE1,uGain,uHazeK,uSpace;varying vec3 vd;
    void main(){vec3 d=normalize(vd);float el=asin(clamp(d.y,-1.,1.));float az=atan(d.x,d.z);
    float da=mod(az-uAz0+3.14159265,6.2831853)-3.14159265;
-   vec2 uv=vec2(clamp(da/uArcW+.5,.002,.998),clamp((el-uE0)/(uE1-uE0),.002,.998));
+   float ux=da/uArcW+.5;ux=1.-abs(mod(ux,2.)-1.);vec2 uv=vec2(clamp(ux,.002,.998),clamp((el-uE0)/(uE1-uE0),.002,.998));
    vec3 c=texture2D(uPhoto,uv).rgb*uGain;
    float hz=1.-smoothstep(-.01,.2,el);c=mix(c,uHaze,hz*uHazeK);
    if(el<-.01)c=mix(uHaze,uLow,clamp((-el-.01)*3.,0.,1.));
@@ -413,39 +420,60 @@ const LMK=[];
   scene.add(G);LMK.push(G);}
 
 /* ---------- milestone 3: Eiffel Tower (330 m) ---------- */
+// real profile: 125 m base, four curved legs that meet at ~180 m, platforms at 57 / 115 / 276 m, puddled-iron lattice everywhere
 {const G=new THREE.Group();G.position.set(P_EIFF[0],0,P_EIFF[1]);G.rotation.y=P_EIFF[2]+.3;
-  const[c,g]=cv(256,256);g.clearRect(0,0,256,256);g.strokeStyle='#fff';g.lineWidth=14;g.strokeRect(0,0,256,256);g.lineWidth=9;
-  g.beginPath();g.moveTo(0,0);g.lineTo(256,256);g.moveTo(256,0);g.lineTo(0,256);g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
+  const W=y=>y<276?62.5*Math.exp(-y/109):lerp(5,2.6,(y-276)/24);                 // half-width of the envelope
+  // truss panel: heavy chords, double diagonals, a mid strut and small sub-lattice
+  const[c,g]=cv(256,256);g.clearRect(0,0,256,256);g.strokeStyle='#fff';g.lineCap='square';
+  g.lineWidth=18;g.strokeRect(0,0,256,256);
+  g.lineWidth=8;g.beginPath();g.moveTo(0,0);g.lineTo(256,256);g.moveTo(256,0);g.lineTo(0,256);g.stroke();
+  g.lineWidth=5;g.beginPath();g.moveTo(0,128);g.lineTo(256,128);g.moveTo(128,0);g.lineTo(0,128);g.lineTo(128,256);g.lineTo(256,128);g.lineTo(128,0);g.stroke();
+  g.lineWidth=2.5;for(let i=1;i<8;i++){g.beginPath();g.moveTo(i*32,0);g.lineTo(i*32,10);g.moveTo(i*32,246);g.lineTo(i*32,256);g.moveTo(0,i*32);g.lineTo(10,i*32);g.moveTo(246,i*32);g.lineTo(256,i*32);g.stroke()}
   const lt=tex(c,true);
-  const lm=new THREE.MeshStandardMaterial({map:lt,alphaMap:lt,alphaTest:.4,transparent:false,side:THREE.DoubleSide,color:'#c79a7a',emissive:'#ffb85a',emissiveIntensity:.55,roughness:.6,metalness:.3});
-  // tapered square tube between two centers
+  const lm=new THREE.MeshStandardMaterial({map:lt,alphaMap:lt,alphaTest:.4,side:THREE.DoubleSide,color:'#9a6a4c',emissive:'#ffad55',emissiveIntensity:.5,roughness:.65,metalness:.35});
   function tube(p0,h0,p1,h1,rep){const g=new THREE.BufferGeometry(),P=[],U=[];
     const cs=[[-1,-1],[1,-1],[1,1],[-1,1]];
     for(let s=0;s<4;s++){const a=cs[s],b=cs[(s+1)%4];
       const v=[[p0.x+a[0]*h0,p0.y,p0.z+a[1]*h0],[p0.x+b[0]*h0,p0.y,p0.z+b[1]*h0],[p1.x+b[0]*h1,p1.y,p1.z+b[1]*h1],[p1.x+a[0]*h1,p1.y,p1.z+a[1]*h1]];
-      P.push(...v[0],...v[1],...v[2],...v[0],...v[2],...v[3]);const r=rep;U.push(0,0,r[0],0,r[0],r[1],0,0,r[0],r[1],0,r[1]);}
+      P.push(...v[0],...v[1],...v[2],...v[0],...v[2],...v[3]);U.push(0,rep[0],rep[1],rep[0],rep[1],rep[2],0,rep[0],rep[1],rep[2],0,rep[2]);}
     g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();return g}
   const parts=[];
-  const LY=[0,28,57,86,115],LC=[50,42,33,25,18],LH=[12,10.5,9,7.5,6];
-  for(const sx of[-1,1])for(const sz of[-1,1])for(let i=0;i<4;i++)
-    parts.push(tube(new THREE.Vector3(sx*LC[i],LY[i],sz*LC[i]),LH[i],new THREE.Vector3(sx*LC[i+1],LY[i+1],sz*LC[i+1]),LH[i+1],[2,3]));
-  const UY=[115,160,200,240,276],UH=[20,13.5,9.5,6.8,4.6];
-  for(let i=0;i<4;i++)parts.push(tube(new THREE.Vector3(0,UY[i],0),UH[i],new THREE.Vector3(0,UY[i+1],0),UH[i+1],[3,4]));
+  // the four legs: square trusses that lean in along the curve and widen until they touch at 180 m
+  const LW=y=>lerp(16,2*W(180),Math.pow(y/180,1.3)),LC=y=>W(y)-LW(y)/2;
+  const NS=16;let vacc=0;
+  for(let i=0;i<NS;i++){const y0=180*i/NS,y1=180*(i+1)/NS,h0=LW(y0)/2,h1=LW(y1)/2;const v0=vacc;vacc+=(y1-y0)/(h0+h1);
+    for(const sx of[-1,1])for(const sz of[-1,1])parts.push(tube(new THREE.Vector3(sx*LC(y0),y0,sz*LC(y0)),h0,new THREE.Vector3(sx*LC(y1),y1,sz*LC(y1)),h1,[v0,1,vacc]));}
+  // the shaft above the legs
+  vacc=0;for(let i=0;i<10;i++){const y0=180+96*i/10,y1=180+96*(i+1)/10,h0=W(y0),h1=W(y1);const v0=vacc;vacc+=(y1-y0)/(h0+h1)*1.4;parts.push(tube(new THREE.Vector3(0,y0,0),h0,new THREE.Vector3(0,y1,0),h1,[v0,1,vacc]))}
+  parts.push(tube(new THREE.Vector3(0,276,0),5,new THREE.Vector3(0,300,0),2.6,[0,1,3]));
+  // inner bracing between the legs below each platform
+  for(const y of[57,115]){const w=W(y)-1;parts.push(tube(new THREE.Vector3(0,y-9,0),w*.92,new THREE.Vector3(0,y,0),w,[0,1,.25]))}
   const lat=new THREE.Mesh(mergeGeometries(parts),lm);lat.castShadow=true;G.add(lat);
+  // platforms: a deck with an arcaded frieze all round
+  const[fc,fg]=cv(512,64);fg.fillStyle='#fff';fg.fillRect(0,0,512,64);fg.globalCompositeOperation='destination-out';
+  for(let i=0;i<16;i++){fg.beginPath();fg.moveTo(i*32+5,64);fg.lineTo(i*32+5,30);fg.arc(i*32+16,30,11,Math.PI,0);fg.lineTo(i*32+27,64);fg.fill()}
+  fg.globalCompositeOperation='source-over';fg.fillRect(0,0,512,10);fg.fillRect(0,54,512,10);
+  const ft=tex(fc,true);ft.wrapS=THREE.RepeatWrapping;
   const pm=new THREE.MeshStandardMaterial({color:'#a77f66',emissive:'#ffb85a',emissiveIntensity:.35,roughness:.6});
-  const plat=(y,h,s)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(s,h,s),pm);o.position.y=y;o.castShadow=true;G.add(o)};
-  plat(59,5,74);plat(117,3.5,42);plat(277,3,11);
-  const cup=new THREE.Mesh(new THREE.CylinderGeometry(2.4,4.4,22,8),pm);cup.position.y=290;G.add(cup);
-  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.5,1,29,8),new THREE.MeshStandardMaterial({color:'#EEF0FF',metalness:.6,roughness:.3}));ant.position.y=315.5;G.add(ant);
+  const frieze=new THREE.MeshStandardMaterial({map:ft,alphaMap:ft,alphaTest:.4,side:THREE.DoubleSide,color:'#b08468',emissive:'#ffb85a',emissiveIntensity:.55,roughness:.6});
+  const deck=(y,h,half)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(2*half-2,1.2,2*half-2),pm);o.position.y=y-h/2+.6;o.castShadow=true;G.add(o);
+    const fgm=new THREE.BoxGeometry(2*half,h,2*half,1,1,1);const uv=fgm.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*Math.round(half/4));
+    const f=new THREE.Mesh(fgm,frieze);f.position.y=y;G.add(f)};
+  deck(60,7,W(57)+3);deck(117,5,W(115)+2.2);deck(278,4,6.5);
+  // the great arches between the legs
+  for(let s=0;s<4;s++){const span=LC(0)-LW(0)/2;const cur=new THREE.EllipseCurve(0,0,span,39,0,Math.PI,false);const pts=cur.getPoints(40).map(p=>new THREE.Vector3(p.x,p.y,0));
+    const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,1.3,6,false),pm);a.rotation.y=s*Math.PI/2;a.translateZ(W(20));G.add(a)}
+  // cupola and antenna
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3.6,14,12),pm);cup.position.y=287;G.add(cup);
+  const lan=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,6,10),new THREE.MeshStandardMaterial({color:'#ffe9b0',emissive:'#ffcf7a',emissiveIntensity:2}));lan.position.y=297;G.add(lan);
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(.45,1,30,8),new THREE.MeshStandardMaterial({color:'#EEF0FF',metalness:.6,roughness:.3}));ant.position.y=315;G.add(ant);
   const tip=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),new THREE.MeshStandardMaterial({color:'#F96A78',emissive:'#F96A78',emissiveIntensity:6}));tip.position.y=330;G.add(tip);
-  // arches between the legs
-  for(let s=0;s<4;s++){const cur=new THREE.EllipseCurve(0,0,44,38,0,Math.PI,false);const pts=cur.getPoints(30).map(p=>new THREE.Vector3(p.x,p.y,0));
-    const a=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,1.6,6,false),pm);a.rotation.y=s*Math.PI/2;a.translateZ(48);G.add(a)}
-  // sparkle bulbs (the tower twinkles at night)
-  const sp=[];seed=33;for(let i=0;i<420;i++){const y=rnd()*300;let r;if(y<115){const k=y/115;r=lerp(52,18,Math.pow(k,.8))}else r=lerp(19,4,Math.pow((y-115)/185,.7));
-    const side=(rnd()*4)|0,u=(rnd()*2-1)*r;const p=[[u,-r],[r,u],[u,r],[-r,u]][side];sp.push(p[0],y,p[1])}
+  // sparkle bulbs on the edges of the envelope
+  const sp=[];seed=33;for(let i=0;i<900;i++){const y=rnd()*298;let r;if(y<180){const lc=LC(y),lw=LW(y)/2;const sx=rnd()<.5?-1:1,sz=rnd()<.5?-1:1;const u=(rnd()*2-1)*lw;
+      const side=rnd()<.5;sp.push(sx*(lc+(side?lw:u)),y,sz*(lc+(side?u:lw)));continue}
+    r=W(y);const side=(rnd()*4)|0,u=(rnd()*2-1)*r;const p=[[u,-r],[r,u],[u,r],[-r,u]][side];sp.push(p[0],y,p[1])}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
-  const spm=new THREE.PointsMaterial({color:'#fff8d0',size:2.6,sizeAttenuation:true,transparent:true,opacity:.0});
+  const spm=new THREE.PointsMaterial({color:'#fff8d0',size:2.2,sizeAttenuation:true,transparent:true,opacity:.0});
   const pts=new THREE.Points(sg,spm);G.add(pts);window.EIFF_SPARK=spm;
   scene.add(G);LMK.push(G);}
 
@@ -579,12 +607,13 @@ const ribG=new THREE.BufferGeometry();
 const ribM=new THREE.MeshPhysicalMaterial({map:RIBTEX,emissiveMap:RIBTEX,emissive:'#ffffff',emissiveIntensity:.22,roughness:.32,clearcoat:.8,clearcoatRoughness:.25,side:THREE.DoubleSide});
 ribM.transparent=true;const rib=new THREE.Mesh(ribG,ribM);rib.renderOrder=12;rib.castShadow=true;rib.frustumCulled=false;scene.add(rib);
 const ribCut=new THREE.Mesh(ribG,ribM.clone());ribCut.material.transparent=true;ribCut.renderOrder=12;ribCut.frustumCulled=false;scene.add(ribCut);
-function shapeRibbon(t,scroll){const pos=ribG.attributes.position.array;
-  for(let i=0;i<RN;i++){const w=rW[i],v=rV[i],y=rY[i];
+let PTILT=0;                                               // phone tilt from vertical (rad), set each frame
+function shapeRibbon(t,scroll){const pos=ribG.attributes.position.array;const tb=Math.tan(PTILT),LB=.05;
+  for(let i=0;i<RN;i++){const w=rW[i],v=rV[i],y=rY[i];const zb=-tb*LB*(1-Math.exp(-(y-Y0)/LB));
     const grow=cl((y-Y0)/(.06));                         // leaves the phone flat, then starts to wave
     const sx=w*.10*Math.sin(v*.19-scroll*.35)*grow, zw=w*.22*Math.sin(v*.12-scroll*.5)*grow, tw=.32*Math.sin(v*.07-scroll*.2)*grow;
     const ca=Math.cos(tw)*w/2,sa=Math.sin(tw)*w/2;
-    pos.set([sx-ca,y,zw-sa,sx+ca,y,zw+sa],i*6)}
+    pos.set([sx-ca,y,zw-sa+zb,sx+ca,y,zw+sa+zb],i*6)}
   ribG.attributes.position.needsUpdate=true;ribG.computeVertexNormals();}
 const idxAt=y=>cl(Math.round(Math.log(Math.max(y,Y0)/Y0)/Math.log(YMAX/Y0)*(RN-1)),0,RN-1);
 
@@ -703,13 +732,24 @@ window.setTime=function(t){
   if(t>=T.LAND){const s=t-T.LAND;Y=.112;d=.27;kscale=1;kpos=new THREE.Vector3(0,LANDK+.006*Math.exp(-9*s)*Math.sin(s*30),-PD/2-KD/2-.0012);kRotY=Math.PI;kRotZ=0;ribTop=0;
     shx=.006*Math.exp(-8*s)*Math.sin(s*57);shy=.005*Math.exp(-8*s)*Math.cos(s*49);
     d=lerp(.27,.235,ss((t-T.LAND)/2.2));}
+  // ---- the phone: tilted toward the eyes at first (we look down at it), upright once we are far above ----
+  PTILT=1.2*(1-ss((t-T.DOOR-1.4)/1.6));
+  {const Q=new THREE.Vector3(0,Y0,0);phone.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),-PTILT);phone.position.copy(Q).sub(Q.clone().applyQuaternion(phone.quaternion));}
   // ---- camera ----
   const vel=(Math.log(camAlt(t+.05))-Math.log(camAlt(t-.05)))/.1;   // log-speed → tilt up while accelerating
   let tilt=t<T.CATCH?cl(vel*.05,0,.22):0;
-  const az=azOf(Y);
+  const az=t<T.CATCH?azPath(t):azOf(Y);
   let cx=Math.sin(az)*d,cz=Math.cos(az)*d,cy=Y,tx=0,ty=Y+tilt*d,tz=0;
-  if(t<T.HOOK+.2){ty+=d*.12*(1-ss((t-T.HOOK+1.2)/1.4))}
   if(t<T.LAND)ty-=d*lookDn(Y);          // in orbit: look down at the curve of the Earth                           // opening: phone low in frame
+  // opening: the eyes of the person holding the phone, looking down at the screen; then we rise and swing round
+  {const b=t<T.GROW?0:eio(cl((t-T.GROW-.35)/2.2));if(b<1){const n=new THREE.Vector3(0,Math.sin(PTILT),Math.cos(PTILT)),up=new THREE.Vector3(0,Math.cos(PTILT),-Math.sin(PTILT));
+    const S=new THREE.Vector3(0,PH/2,PD/2).applyQuaternion(phone.quaternion).add(phone.position);
+    const E=S.clone().addScaledVector(n,.3).addScaledVector(up,-.035).add(new THREE.Vector3(.004*Math.sin(t*1.3),.003*Math.sin(t*1.7),.003*Math.sin(t*1.1)));
+    const L=S.clone().addScaledVector(up,.045);
+    cx=lerp(E.x,cx,b);cy=lerp(E.y,cy,b);cz=lerp(E.z,cz,b);tx=lerp(L.x,tx,b);ty=lerp(L.y,ty,b);tz=lerp(L.z,tz,b);}}
+  // turn the head toward the landmark being measured
+  {let lw=0,lp=null;for(let i=0;i<5;i++){const m=MS[i],k=ss((t-m.t+.7)/.6)*(1-ss((t-m.t-1.4)/.6));if(k>lw){lw=k;lp=m.p}}
+    if(lp&&t<T.CATCH){const w=.3*lw;tx=lerp(tx,lp[0],w);tz=lerp(tz,lp[2],w)}}
   if(t>=T.DIVE){const u=eio((t-T.DIVE)/(T.END-T.DIVE));const scr=new THREE.Vector3(0,PH/2,PD/2);
     cx=lerp(cx,0,u);cy=lerp(cy,scr.y,u);cz=lerp(cz,.012,Math.pow(u,.8));tx=0;ty=lerp(ty,scr.y,u);tz=0;}
   cam.position.set(cx+shx,cy+shy,cz);cam.lookAt(tx+shx*.5,ty+shy*.5,tz);
@@ -823,7 +863,7 @@ key0.traverse(o=>{if(o.isMesh)o.castShadow=true});
 key=keyMesh(KF,KB);scene.add(key);
 // ---- the hand holding the phone (WebXR generic hand, MIT), with a forearm in a sleeve ----
 {const gl=await new GLTFLoader().loadAsync('models/hand_right.glb');
-  const HP={f:[-1,.25,0],n:[0,0,1],k:[.003,.045,-.0145],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.3,0,0],[0,0,0],[0,0,0]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#b9785a'};
+  const HP={f:[-1,.25,0],n:[0,0,1],k:[.003,.045,-.0145],curl:[[.15,1.45,.5],[.1,1.5,.5],[.1,1.5,.5],[.15,1.45,.45]],thumb:[[.3,0,.3],[0,0,.7],[0,0,.5]],subdiv:2,LS:LoopSubdivision,MV:mergeVertices,skin:'#c3907a'};
   const hand=buildHand(THREE,gl,HP,skClone);hand.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});phone.add(hand);
   const bw=hand.userData.bones,wr=bw.wrist.clone(),kn=bw['middle-finger-phalanx-proximal'].clone();
   const dir=wr.clone().sub(kn).normalize().add(new THREE.Vector3(.15,-.55,-.45)).normalize();

@@ -12,6 +12,8 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   { let p = B.wrist; for (const j of ['metacarpal', 'phalanx-proximal', 'phalanx-distal', 'tip']) { const b = B['thumb-' + j]; p.attach(b); p = b; } }
   src.updateMatrixWorld(true);
   const wp = b => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  const wq = b => { const q = new THREE.Quaternion(); b.getWorldQuaternion(q); return q; };
+  const Q0 = {}; for (const n in B) Q0[n] = wq(B[n]);
   // rotate a bone about a world-space axis through its own joint (rotateOnWorldAxis assumes an unrotated parent)
   const rotW = (b, axis, a) => { const pq = new THREE.Quaternion(); b.parent.getWorldQuaternion(pq);
     const la = axis.clone().applyQuaternion(pq.invert()).normalize(); b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(la, a)); b.updateMatrixWorld(true); };
@@ -38,8 +40,25 @@ export function buildHand(THREE, gltf, P = {}, clone) {
   if (P.subdiv && P.LS) { g.scale(100, 100, 100); g = P.LS.modify(g, P.subdiv, { split: false, uvSmooth: false, preserveEdges: false, flatOnly: false }); g.scale(.01, .01, .01); }
   if (P.MV) { g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = P.MV(g, 1e-6); }
   g.computeVertexNormals();
-  const m = new THREE.MeshPhysicalMaterial({ color: P.skin || '#c98d6e', roughness: .55, sheen: .6, sheenRoughness: .5, sheenColor: new THREE.Color('#ffb59a'), clearcoat: .08, clearcoatRoughness: .6 });
+  // skin tone: warmer, pinker at the fingertips and over the knuckles
+  const FING = ['thumb', ...F], tips = FING.map(f => wp(B[f + '-tip'])), knk = F.map(f => wp(B[f + '-phalanx-proximal'])).concat(F.map(f => wp(B[f + '-phalanx-intermediate'])));
+  const base = new THREE.Color(P.skin || '#c48a6c'), pink = new THREE.Color('#d47f72'), pa = g.attributes.position, col = new Float32Array(pa.count * 3), cc = new THREE.Color(), q = new THREE.Vector3();
+  for (let i = 0; i < pa.count; i++) { q.fromBufferAttribute(pa, i);
+    let dt = 1e9; for (const tp of tips) dt = Math.min(dt, q.distanceTo(tp)); let dk = 1e9; for (const kp of knk) dk = Math.min(dk, q.distanceTo(kp));
+    const k = Math.max(Math.exp(-dt / .012) * .7, Math.exp(-dk / .009) * .35); cc.copy(base).lerp(pink, k); col.set([cc.r, cc.g, cc.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, roughness: .5, sheen: .7, sheenRoughness: .45, sheenColor: new THREE.Color('#ffc2a8'), clearcoat: .12, clearcoatRoughness: .55 });
   const mesh = new THREE.Mesh(g, m);
+  // fingernails on the back of each last phalanx
+  const nailM = new THREE.MeshPhysicalMaterial({ color: '#e8b3a4', roughness: .25, clearcoat: .8, clearcoatRoughness: .2, sheen: .3 });
+  for (const f of FING) { const d = wp(B[f + '-phalanx-distal']), tp = wp(B[f + '-tip']); const dir = tp.clone().sub(d).normalize();
+    const dq = wq(B[f + '-phalanx-distal']).multiply(Q0[f + '-phalanx-distal'].clone().invert());
+    const dors = new THREE.Vector3(1, 0, 0).applyQuaternion(dq); dors.sub(dir.clone().multiplyScalar(dors.dot(dir))).normalize();
+    const thumb = f === 'thumb', r = thumb ? .0078 : f === 'pinky-finger' ? .0058 : .0066, L = d.distanceTo(tp);
+    const ng = new THREE.SphereGeometry(1, 20, 12); ng.scale(thumb ? .0068 : .0056, L * .42, .0014);
+    const nm = new THREE.Mesh(ng, nailM); const side = new THREE.Vector3().crossVectors(dir, dors);
+    nm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, dir, dors));
+    nm.position.copy(d).lerp(tp, .62).addScaledVector(dors, r * (P.nailK ?? .92)); mesh.add(nm); }
   // place: root rotation maps rest frame (fingers -y, palm -x) onto the grip
   const root = new THREE.Group(); root.add(mesh);
   // basis: rest finger axis (-y) -> P.f, rest palm normal (-x) -> P.n
