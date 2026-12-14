@@ -34,6 +34,23 @@ const W=1080,H=1920,FPS=30;
 const BLUE='#303BB1',LAV='#858EE5',CORAL='#F96A78',YEL='#FDEE21',INK='#161a4d';
 const CUTS=[0,41,70,99,157,200,229,302,357,404,433,537];
 const TOTAL=537, BEAT=FPS*60/124, DROP=360;
+// ---------- "Yep, that's me" cut (?cut=meme): 14.93 s on the trend audio ----------
+// The voice (0.86-5.38 s) plays over a freeze of the disaster; on "situation" the tape rewinds
+// to 7:58 and the story replays on the music (126.6 BPM, first beat 5.5635 s), hard cuts on beats.
+const MEME=new URLSearchParams(location.search).get('cut')==='meme';
+const MEME_TOTAL=448, MB0=166.9, MBP=14.217, KB=k=>MB0+MBP*k;
+const FREEZE=250, FRZ_O=11, RW_O=152;
+const MSEG=[ // [out0,out1,src0,src1]
+  [0,FRZ_O,238,FREEZE],[FRZ_O,RW_O,FREEZE,FREEZE],[RW_O,KB(0),FREEZE,8],
+  [KB(0),KB(1),8,26],[KB(1),KB(3),26,62],            // phone wakes, Locky lands on beat 1
+  [KB(3),KB(5),70,98],                                // pulled into the screen
+  [KB(5),272,99,155],                                 // the feed: "just one more"
+  [272,KB(8),200,208],[KB(8),KB(11),208,290],         // notification hit on the kick, dizzy, 9:14
+  [KB(11),KB(13),318,360],[KB(13),KB(16),360,404],    // the key rises, lands on the kick, scan
+  [KB(16),KB(17),433,455],[KB(17),MEME_TOTAL,455,500]];// actually just checking the time + logo
+function memeSrc(o){for(const [o0,o1,s0,s1] of MSEG)if(o<o1){const u=(o-o0)/(o1-o0);
+    if(o0===RW_O){const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return s0+(s1-s0)*e;}return s0+(s1-s0)*u;}return 500;}
+let _O=-1; // current output frame in meme mode
 const beatPhase=f=>(((f-DROP)%BEAT)+BEAT)%BEAT; // frames since last beat
 
 // ---------- easing ----------
@@ -232,7 +249,7 @@ function drawPost(t,d,f){
   x.fillStyle='#fff';x.font='700 17px M';x.textAlign='left';x.textBaseline='middle';x.fillText(user,62,32);
   x.fillStyle='#fff';for(let i=0;i<3;i++){x.beginPath();x.arc(360+i*9,32,2.3,0,7);x.fill();}
   x.save();x.shadowBlur=0;rr(x,12,MEDIA_Y,CW-24,MEDIA_H,20);x.clip();
-  if(kind==='video'){const fr=VID[media];cover(x,fr[f%fr.length],0,MEDIA_Y,CW,MEDIA_H);
+  if(kind==='video'){const fr=VID[media];cover(x,fr[Math.floor(f)%fr.length],0,MEDIA_Y,CW,MEDIA_H);
     // reel chrome: progress bar + mute pill
     x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW,4);x.fillStyle='#fff';x.fillRect(0,MEDIA_Y+MEDIA_H-4,CW*((f%fr.length)/fr.length),4);
     x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.arc(368,MEDIA_Y+MEDIA_H-28,15,0,7);x.fill();
@@ -285,7 +302,7 @@ function speed(i){if(i<99)return 0;if(i<302)return 0.55; if(i<360)return lerp(0.
 let fallCache=[0];for(let i=1;i<=TOTAL;i++)fallCache[i]=fallCache[i-1]+speed(i-1);
 
 function layoutCards(f,alpha){
-  const D=fallCache[Math.min(f,TOTAL)];
+  const ff_=Math.min(f,TOTAL),i0=Math.floor(ff_),D=lerp(fallCache[i0],fallCache[Math.min(i0+1,TOTAL)]??fallCache[i0],ff_-i0); // fractional frames (meme cut)
   for(const m of cards){const u=m.userData;const span=40;
     let y=((u.y0+D*u.sp*(1+(u.z+34)/40))%span)-span/2;
     m.position.set(u.x,y,u.z);m.rotation.set(0,u.ry,u.rz);m.userData.ui.material.opacity=alpha;m.visible=alpha>0.02;}
@@ -449,6 +466,25 @@ const CAPS=[ // [start,end, top px, lines:[[text,class]] ] words pop on the beat
   {a:360,b:424,y:300,st:2.2,lines:[['Found the bottom.',''],['Scan your loomlock key.','coral']]},
   {a:437,b:533,y:290,lines:[['7:58 a.m. *Actually*',''],['just checking the time.','']]},
 ];
+// intro captions follow the voice word by word (whisper timings, seconds)
+const VOICE=[[['Yep,',.86],["that's",1.64],['me.',2.02]],
+  [["You're",2.88],['probably',3.02],['wondering',3.28],['how',3.58],['I',3.96],['ended',4.12],['up',4.32],['in',4.52],['this',4.66],['situation.',4.82]]];
+function drawMemeCaps(o,f){
+  let h='';if(o>=RW_O){tx.innerHTML='';return;}
+  const pop=(w,t,cls='')=>{const u=cl((o-t*30)/4);if(u<=0)return `<span style="opacity:0">${w}</span>`;
+    return `<span class="${cls}" style="transform:scale(${lerp(0.4,1,spring(u,1.6,6))}) translateY(${(1-u)*16}px)">${w}</span>`;};
+  const a1=1-cl((o-2.7*30)/5),a2=cl((o-2.8*30)/3);
+  if(a1>0)h+=`<div class="cap" style="top:250px;font-size:92px;opacity:${a1}">${VOICE[0].map(([w,t])=>pop(w,t,'yel')).join(' ')}</div>`;
+  if(a2>0)h+=`<div class="cap" style="top:240px;font-size:66px;opacity:${a2}"><div>${VOICE[1].slice(0,3).map(([w,t])=>pop(w,t)).join(' ')}</div><div>${VOICE[1].slice(3,7).map(([w,t])=>pop(w,t)).join(' ')}</div><div>${VOICE[1].slice(7).map(([w,t])=>pop(w,t,'yel')).join(' ')}</div></div>`;
+  // hand-drawn arrow from "me." down to Locky
+  const ar=cl((o-2.02*30)/7)*a1;if(ar>0){const L=760;
+    h+=`<svg style="position:absolute;inset:0" width="1080" height="1920"><g style="fill:none;stroke:#FDEE21;stroke-width:16px;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke">
+      <path d="M560,390 C470,560 380,760 440,960" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-ar)}"/>
+      <path d="M395,905 L440,965 L492,915" opacity="${cl(ar*3-2)}"/></g></svg>`;}
+  // keep the 9:14 tag on the clock: it is the punchline of the freeze
+  {const [cx,cy]=w2px(clock.position);h+=`<div class="cap yel" style="top:${cy+clockR_px()+6}px;left:${cx-200}px;width:400px;font-size:96px">9:14</div>`;}
+  tx.innerHTML=h;
+}
 function drawCaps(f){
   let h='';
   for(const c of CAPS){if(f<c.a||f>=c.b)continue;
@@ -472,7 +508,7 @@ let _clockR=0;function clockR_px(){return _clockR;}
 
 // ---------- distraction: Locky looks at the posts falling past him ----------
 const clS=v=>Math.max(-1,Math.min(1,v));
-function cardScreen(m,f){const u=m.userData;const D=fallCache[Math.min(f,TOTAL)];const span=40;
+function cardScreen(m,f){const u=m.userData;const ff_=Math.min(f,TOTAL),i0=Math.floor(ff_),D=lerp(fallCache[i0],fallCache[Math.min(i0+1,TOTAL)],ff_-i0);const span=40;
   const y=((u.y0+D*u.sp*(1+(u.z+34)/40))%span)-span/2;const k=20/(20-u.z);
   return [W/2+u.x*k/PX,H/2-y*k/PX];}
 const GAZE_SLOT=13; // eyes hop to a new post every ~13 frames (a saccade), and track it while it slides up
@@ -755,8 +791,16 @@ function render(f,mode='full'){
     spot+=`<ellipse cx="${pose.x+4}" cy="${gy+6}" rx="${250*ss*(1-0.5*lift)}" ry="${34*ss*(1-0.5*lift)}" fill="#02031a" opacity="${.55*(1-lift)}" filter="url(#cblur)"/>`;}
   fxB.innerHTML=spot+fb;fxF.innerHTML=ff;
   stageFX(stg);
+  if(MEME&&_O>=0&&_O<KB(0)){ // freeze: slow push on Locky, colour drains; rewind: tape wobble
+    const hold=_O>=FRZ_O&&_O<RW_O,z=hold?1+0.12*eIO(seg(_O,FRZ_O,RW_O)):1;
+    const flash=_O>=FRZ_O&&_O<FRZ_O+3?1.6-0.2*(_O-FRZ_O):1;
+    stage.style.transform+=` scale(${z})`;stage.style.transformOrigin='500px 1180px';
+    const rw=_O>=RW_O;stage.style.filter=hold?`saturate(.62) contrast(1.06) brightness(${flash})`:(rw?`saturate(.8) hue-rotate(${-8*Math.sin(_O)}deg) contrast(1.1)`:'');
+    if(rw){const u=seg(_O,RW_O,KB(0));let v='';for(let i=0;i<5;i++){const y=((i*397+_O*173)%1920);v+=`<rect x="0" y="${y}" width="1080" height="${10+i*7}" fill="#fff" opacity="${0.12+0.05*i}"/>`;}
+      v+=`<g transform="translate(90,150)" opacity="${Math.sin(u*Math.PI)}"><path d="M70,0 L20,35 L70,70Z M120,0 L70,35 L120,70Z" fill="#fff"/></g>`;fxF.innerHTML+=v;}
+  }else if(MEME){stage.style.filter='';}
   renderer.render(scene,cam);
-  drawCaps(f);
+  if(MEME&&_O>=0&&_O<KB(0))drawMemeCaps(_O,f);else drawCaps(f);
   document.body.dataset.mode=mode;
   stage.style.visibility=mode==='text'?'hidden':'visible';
   tx.style.visibility=mode==='clean'?'hidden':'visible';
@@ -779,9 +823,9 @@ function render(f,mode='full'){
   const c=document.createElement('canvas');c.width=c.height=1;const cx=c.getContext('2d');cx.drawImage(keyImg,20,20,1,1,0,0,1,1);const d=cx.getImageData(0,0,1,1).data;
   const col=`rgb(${d[0]},${d[1]},${d[2]})`;kBack.x.save();rr(kBack.x,0,0,972,613,48);kBack.x.clip();kBack.x.fillStyle=col;kBack.x.fillRect(0,0,972,613);kBack.x.restore();kBack.t.needsUpdate=true;
   keyBody.children[0].material.color.set(col);
-  window.renderFrame=(f,mode)=>{render(f,mode);return true;};
+  window.renderFrame=(f,mode)=>{if(MEME){_O=f;render(memeSrc(f),mode);}else render(f,mode);return true;};
   window.poseAt=f=>{const r=shotLogic(f);const s=secondary(f);return {shot:r.shot,l:r.l,...r.pose,armL:s.sm.aL,armR:s.sm.aR,turn:s.sm.tn,sec:s};};
-  window.TOTAL=TOTAL;window.ready=true;
+  window.TOTAL=MEME?MEME_TOTAL:TOTAL;window.ready=true;
   const q=new URLSearchParams(location.search);if(q.has('f'))render(+q.get('f'),q.get('mode')||'full');
 })();
 </script></body></html>
