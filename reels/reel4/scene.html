@@ -9,7 +9,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transpa
 #gl{position:absolute;inset:0;width:1080px;height:1920px}
 #ov{position:absolute;inset:0}
 #tx{position:absolute;inset:0;font-family:M;font-weight:800}
-.cap{position:absolute;left:65px;width:875px;text-align:center;color:#fff;font-size:68px;line-height:1.12;
+.cap{position:absolute;left:90px;width:900px;text-align:center;color:#fff;font-size:68px;line-height:1.12;
   -webkit-text-stroke:16px #161a4d;paint-order:stroke fill;letter-spacing:-0.5px}
 .cap span{display:inline-block;transform-origin:50% 70%;white-space:pre}
 .coral{color:#F96A78}
@@ -490,10 +490,10 @@ function drawMemeCaps(o,f){
   if(a1>0)h+=`<div class="cap" style="top:250px;font-size:92px;opacity:${a1}">${VOICE[0].map(([w,t])=>pop(w,t,'yel')).join(' ')}</div>`;
   if(a2>0)h+=`<div class="cap" style="top:236px;left:40px;width:1000px;font-size:78px;opacity:${a2}"><div style="white-space:nowrap">${VOICE[1].slice(0,5).map(([w,t])=>pop(w,t)).join(' ')}</div><div style="white-space:nowrap">${VOICE[1].slice(5).map(([w,t],i)=>pop(w,t,i>=1?'yel':'')).join(' ')}</div></div>`; // 3 lines, clear of the clock
   // hand-drawn arrow from "me." down to Locky
-  const ar=cl((o-2.02*30)/7)*a1;if(ar>0){const L=760;
+  const ar=cl((o-2.02*30)/7)*a1;if(ar>0){const L=900;
     h+=`<svg style="position:absolute;inset:0" width="1080" height="1920"><g style="fill:none;stroke:#FDEE21;stroke-width:16px;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke">
-      <path d="M560,390 C470,560 380,760 440,960" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-ar)}"/>
-      <path d="M395,905 L440,965 L492,915" opacity="${cl(ar*3-2)}"/></g></svg>`;}
+      <path d="M300,372 C130,600 140,860 390,990" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-ar)}"/>
+      <path d="M362,937 L390,990 L331,998" opacity="${cl(ar*3-2)}"/></g></svg>`;}
   // keep the 9:14 tag on the clock: it is the punchline of the freeze
   h+=timePill(f);tx.innerHTML=h;
 }
@@ -505,7 +505,7 @@ function timePill(f){
   if(!a)return '';
   mins=Math.round(mins);const t=7*60+58+mins,hh=Math.floor(t/60),mm=String(t%60).padStart(2,'0');
   const late=good?0:cl((mins-15)/50),col=good?'#FDEE21':`rgb(${Math.round(255-(255-249)*late)},${Math.round(255-(255-106)*late)},${Math.round(255-(255-120)*late)})`;
-  const el=good?'+1 min':(mins<60?`+${mins} min`:`+1 h ${mins-60} min`);
+  const el=good?'only 1 min':(mins<60?`+${mins} min scrolling`:`+1 h ${mins-60} min scrolling`);
   const pulse=!good&&mins>=76?1+0.06*Math.sin(f*0.5):1;
   return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1462}px;display:flex;justify-content:center;opacity:${a}">
     <div style="position:relative;display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;transform:scale(${pulse});
@@ -698,12 +698,12 @@ function shotLogic(f){
     if(l>36){pose.eyes='wide';pose.eyeK=lerp(1,1.15,eOut(seg(l,36,46)));pose.mouth='flat';pose.armL=lerp(pose.armL,-20,eIO(seg(l,36,52)));pose.armR=lerp(pose.armR,20,eIO(seg(l,36,52)));}
     // clock sits upper right, readable at 9:14
     // the time, the way the iPhone lock screen shows it: date + big numerals, and how long it has been
-    clock.visible=false;{const e=eOut(seg(l,0,10)),TX=765,TY=760+(1-e)*40;
-      fb+=`<defs><radialGradient id="tbk"><stop offset="0" stop-color="#0b0d2c" stop-opacity=".88"/><stop offset=".55" stop-color="#0b0d2c" stop-opacity=".7"/><stop offset="1" stop-color="#0b0d2c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${TX-20}" cy="${TY-70}" rx="520" ry="330" fill="url(#tbk)" opacity="${e}"/>`; // soft backdrop so the time reads over busy posts
+    clock.visible=false;{const e=eOut(seg(l,0,10)),TX=540,TY=760+(1-e)*40;
+      fb+=`<defs><radialGradient id="tbk"><stop offset="0" stop-color="#0b0d2c" stop-opacity=".95"/><stop offset=".6" stop-color="#0b0d2c" stop-opacity=".85"/><stop offset="1" stop-color="#0b0d2c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${TX-20}" cy="${TY-70}" rx="640" ry="340" fill="url(#tbk)" opacity="${e}"/>`; // soft backdrop so the time reads over busy posts
       fb+=`<g opacity="${e}" style="font-family:M;text-anchor:middle" filter="url(#tshadow)">
         <text x="${TX}" y="${TY-205}" style="font-weight:700;font-size:40px;fill:rgba(255,255,255,.92)">Tuesday, December 8</text>
         <text x="${TX}" y="${TY}" style="font-weight:800;font-size:200px;fill:#fff;letter-spacing:-4px">9:14</text>
-        <rect x="${TX-150}" y="${TY+22}" width="300" height="66" rx="33" style="fill:rgba(14,17,48,.85);stroke:#F96A78;stroke-width:3"/><text x="${TX}" y="${TY+70}" style="font-weight:800;font-size:42px;fill:#F96A78">+1 h 16 min</text></g>`;
+        <rect x="${TX-265}" y="${TY+22}" width="530" height="66" rx="33" style="fill:rgba(14,17,48,.85);stroke:#F96A78;stroke-width:3"/><text x="${TX}" y="${TY+70}" style="font-weight:800;font-size:42px;fill:#F96A78">+1 h 16 min scrolling</text></g>`;
       const c=[TX,TY-80],cp=[c[0],c[1]+l*0.6];applyGaze(pose,c,cp,eIO(seg(l,36,54)),pose.x,pose.y);}
   }
   if(shot===8){
