@@ -12,15 +12,15 @@
 .hl .mk{padding:0 18px;margin-left:-18px;border-radius:14px}
 .wipe{position:absolute;left:-400px;width:1880px;height:2600px;top:-340px;transform-origin:50% 50%}
 #end{position:absolute;inset:0;opacity:0}
-.tag{position:absolute;left:0;right:0;text-align:center;color:#F6EEDF;font-weight:800;font-size:36px;letter-spacing:8px;text-transform:uppercase}
+.tag{position:absolute;left:0;right:0;text-align:center;color:#F6EEDF;font-weight:800;font-size:40px;letter-spacing:9px;text-transform:uppercase}
 #grain{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay;pointer-events:none}
 </style></head><body>
 <div id="stage">
   <canvas id="cv"></canvas>
-  <div id="vig"></div>
+  <div id="cool" style="position:absolute;inset:0;background:#3d7bff;mix-blend-mode:soft-light;opacity:0;pointer-events:none"></div><div id="warm" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,190,110,.55),rgba(255,140,60,0) 60%);mix-blend-mode:soft-light;opacity:0;pointer-events:none"></div><div id="vig"></div>
   <div class="hl" id="h1" style="top:190px">Still <span class="mk" style="background:#FDEE21;color:#1d2240">scrolling?</span></div>
   <div class="hl" id="h2" style="top:190px">Your coffee’s getting <span class="mk" style="background:#9ec9ff;color:#10204a">cold.</span></div>
-  <div class="hl" id="h3" style="top:180px"><span class="mk" style="background:#FDEE21;color:#1d2240">Scan in.</span><br>The feed waits.</div>
+  <div class="hl" id="h3" style="top:1430px"><span class="mk" style="background:#FDEE21;color:#1d2240">Scan in.</span><br>The feed waits.</div>
   <div class="hl" id="h4" style="top:190px">Coffee tastes <span class="mk" style="background:#FDEE21;color:#8a0a1e">better…</span></div>
   <div class="hl" id="h5" style="top:1320px;color:#2a1810;text-shadow:none">…when you’re <span class="mk" style="background:#C8102E;color:#fff">actually</span> there.</div>
   <div id="end">
@@ -92,6 +92,8 @@ function makeKey(){const g=new THREE.Group();const sh=rrShape(KW,KH,0.16);
   const bk=new THREE.Mesh(fg,mat('img/key-mule-front.jpg'));bk.rotation.y=Math.PI;bk.position.z=-KD/2-.0105;g.add(bk);
   return g;}
 const keyObj=makeKey();scene.add(keyObj);
+const rings=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.RingGeometry(.3,.34,96),new THREE.MeshBasicMaterial({color:0xfff3d6,transparent:true,opacity:0,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}));
+  m.position.set(0,.1,KD/2+.03);keyObj.add(m);rings.push(m);}
 
 const PW=1.62,PH=3.36,PD=0.16;
 const scr=document.createElement('canvas');scr.width=600;scr.height=1240;const sx=scr.getContext('2d');
@@ -107,14 +109,14 @@ function makePhone(){const g=new THREE.Group();const sh=rrShape(PW,PH,0.25);
   const bk=new THREE.Mesh(new THREE.ShapeGeometry(rrShape(PW+.04,PH+.04,.27),40),new THREE.MeshPhysicalMaterial({color:0x3b3e45,roughness:.55,metalness:.2}));bk.rotation.y=Math.PI;bk.position.z=-PD/2-.036;g.add(bk);
   return g;}
 const phone=makePhone();scene.add(phone);
-const FEED=['r2s1','r2s5','r3s2','r2s4','r3s3','r2s2'].map(n=>{const i=new Image();i.src=`img/${n}.jpg`;return i;});
-const AV=['#F28C8C','#7C8BE8','#E8B04A','#5CB88A','#C77DD6','#F0A35E'];
-const NAMES=['maya.k','dxb.eats','jules','omar.r','lina_s','tasting.club'];
+const FEED=['r2s1','r1s1','r2s5','r1s2','r3s2','r2s4','r1s3','r3s4','r1s4','r3s5','r3s3','r2s2'].map(n=>{const i=new Image();i.src=`img/${n}.jpg`;return i;});
+const AV=['#F28C8C','#7C8BE8','#E8B04A','#5CB88A','#C77DD6','#F0A35E','#6FC3D9','#D9886F','#9A8CF2','#F2C46F','#7FD18B','#E07AA5'];
+const NAMES=['maya.k','dxb.eats','jules','omar.r','lina_s','tasting.club','sara.m','the.daily.cup','noor','alex.travels','brew.lab','kai'];
 const llLogo=new Image();llLogo.src='img/loomlock-logo-cream.png';const scanIcon=new Image();scanIcon.src='img/scan-white.png';
 function heart(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.3);c.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);c.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);c.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);c.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);c.stroke();}
 function drawScreen(scroll,blur,paused){const c=sx;c.save();c.fillStyle='#ffffff';c.fillRect(0,0,600,1240);
   c.filter=blur>0.2?`blur(${blur}px)`:'none';const P=640;const base=Math.floor(scroll/P);
-  for(let k=0;k<4;k++){const i=(base+k)%6;const yy=k*P-(scroll%P)+110;
+  for(let k=0;k<4;k++){const i=(base+k)%12;const yy=k*P-(scroll%P)+110;
     c.fillStyle=AV[i];c.beginPath();c.arc(50,yy+32,26,0,7);c.fill();
     c.fillStyle='#111';c.font='700 26px Montserrat';c.fillText(NAMES[i],92,yy+41);
     const im=FEED[i];if(im.complete&&im.width){const ih=470;const shh=im.width*ih/600;c.drawImage(im,0,(im.height-shh)/2,im.width,shh,0,yy+76,600,ih);}
@@ -154,12 +156,13 @@ const blc=document.createElement('canvas');blc.width=blc.height=256;{const x=blc
 const blTex=new THREE.CanvasTexture(blc);
 function blob(r){const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshBasicMaterial({map:blTex,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=.003;m.renderOrder=-1;return m;}
 cupObj.add(blob(1.25));
-const stc=document.createElement('canvas');stc.width=stc.height=128;{const x=stc.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}
+const stc=document.createElement('canvas');stc.width=stc.height=128;{const x=stc.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.4,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}
 const stTex=new THREE.CanvasTexture(stc);const steam=[];
 for(let i=0;i<60;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:stTex,transparent:true,depthWrite:false,opacity:0}));cupObj.add(m);steam.push(m);}
-function setSteam(t,amt){steam.forEach((s,i)=>{const life=3;const ph=((t+rnd(i)*life)%life)/life;
-  const a=rnd(i+9)*6.28;const r=.1+ph*.2;s.position.set(Math.cos(a+t*.5)*r*.7+Math.sin(t*1.3+i*.7)*.12*ph,.95+ph*1.5,Math.sin(a)*r*.5);
-  const sc=.25+ph*.65;s.scale.set(sc,sc*1.3,1);s.material.opacity=amt*Math.sin(ph*Math.PI)*.09;});}
+function setSteam(t,amt){steam.forEach((s,i)=>{const life=2.6+rnd(i+20)*1.2;const ph=((t+rnd(i)*life)%life)/life;
+  const lane=(rnd(i+9)-.5)*.6;const sway=Math.sin(t*1.7+i*1.3+ph*5)*.18*ph;
+  s.position.set(lane*(1-ph*.4)+sway,.92+ph*1.25,(rnd(i+4)-.5)*.3);
+  const sc=.12+ph*.42;s.scale.set(sc*.55,sc*1.6,1);s.material.rotation=sway*1.5;s.material.opacity=amt*Math.pow(Math.sin(ph*Math.PI),1.5)*.13;});}
 
 const bc=document.createElement('canvas');bc.width=512;bc.height=256;{const x=bc.getContext('2d');const g=x.createLinearGradient(0,0,512,256);g.addColorStop(0,'#7a4523');g.addColorStop(1,'#4a2510');x.fillStyle=g;x.fillRect(0,0,512,256);
   for(let i=0;i<900;i++){x.fillStyle=`rgba(${rnd(i)>.5?140:30},${rnd(i)>.5?90:15},40,.08)`;x.fillRect(rnd(i+1)*512,rnd(i+2)*256,2+rnd(i+3)*10,1+rnd(i+4)*3);}}
@@ -169,7 +172,7 @@ const beanGeo=new THREE.SphereGeometry(.17,64,40);{const p=beanGeo.attributes.po
 const beanMat=new THREE.MeshPhysicalMaterial({map:bt,roughness:.38,clearcoat:.45,clearcoatRoughness:.35});
 const beans=[];for(let i=0;i<26;i++){const b=new THREE.Mesh(beanGeo,beanMat);b.castShadow=true;scene.add(b);beans.push(b);}
 
-const wood=tex('hdr/wood.jpg');wood.wrapS=wood.wrapT=THREE.RepeatWrapping;
+const wood=tex('hdr/wood.jpg');wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(.55,.55);wood.offset.set(.2,.2);
 const woodTop=new THREE.MeshPhysicalMaterial({map:wood,roughness:.38,clearcoat:.45,clearcoatRoughness:.3});
 const woodSide=new THREE.MeshPhysicalMaterial({map:wood,roughness:.4,clearcoat:.4,color:0xd8c8b8});
 const puck=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.28,.28,128,1),[woodSide,woodTop,woodSide]);
@@ -200,8 +203,8 @@ function wipes(t){let k=-1,c=0;CUTS.forEach((ct,i)=>{if(t>ct-.22&&t<ct+.22){k=(t
   const A=$('wA'),B=$('wB');if(k<0){A.style.display=B.style.display='none';return;}
   A.style.display=B.style.display='block';const ang=c%2?-28:28;const p1=eio(cl(k*1.25)),p2=eio(cl(k*1.25-.25));
   A.style.transform=`rotate(${ang}deg) translateY(${L(2600,-2600,p1)}px)`;B.style.transform=`rotate(${ang}deg) translateY(${L(2700,-2700,p2)}px)`;
-  B.style.background=['#303BB1','#C8102E','#303BB1','#C8102E','#303BB1'][c];}
-function hideAll(){phone.scale.setScalar(1);cupObj.scale.setScalar(1);puck.scale.setScalar(1);keyObj.visible=phone.visible=cupObj.visible=puck.visible=false;beans.forEach(b=>b.visible=false);floor.position.y=0;floor.material.opacity=.38;}
+  B.style.background=['#3b4652','#303BB1','#C8102E','#e9d6bb','#303BB1'][c];}
+function hideAll(){floor.visible=true;phone.scale.setScalar(1);cupObj.scale.setScalar(1);puck.scale.setScalar(1);keyObj.visible=phone.visible=cupObj.visible=puck.visible=false;beans.forEach(b=>b.visible=false);floor.position.y=0;floor.material.opacity=.38;}
 const tgt=new THREE.Vector3();
 function look(px,py,pz,tx,ty,tz){cam.position.set(px,py,pz);tgt.set(tx,ty,tz);cam.lookAt(tgt);}
 function focusOn(v){bokeh.uniforms.focus.value=cam.position.distanceTo(v);}
@@ -211,36 +214,49 @@ window.__total=()=>14;
 window.__ok=()=>ready>0;
 window.__render=(t,f)=>{
   hideAll();wipes(t);['h1','h2','h3','h4','h5'].forEach(h=>$(h).style.visibility='hidden');$('end').style.opacity=0;
-  if(t<3){const u=t;phone.visible=true;scene.background=BG.s1;floor.position.y=-2.6;floor.material.opacity=.45;
-    const k=eo5(lin(u,0,.9));
-    phone.position.set(L(1.6,0,k),L(-3,0,k)+Math.sin(u*1.4)*.04,0);
-    phone.rotation.set(L(.6,-.18,k)+Math.sin(u)*.03,L(-1.1,-.32,k)+u*.06,L(.4,.06,k));
-    drawScreen(900*u+1500*u*u,cl((u-1.1)*4,0,7),0);
-    look(0,.1,L(9.5,8.0,eio(lin(u,0,3))),0,.25,0);focusOn(phone.position);words('h1',.25,t,3);
-  } else if(t<5){const u=t-3;cupObj.visible=true;scene.background=BG.s2;cupObj.rotation.y=u*.25;
-    setSteam(t,1-lin(u,.2,1.6));const cool=lin(u,.2,1.8);
-    sun.color.setRGB(L(1,.8,cool),L(.94,.9,cool),L(.87,1,cool));
-    look(Math.sin(.5+u*.12)*5.6,L(2.3,2.9,u/2),Math.cos(.5+u*.12)*5.6,0,.5,0);focusOn(V(0,.6,0));words('h2',3.2,t,5);
-  } else if(t<7){const u=t-5;keyObj.visible=true;phone.visible=true;scene.background=BG.s3;sun.color.setRGB(1,.94,.87);floor.position.y=-2.4;floor.material.opacity=.3;
+  rings.forEach(r=>r.material.opacity=0);$('cool').style.opacity=0;$('warm').style.opacity=0;
+  sun.color.setRGB(1,.94,.87);cupObj.rotation.set(0,-.45,0);cupObj.position.set(0,0,0);
+  if(t<3){ // S1 feed: phone already in frame, drifting closer; scroll accelerates
+    const u=t;phone.visible=true;scene.background=BG.s1;floor.visible=false;
     const k=eo5(lin(u,0,.7));
-    keyObj.position.set(0,L(-4,-.35,k),0);keyObj.rotation.set(L(-1.2,-.55,k),L(Math.PI*3,0,k)+.12*Math.sin(u*1.2),L(.5,-.06,k));
-    const pk=eio(lin(u,.55,1.05));const tap=Math.exp(-Math.pow((u-1.15)/.12,2));
-    phone.scale.setScalar(1.35);phone.position.set(L(4.5,1.05,pk),L(6,2.3,pk)-tap*.15,L(1,1.2,pk));
-    phone.rotation.set(L(.2,-.15,pk),L(-.8,-.35,pk),L(-.7,-.38,pk));
-    drawScreen(2600+600*u,lin(u,.9,1.3)*6,eo(lin(u,1.15,1.6)));
-    look(0,.5,L(13.5,15,eio(lin(u,0,2))),0,.35,0);focusOn(keyObj.position);words('h3',5.12,t,7);
-  } else if(t<10){const u=t-7;cupObj.visible=true;scene.background=BG.s4;cupObj.rotation.y=.4+u*.15;setSteam(t,lin(u,0,.8));sun.color.setRGB(1,.92,.82);floor.material.opacity=.42;
-    beans.forEach((b,i)=>{b.visible=true;const d=.1+rnd(i)*1.2;const k=eo5(lin(u,d,d+.9));
-      const a=rnd(i+3)*6.28+u*.5*(i%2?1:-1);const r=1.1+rnd(i+5)*1.3;
-      b.position.set(Math.cos(a)*r,L(5+rnd(i+7)*2,.15+rnd(i+11)*2.2,k)+Math.sin(u*2+i)*.05,Math.sin(a)*r*.8-.4);
-      b.rotation.set(rnd(i+1)*6+u*(1+rnd(i)),rnd(i+2)*6+u*.8,rnd(i+4)*6);b.scale.setScalar(L(.4,1,k));});
-    look(Math.sin(-.4+u*.12)*6.6,L(2.6,2.1,u/3),Math.cos(-.4+u*.12)*6.6,0,.9,0);focusOn(V(0,.7,0));words('h4',7.2,t,10);
-  } else if(t<12){const u=t-10;puck.visible=true;keyObj.visible=true;cupObj.visible=true;scene.background=BG.s5;sun.color.setRGB(1,.9,.78);floor.material.opacity=.32;
-    puck.scale.set(1.75,1,1.75);puck.position.set(0,.14,.6);keyObj.position.set(0,.3,.6);keyObj.rotation.set(-Math.PI/2,0,.3);
-    cupObj.scale.setScalar(2.1);cupObj.position.set(1.3,0,-1.9);cupObj.rotation.y=-.6;setSteam(t,1);
-    look(L(-2.2,-.2,eio(lin(u,0,2))),L(11.5,10.2,eio(lin(u,0,2))),L(14,15.5,u/2),.5,-.4,-.2);focusOn(V(0,.3,.6));words('h5',10.25,t,12);
-  } else {const u=t-12;keyObj.visible=true;scene.background=BG.s6;sun.color.setRGB(1,.95,.88);floor.position.y=-2.2;floor.material.opacity=.3;
-    const k=eo5(lin(u,0,.8));keyObj.position.set(0,L(-1,1.6,k),0);keyObj.rotation.set(-.25+Math.sin(u)*.05,L(-Math.PI,.35,k)-u*.15,.05);
+    phone.position.set(L(.5,0,k),L(-.9,-.35,k)+Math.sin(u*1.4)*.03,0);
+    phone.rotation.set(L(.35,-.12,k)+Math.sin(u*.9)*.02,L(-.7,-.26,k)+u*.05,L(.18,.05,k));
+    drawScreen(500*u+1300*u*u,cl((u-1.3)*4,0,6),0);
+    look(0,.2,L(8.6,7.6,eio(lin(u,0,3))),0,.55,0);focusOn(phone.position);words('h1',.12,t,3);
+  } else if(t<5){ // S2 cup cools: static cup, slow push-in, steam dies, grade turns cold
+    const u=t-3;cupObj.visible=true;scene.background=BG.s2;floor.visible=true;floor.position.y=0;floor.material.opacity=.4;
+    const cool=eio(lin(u,.15,1.7));setSteam(t,1-cool);
+    sun.color.setRGB(L(1,.78,cool),L(.94,.88,cool),L(.87,1,cool));$('cool').style.opacity=cool*.55;
+    look(0,L(2.7,2.35,eio(lin(u,0,2))),L(6.5,5.8,eio(lin(u,0,2))),0,.55,0);focusOn(V(0,.6,0));words('h2',3.15,t,5);
+  } else if(t<7){ // S3 scan: key lands (one turn), phone comes down onto it, rings pulse, screen pauses
+    const u=t-5;keyObj.visible=true;phone.visible=true;scene.background=BG.s3;floor.visible=false;
+    const k=eo5(lin(u,0,.75));
+    keyObj.position.set(0,L(-3.2,-.15,k),0);keyObj.rotation.set(L(-1.0,-.62,k),L(Math.PI*2,0,k)+.05*Math.sin(u*1.3),L(.35,-.04,k));
+    const pk=eio(lin(u,.45,1.0));const tap=Math.exp(-Math.pow((u-1.08)/.1,2));
+    phone.scale.setScalar(1.2);const lift=(1-pk)*3+.55-tap*.18;phone.position.set(L(3.5,.15,pk),-.15+.81*1.75+.58*lift,-.58*1.75+.81*lift);phone.rotation.set(L(.1,-.62,pk),L(-.6,0,pk),L(-.6,-.12,pk));
+    drawScreen(2600+600*u,lin(u,.85,1.2)*6,eo(lin(u,1.1,1.5)));
+    rings.forEach((r,i)=>{const q=lin(u,1.05+i*.16,1.75+i*.16);r.scale.setScalar(1+q*5);r.material.opacity=q>0&&q<1?(1-q)*.85:0;});
+    look(0,.6,L(13.6,14.6,eio(lin(u,0,2))),0,.75,0);focusOn(keyObj.position);words('h3',5.15,t,7);
+  } else if(t<10){ // S4 better: warm light, beans rain and land around the saucer
+    const u=t-7;cupObj.visible=true;scene.background=BG.s4;floor.visible=true;floor.position.y=0;floor.material.opacity=.42;
+    setSteam(t,lin(u,0,.6));sun.color.setRGB(1,.9,.78);$('warm').style.opacity=.35;
+    beans.forEach((b,i)=>{b.visible=true;const d=.05+rnd(i)*1.6;const fall=.55+rnd(i+30)*.2;
+      const a=-Math.PI*.95+rnd(i+3)*Math.PI*1.9;const r=1.35+rnd(i+5)*1.45;const X=Math.cos(a)*r,Z=Math.sin(a)*r*.9;
+      const yr=.061,y0=5.5+rnd(i+7)*1.5;let y,q=u-d;
+      if(q<0){b.visible=false;return;}
+      if(q<fall){const k=q/fall;y=L(y0,yr,k*k);}else{const bq=q-fall;const bt=.22;y=bq<bt?yr+Math.sin(bq/bt*Math.PI)*.16:yr;}
+      b.position.set(X,y,Z);
+      const land=eo(cl((q-fall)/.25));const sp=rnd(i+1)*8+q*7*(1-land);
+      b.rotation.set(L(sp,Math.PI/2,land),L(rnd(i+2)*6+q*4*(1-land),rnd(i+2)*6,land),L(rnd(i+4)*6,0,land));});
+    look(L(.6,0,eio(lin(u,0,3))),L(2.9,2.4,eio(lin(u,0,3))),L(7.4,6.4,eio(lin(u,0,3))),0,.6,0);focusOn(V(0,.6,0));words('h4',7.15,t,10);
+  } else if(t<12){ // S5 the moment: key on its puck, cup beside it (no overlap)
+    const u=t-10;puck.visible=true;keyObj.visible=true;cupObj.visible=true;scene.background=BG.s5;floor.visible=true;floor.position.y=0;floor.material.opacity=.3;sun.color.setRGB(1,.9,.78);
+    puck.scale.set(1.75,1,1.75);puck.position.set(-.5,.14,.7);keyObj.position.set(-.5,.3,.7);keyObj.rotation.set(-Math.PI/2,0,.3);
+    cupObj.scale.setScalar(1.7);cupObj.position.set(2.1,0,-2.4);cupObj.rotation.y=-.9;setSteam(t,.9);
+    look(L(-1.6,-.4,eio(lin(u,0,2))),L(11.2,10.2,eio(lin(u,0,2))),L(13.6,14.6,eio(lin(u,0,2))),.25,-1.1,-.6);focusOn(V(-.5,.3,.7));words('h5',10.2,t,12);
+  } else { // END
+    const u=t-12;keyObj.visible=true;scene.background=BG.s6;floor.visible=false;
+    const k=eo5(lin(u,0,.8));keyObj.position.set(0,L(-.6,1.7,k),0);keyObj.rotation.set(-.22+Math.sin(u)*.04,L(-Math.PI,.3,k)-u*.12,.04);
     look(0,.6,13,0,.1,0);focusOn(keyObj.position);
     $('end').style.opacity=1;const a=eo(lin(u,.3,.8)),b=eo(lin(u,.5,1)),c=eo(lin(u,.7,1.2)),d=eo(lin(u,.85,1.35));
     $('ll').style.opacity=a;$('ll').style.transform=`translateY(${(1-a)*50}px)`;$('x').style.opacity=b;
