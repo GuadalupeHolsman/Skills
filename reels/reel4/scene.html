@@ -507,6 +507,14 @@ function timePill(f){
   const late=good?0:cl((mins-15)/50),col=good?'#FDEE21':`rgb(${Math.round(255-(255-249)*late)},${Math.round(255-(255-106)*late)},${Math.round(255-(255-120)*late)})`;
   const el=good?'only 1 min':(mins<60?`+${mins} min scrolling`:`+1 h ${mins-60} min scrolling`);
   const pulse=!good&&mins>=76?1+0.06*Math.sin(f*0.5):1;
+  if(!good){ // doom meter: the clock races, minutes lost and posts seen pile up, and it shakes harder the deeper he goes
+    const posts=Math.round(scrollCards(f)*14),sh=6*late*late,dx=Math.sin(f*2.3)*sh,dy=Math.cos(f*3.1)*sh*.6;
+    return `<div style="position:absolute;left:0;width:1080px;top:1420px;display:flex;justify-content:center;opacity:${a}">
+    <div style="display:flex;flex-direction:column;align-items:center;padding:12px 56px 20px;border-radius:44px;transform:translate(${dx}px,${dy}px) scale(${pulse});
+      background:rgba(11,13,44,.86);border:3px solid ${col};box-shadow:0 18px 40px rgba(2,3,26,.55)">
+      <div style="display:flex;align-items:center;gap:20px"><svg width="74" height="74" viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="none" stroke="${col}" stroke-width="6"/><path d="M30,16 V30 L40,36" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" transform="rotate(${f*40} 30 30)"/></svg>
+      <span style="font-size:124px;line-height:1.05;color:#fff;-webkit-text-stroke:0;font-variant-numeric:tabular-nums">${hh}:${mm}</span></div>
+      <div style="font-size:46px;font-weight:800;color:${col};-webkit-text-stroke:0;white-space:nowrap">${mins<60?`+${mins} min`:`+1 h ${mins-60} min`} · ${posts} posts</div></div></div>`;}
   return `<div style="position:absolute;left:0;width:1080px;top:${good?1322:1462}px;display:flex;justify-content:center;opacity:${a}">
     <div style="position:relative;display:flex;align-items:center;gap:18px;padding:14px 34px;border-radius:60px;transform:scale(${pulse});
       background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12)),rgba(14,17,48,.78);
@@ -703,7 +711,7 @@ function shotLogic(f){
       fb+=`<g opacity="${e}" style="font-family:M;text-anchor:middle" filter="url(#tshadow)">
         <text x="${TX}" y="${TY-205}" style="font-weight:700;font-size:40px;fill:rgba(255,255,255,.92)">Tuesday, December 8</text>
         <text x="${TX}" y="${TY}" style="font-weight:800;font-size:200px;fill:#fff;letter-spacing:-4px">9:14</text>
-        <rect x="${TX-265}" y="${TY+22}" width="530" height="66" rx="33" style="fill:rgba(14,17,48,.85);stroke:#F96A78;stroke-width:3"/><text x="${TX}" y="${TY+70}" style="font-weight:800;font-size:42px;fill:#F96A78">+1 h 16 min scrolling</text></g>`;
+        <rect x="${TX-265}" y="${TY+22}" width="530" height="66" rx="33" style="fill:rgba(14,17,48,.85);stroke:#F96A78;stroke-width:3"/><text x="${TX}" y="${TY+70}" style="font-weight:800;font-size:42px;fill:#F96A78">+1 h 16 min · 312 posts</text></g>`;
       const c=[TX,TY-80],cp=[c[0],c[1]+l*0.6];applyGaze(pose,c,cp,eIO(seg(l,36,54)),pose.x,pose.y);}
   }
   if(shot===8){
@@ -801,14 +809,14 @@ function secondary(f){
 }
 
 // fixed app chrome over the feed (generic, no real logos): status bar + app bar on top, tab bar at the bottom
-function appChrome(k,f){const mn=478+Math.round(4+72*Math.pow(cl((f-99)/(238-99)),1.6)),clk=`${Math.floor(mn/60)}:${String(mn%60).padStart(2,'0')}`; // the status-bar time runs away while he scrolls
+function appChrome(k,f){const mn=478+Math.round(4+72*Math.pow(cl((f-99)/(238-99)),1.6)),bat=Math.round(84-73*Math.pow(cl((f-99)/(238-99)),1.6)),clk=`${Math.floor(mn/60)}:${String(mn%60).padStart(2,'0')}`; // the status-bar time runs away while he scrolls
  if(k<=0.01)return '';const S='fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"';
  const hrt=(cx,cy,s)=>`<path d="M${cx},${cy+s*.9} C${cx-s*1.3},${cy-s*.1} ${cx-s*.6},${cy-s*1.05} ${cx},${cy-s*.35} C${cx+s*.6},${cy-s*1.05} ${cx+s*1.3},${cy-s*.1} ${cx},${cy+s*.9}Z" ${S}/>`;
  return `<g opacity="${k}" font-family="M">
  <rect width="1080" height="250" fill="#0d0e22"/>
  <text x="64" y="70" fill="#fff" font-size="40" font-weight="800">${clk}</text>
- <g fill="#fff">${[0,1,2,3].map(i=>`<rect x="${846+i*15}" y="${66-10-i*7}" width="10" height="${12+i*7}" rx="2"/>`).join('')}</g>
- <rect x="922" y="44" width="70" height="32" rx="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="927" y="49" width="44" height="22" rx="5" fill="#fff"/><rect x="995" y="54" width="5" height="12" rx="2" fill="#fff" fill-opacity=".6"/>
+ <g fill="#fff">${[0,1,2,3].map(i=>`<rect x="${770+i*15}" y="${66-10-i*7}" width="10" height="${12+i*7}" rx="2"/>`).join('')}</g>
+ <rect x="922" y="44" width="70" height="32" rx="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><rect x="927" y="49" width="${(44*bat/100).toFixed(1)}" height="22" rx="5" fill="${bat<20?'#ff3b30':'#fff'}"/><text x="914" y="71" text-anchor="end" fill="${bat<20?'#ff3b30':'#fff'}" font-size="30" font-weight="700">${bat}%</text><rect x="995" y="54" width="5" height="12" rx="2" fill="#fff" fill-opacity=".6"/>
  <text x="56" y="192" fill="#fff" font-size="60" font-weight="800" letter-spacing="-1.5">Feed</text><path d="M212,172 l14,14 l14,-14" ${S}/>
  ${hrt(918,174,24)}<circle cx="936" cy="150" r="9" fill="#ff3040"/>
  <path d="M988,150 L1036,150 L1009,198 L1005,176 Z M1005,176 L1036,150" ${S}/>
