@@ -38,16 +38,16 @@ const TOTAL=537, BEAT=FPS*60/124, DROP=360;
 // The voice (0.86-5.38 s) plays over a freeze of the disaster; on "situation" the tape rewinds
 // to 7:58 and the story replays on the music (126.6 BPM, first beat 5.5635 s), hard cuts on beats.
 const MEME=new URLSearchParams(location.search).get('cut')==='meme';
-const MEME_TOTAL=558, MB0=166.9, MBP=14.217, KB=k=>MB0+MBP*k;
-const FREEZE=250, FRZ_O=11, RW_O=152;
-const MSEG=[ // [out0,out1,src0,src1]
-  [0,FRZ_O,238,FREEZE],[FRZ_O,RW_O,FREEZE,FREEZE],[RW_O,KB(0),FREEZE,8],
-  [KB(0),KB(1),8,26],[KB(1),KB(4),26,66],             // phone wakes, Locky lands on beat 1, the ping
-  [KB(4),KB(6),70,98],                                // pulled into the screen
-  [KB(6),KB(11.5),99,196],                            // the feed: "just one more", "ok. LAST one." (clock pill runs)
-  [KB(11.5),KB(12),200,208],[KB(12),KB(16),208,290],  // notification hit on the beat, dizzy, 9:14
-  [KB(16),KB(21),302,360],[KB(21),KB(24),360,404],    // the key rises, lands on the kick, scan
-  [KB(24),MEME_TOTAL,433,512]];                       // actually just checking the time (7:59, +1 min) + logo
+const MB0=195.33, MBP=14.217, KB=k=>MB0+MBP*k, MEME_TOTAL=Math.round(KB(30)+95);
+const FREEZE=250, FRZ_O=11, RW_O=180;
+const MSEG=[ // [out0,out1,src0,src1]  every key moment gets ~1 s more to be read (holds are whole beats, so the cuts stay on the music)
+  [0,FRZ_O,238,FREEZE],[FRZ_O,RW_O,FREEZE,FREEZE],[RW_O,KB(0),FREEZE,8],   // 9:14 freeze held past the voice
+  [KB(0),KB(1),8,26],[KB(1),KB(2.5),26,48],[KB(2.5),KB(4.5),48,60],[KB(4.5),KB(6),60,66], // lands; soft slow-mo while "7:58 a.m. just checking the time" reads
+  [KB(6),KB(8),70,98],                                 // pulled into the screen
+  [KB(8),KB(15.5),99,196],                             // the feed at real speed: the doom meter can be read
+  [KB(15.5),KB(16),200,208],[KB(16),KB(22),208,290],   // overload, dizzy, 9:14 held
+  [KB(22),KB(27),302,360],[KB(27),KB(30),360,404],     // the key rises, lands, scan
+  [KB(30),MEME_TOTAL,433,525]];                        // actually just checking the time (7:59, only 1 min) + logo, at real speed
 function memeSrc(o){for(const [o0,o1,s0,s1] of MSEG)if(o<o1){const u=(o-o0)/(o1-o0);
     if(o0===RW_O){const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;return s0+(s1-s0)*e;}return s0+(s1-s0)*u;}return 500;}
 let _O=-1; // current output frame in meme mode
