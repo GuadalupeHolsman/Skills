@@ -1,0 +1,4 @@
+node_modules
+out/s*/
+audio/raw.wav
+out/raw.mp4
