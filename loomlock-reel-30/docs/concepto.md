@@ -1,0 +1,60 @@
+# loomlock · Reel "Do your 30"
+
+Formato: Reel 9:16 (1080×1920) · **~22 s** · 120 BPM (1 beat = 0,5 s) · textos en pantalla en inglés · funciona **sin sonido**.
+
+## La idea en una línea
+
+Un montaje acelerado de cosas reales que entran en 30 minutos, con un **reloj que corre de 00:00 a 30:00** durante todo el video. Llega a 30:00, giro: esos mismos 30 minutos se van en un scroll. "wait… where did my 30 go?" → **"Exactly."** → la llave pausa las apps → **"Do your 30."**
+
+Por qué "Exactly" tiene sentido: es la respuesta a la pregunta que el espectador se acaba de hacer. No le explicamos nada; se da cuenta solo.
+
+## Estructura (beats a 120 BPM)
+
+| Tiempo | Beat | Imagen (stock vertical, grabado con celu) | Texto en pantalla | Motion / máscara | Sonido |
+|---|---|---|---|---|---|
+| 0,0–1,5 | **HOOK** | POV manos echando pasta al agua hirviendo, ya en movimiento desde el frame 1 | **WHAT CAN YOU DO / IN 30 MIN?** (palabra por palabra) + reloj **00:00** grande | Tipografía que entra por palabras con resorte; el reloj arranca | Golpe en "30" |
+| 1,5–3,0 | 1 | Pasta / cocinar | **cook something real** | El video se ve **dentro** de las letras gigantes "COOK", luego la máscara se abre a pantalla completa | Whoosh |
+| 3,0–4,0 | 2 | Persona riéndose en una llamada | **call your grandma** | Whip (las dos tomas en pantalla) | |
+| 4,0–5,0 | 3 | Manos pasando páginas de un libro | **read 40 pages** | Iris circular desde el libro | Page flip |
+| 5,0–6,0 | 4 | POV corriendo en el parque | **run 5k** | Split vertical: la toma anterior se va hacia arriba | |
+| 6,0–7,0 | 5 | Manos en una guitarra | **learn 3 chords** | Texto barrido por la siguiente toma | |
+| 7,0–8,0 | 6 | Perro tirando de la correa | **walk the dog** | Zoom log + corte en el beat | |
+| 8,0–9,0 | 7 | Amigos en una mesa, cartas | **beat your friends at cards** | Grilla 2×2 que se arma por beat | |
+| 9,0–10,0 | 8 | Bailando en la cocina | **dance badly** | Rotación + recorte con forma | |
+| 10,0–11,0 | 9 | Atardecer, de espaldas | **watch the whole sunset** | Máscara horizontal que se abre | |
+| 11,0–12,5 | 10–15 | Ráfaga 0,25 s: nadar, hornear, plantar, skate, abrazo, dibujar | una palabra por toma: **swim · bake · plant · skate · hug · draw** | Cortes en semicorcheas, el reloj se acelera | Ticks crecientes |
+| 12,5–14,0 | **GIRO** | Reloj llega a **30:00**. Corte seco a POV pulgar haciendo scroll | **or… one scroll.** | El reloj salta 00:00 → 30:00 en un segundo, borroso | Música se cae, solo el roce del scroll |
+| 14,0–15,0 | | Mismo scroll, más lento | **wait… where did my 30 go?** | Texto chico, casi susurrado | Silencio |
+| 15,0–16,5 | **EXACTLY** | Negro de pantalla | **Exactly.** | Una sola palabra enorme, entra seca en el downbeat | Un golpe y nada más |
+| 16,5–19,0 | Producto | La llave de la experiencia (Locky) se acerca al celular con la pantalla real "You're Experience Ready" | **Scan a key. Apps pause.** | La llave entra con resorte, ondas de escaneo, la pantalla de la app se va | Ping de escaneo, vuelve la música |
+| 19,0–22,0 | **CIERRE** | Fondo azul de marca | **Do your 30.** → logo **loomlock** + *Live now, post later.* | "30" queda gigante; el reloj vuelve a **00:00** (loop con el inicio) | Final con el downbeat |
+
+Reglas que respeta: loomlock en minúscula · "scan", nunca "tap" · el celular se queda con la persona · llamadas siempre funcionan (por eso "call your grandma" está bien) · no juzga al que usa el celular (el giro es autocrítico y con humor, no "las redes son malas") · sin cifras inventadas · solo pantallas reales de la app.
+
+## Chequeo de marketing (skill reels-script)
+
+| Criterio | Cómo lo cumple | Riesgo / ajuste |
+|---|---|---|
+| Hook en 3 s, en los 3 canales | Primer frame ya con movimiento + texto "What can you do in 30 min?" + reloj | Sin logo ni intro al inicio ✔ |
+| Funciona en mute | Toda la historia está en el texto | ✔ |
+| Retención | Cambio de imagen cada 0,5–1 s; el reloj es un **loop abierto** (querés ver qué pasa en 30:00) | Cuidar que los textos se lean en celular (1 idea, ≤4 palabras) |
+| Giro honesto | El hook promete "qué podés hacer en 30 min" y lo cumple: no es carnada | ✔ |
+| Loop / revisión | El reloj vuelve a 00:00 y empalma con el primer frame | ✔ |
+| **Envíos (sends)** | Es "relatable": amigos/parejas/compañeros de casa se lo mandan con "esto somos" o "hagamos nuestros 30" | El CTA del caption empuja esto |
+| Duración | 22 s, dentro del rango ideal (15–35 s) | ✔ |
+| Elegibilidad | Original, sin marcas de agua, con audio propio | El stock de Pexels no trae marca de agua ✔ |
+| Portada | Frame del hook: **WHAT CAN YOU DO IN 30 MIN?** centrado (zona segura del grid) | |
+
+**Caption propuesto:**
+> What can you do in 30 minutes? More than you think. Scan a key, pause the apps, do your 30. Who are you doing yours with? 👇
+> #loomlock #doyour30 #livenowpostlater #digitalwellbeing
+
+Recomendación: subirlo primero como **Trial Reel** (se muestra a no seguidores, no afecta las métricas de la cuenta) y comparar contra una versión con otro hook.
+
+## Producción
+
+- **Stock**: clips verticales, cámara en mano, luz natural (look de celu), de Pexels vía vidIQ (`find_broll`, 1 crédito por búsqueda, 4 clips cada una). ~16 búsquedas.
+- **Motion**: Remotion (video real dentro de máscaras de texto, iris, whips, grillas), render frame a frame a 1080×1920.
+- **Tipos**: Montserrat Black (display) + Space Mono (reloj), las de la marca.
+- **Música**: base sintetizada a 120 BPM (original, sin derechos) + efectos sincronizados a cada corte. Si después quieren un audio en tendencia, se agrega en Instagram.
+- **Assets reales**: `logo.svg`, `locky.svg`, `src/keys/locky-key.svg`, `src/app-screens/app6.webp`.
