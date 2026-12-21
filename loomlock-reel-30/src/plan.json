@@ -3,265 +3,180 @@
  "fps": 30,
  "shots": [
   {
-   "clip": "pasta",
+   "clip": "dance2",
    "from": 0,
-   "to": 6,
+   "to": 4,
    "f0": 0,
-   "f1": 86,
+   "f1": 57,
    "rate": 1.0,
-   "startFrom": 4,
-   "label": null,
-   "motion": 3.29
+   "startFrom": 0,
+   "small": "what can you do in",
+   "big": "30 minutes?"
   },
   {
-   "clip": "call",
+   "clip": "pasta2",
+   "from": 4,
+   "to": 6,
+   "f0": 57,
+   "f1": 86,
+   "rate": 1.0,
+   "startFrom": 269,
+   "small": "30 min =",
+   "big": "cook dinner"
+  },
+  {
+   "clip": "call2",
    "from": 6,
    "to": 8,
    "f0": 86,
    "f1": 114,
-   "rate": 1.5,
-   "startFrom": 100,
-   "label": [
-    "call your",
-    "grandma"
-   ],
-   "motion": 2.07
+   "rate": 1.0,
+   "startFrom": 151,
+   "small": "30 min =",
+   "big": "call grandma"
   },
   {
-   "clip": "book",
+   "clip": "book2",
    "from": 8,
    "to": 10,
    "f0": 114,
    "f1": 143,
-   "rate": 1.5,
-   "startFrom": 65,
-   "label": [
-    "read",
-    "40 pages"
-   ],
-   "motion": 3.38
+   "rate": 1.0,
+   "startFrom": 66,
+   "small": "30 min =",
+   "big": "40 pages"
   },
   {
-   "clip": "run",
+   "clip": "run1",
    "from": 10,
    "to": 12,
    "f0": 143,
    "f1": 172,
-   "rate": 1.5,
-   "startFrom": 48,
-   "label": [
-    "run",
-    "5k"
-   ],
-   "motion": 3.55
+   "rate": 1.25,
+   "startFrom": 49,
+   "small": "30 min =",
+   "big": "a 5k"
   },
   {
-   "clip": "guitar",
+   "clip": "sunset1",
    "from": 12,
    "to": 14,
    "f0": 172,
    "f1": 200,
    "rate": 1.0,
-   "startFrom": 225,
-   "label": [
-    "learn",
-    "3 chords"
-   ],
-   "motion": 10.32
+   "startFrom": 98,
+   "small": "30 min =",
+   "big": "doing nothing"
   },
   {
-   "clip": "dog",
+   "clip": "dog2",
    "from": 14,
-   "to": 15,
-   "f0": 200,
-   "f1": 214,
-   "rate": 1.25,
-   "startFrom": 340,
-   "label": [
-    "walk the dog"
-   ],
-   "motion": 9.04
-  },
-  {
-   "clip": "cards",
-   "from": 15,
    "to": 16,
-   "f0": 214,
+   "f0": 200,
    "f1": 229,
    "rate": 1.0,
-   "startFrom": 266,
-   "label": [
-    "win at cards"
-   ],
-   "motion": 8.65
+   "startFrom": 351,
+   "small": "30 min =",
+   "big": "walk the dog"
   },
   {
-   "clip": "dance",
+   "clip": "cards1",
    "from": 16,
-   "to": 17,
-   "f0": 229,
-   "f1": 243,
-   "rate": 1.25,
-   "startFrom": 0,
-   "label": [
-    "dance badly"
-   ],
-   "motion": 3.83
-  },
-  {
-   "clip": "sunset",
-   "from": 17,
    "to": 18,
-   "f0": 243,
+   "f0": 229,
    "f1": 257,
-   "rate": 1.0,
-   "startFrom": 36,
-   "label": [
-    "do nothing"
-   ],
-   "motion": 0.34
+   "rate": 1.5,
+   "startFrom": 335,
+   "small": "30 min =",
+   "big": "a round of cards"
   },
   {
-   "clip": "swim",
+   "clip": "skate1",
    "from": 18,
    "to": 18.5,
    "f0": 257,
    "f1": 264,
    "rate": 1.0,
-   "startFrom": 270,
-   "label": [
-    "swim"
-   ],
-   "motion": 9.16
+   "startFrom": 48,
+   "small": "30 min =",
+   "big": "skate"
   },
   {
-   "clip": "bake",
+   "clip": "plant1",
    "from": 18.5,
    "to": 19,
    "f0": 264,
    "f1": 272,
    "rate": 1.0,
-   "startFrom": 198,
-   "label": [
-    "bake"
-   ],
-   "motion": 7.37
+   "startFrom": 280,
+   "small": "30 min =",
+   "big": "plant"
   },
   {
-   "clip": "plant",
+   "clip": "draw1",
    "from": 19,
    "to": 19.5,
    "f0": 272,
    "f1": 279,
    "rate": 1.0,
-   "startFrom": 300,
-   "label": [
-    "plant"
-   ],
-   "motion": 13.7
+   "startFrom": 63,
+   "small": "30 min =",
+   "big": "draw"
   },
   {
-   "clip": "skate",
+   "clip": "swim1",
    "from": 19.5,
    "to": 20,
    "f0": 279,
    "f1": 286,
    "rate": 1.0,
-   "startFrom": 48,
-   "label": [
-    "skate"
-   ],
-   "motion": 10.42
+   "startFrom": 270,
+   "small": "30 min =",
+   "big": "swim"
   },
   {
-   "clip": "draw",
+   "clip": "bake1",
    "from": 20,
    "to": 20.5,
    "f0": 286,
    "f1": 293,
-   "rate": 2.0,
-   "startFrom": 64,
-   "label": [
-    "draw"
-   ],
-   "motion": 3.12
+   "rate": 1.0,
+   "startFrom": 198,
+   "small": "30 min =",
+   "big": "bake"
   },
   {
-   "clip": "run",
+   "clip": "guitar2",
    "from": 20.5,
-   "to": 20.75,
-   "f0": 293,
-   "f1": 297,
-   "rate": 1.5,
-   "startFrom": 57,
-   "label": null,
-   "motion": 6.62
-  },
-  {
-   "clip": "guitar",
-   "from": 20.75,
    "to": 21,
-   "f0": 297,
+   "f0": 293,
    "f1": 300,
    "rate": 1.0,
-   "startFrom": 76,
-   "label": null,
-   "motion": 14.59
+   "startFrom": 226,
+   "small": "30 min =",
+   "big": "play"
   },
   {
-   "clip": "dog",
+   "clip": "hug2",
    "from": 21,
-   "to": 21.25,
-   "f0": 300,
-   "f1": 304,
-   "rate": 1.25,
-   "startFrom": 352,
-   "label": null,
-   "motion": 10.53
-  },
-  {
-   "clip": "cards",
-   "from": 21.25,
    "to": 21.5,
-   "f0": 304,
+   "f0": 300,
    "f1": 307,
    "rate": 1.0,
-   "startFrom": 298,
-   "label": null,
-   "motion": 18.63
+   "startFrom": 42,
+   "small": "30 min =",
+   "big": "hug"
   },
   {
-   "clip": "dance",
+   "clip": "dance1",
    "from": 21.5,
-   "to": 21.75,
-   "f0": 307,
-   "f1": 311,
-   "rate": 1.25,
-   "startFrom": 7,
-   "label": null,
-   "motion": 3.78
-  },
-  {
-   "clip": "call",
-   "from": 21.75,
    "to": 22,
-   "f0": 311,
+   "f0": 307,
    "f1": 314,
-   "rate": 1.5,
-   "startFrom": 126,
-   "label": null,
-   "motion": 3.29
-  },
-  {
-   "clip": "hug",
-   "from": 22,
-   "to": 24,
-   "f0": 314,
-   "f1": 343,
    "rate": 1.0,
-   "startFrom": 17,
-   "label": null,
-   "motion": 9.05
+   "startFrom": 0,
+   "small": "30 min =",
+   "big": "dance"
   }
  ]
 }

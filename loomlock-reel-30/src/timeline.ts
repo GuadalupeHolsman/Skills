@@ -1,11 +1,11 @@
-// The reel runs on the measured grid of audio/afro.mp3: 126 BPM, one beat = 0.4764 s.
-// Reel beat 0 is a kick; every cut and every word lands on a beat (or a half / quarter beat).
+// v3: the reel runs on the measured grid of audio/afro.mp3 (126 BPM, one beat = 0.4764 s).
+// Cuts follow the bars; only four moments are hit hard: the open, the break, the drop ("Exactly.") and the end card.
 import plan from "./plan.json";
 
 export const FPS = 30;
 export const PER = 0.4764;
 export const fr = (beats: number) => Math.round(beats * PER * FPS);
-export const TOTAL = 671; // = length of public/mix.wav
+export const TOTAL = 699; // = length of public/mix.wav (46 beats + 1.4 s ring-out)
 
 export const C = {
   blue: "#2F3AD0",
@@ -24,30 +24,22 @@ export type Shot = {
   f1: number;
   rate: number;
   startFrom: number;
-  label: string[] | null;
+  small: string;
+  big: string;
 };
 export const SHOTS: Shot[] = plan.shots as Shot[];
 
 // Section beats
 export const T = {
-  cook: 4,
-  cookOpen: 5,
+  montage: 4,
   burst: 18,
-  clockHero: 22,
-  twist: 24,
-  spin: 26,
-  wait: 28,
-  exactly: 30,
+  twist: 22, // the track's break: one held shot, no hits
+  twist2: 26, // the build into the drop
+  exactly: 30, // the drop
   product: 32,
   contact: 34,
-  end: 36,
-  logo: 40,
-  loop: 42,
-  final: 44,
+  live: 36,
+  end: 40,
+  logo: 42,
+  final: 46,
 };
-
-// Beats that carry a kick the picture should bounce on
-export const kickBeats: number[] = [
-  ...Array.from({ length: 24 }, (_, i) => i),
-  ...Array.from({ length: 13 }, (_, i) => 32 + i),
-];

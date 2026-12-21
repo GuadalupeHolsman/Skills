@@ -81,3 +81,21 @@ Recomendación: subirlo primero como **Trial Reel** (se muestra a no seguidores,
 | 30–32 | Negro. "Exactly." en seco con bombo + sub |
 | 32–36 | Drop. "Scan a key." · entra la llave · ondas · "Apps pause." |
 | 36–44 | "Do / your / 30." · logo loomlock · "Live now, post later." · reloj 00:00 (loop) |
+
+
+## v3: estructura nueva (después del "check general")
+
+Golpes fuertes solo en 4 momentos: la apertura, la entrada del break, "Exactly." en el drop y la placa final. El cuadro no rebota con el bombo, los cortes siguen los compases y hay un solo sistema de texto (línea chica en Space Mono + línea grande en Montserrat, abajo a la izquierda, sube desde una máscara).
+
+| Beat | Tiempo | Qué pasa | Audio |
+|---|---|---|---|
+| 0–4 | 0–1,9 s | Pareja cocinando y bailando. **What can you do in 30 minutes?** completo desde el primer cuadro | Último compás de la sección A |
+| 4–18 | 1,9–8,6 s | 7 actividades, corte cada 2 beats: cook dinner · call grandma · 40 pages · a 5k · doing nothing · walk the dog · a round of cards. "30 min =" queda fijo, sube solo la línea grande | El tema sube a la sección B justo en el primer corte |
+| 18–22 | 8,6–10,5 s | Una sola ráfaga de medio beat: skate · plant · draw · swim · bake · play · hug · dance | Relleno del tema hacia el break |
+| 22–30 | 10,5–14,3 s | Una sola toma de scroll, sin golpes. Reloj corre 00:00 → 30:00. **or / 30 min of this.** → **felt like / 30 seconds, right?** | Break (sin bombo), después la subida al drop |
+| 30–32 | 14,3–15,2 s | Negro. **Exactly.** El único golpe grande | Drop + sub |
+| 32–36 | 15,2–17,1 s | Pantalla real de la app ("You're Experience Ready"), entra la llave, ondas. **Scan a key.** | Ping del escaneo |
+| 36–40 | 17,1–19,1 s | Abrazo real. **apps pause, / life doesn't.** | Drop |
+| 40–46 | 19,1–23,3 s | Amarillo. **Do your 30.** → logo loomlock + "Live now, post later." | Drop y cola |
+
+La pregunta "…30 seconds, right?" espera un sí: por eso "Exactly." ahora responde. No hay pantallas inventadas: la única pantalla es la real de la app.
