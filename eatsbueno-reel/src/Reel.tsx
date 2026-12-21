@@ -4,18 +4,19 @@ import {loadFont} from '@remotion/fonts';
 import {measureText} from '@remotion/layout-utils';
 
 // ---------- Brand ----------
-const ORANGE = '#E36324';
-const CREAM = '#F1EDE3';
-const INK = '#17130F';
-const BITTER = 'Bitter';
-const LORA = 'Lora';
-const DM = 'DM Sans';
+// Official tokens from eatsbueno.com (colors, Fraunces display, Manrope body).
+const ORANGE = '#E8651A';
+const CREAM = '#F2EDE3';
+const INK = '#1C1815';
+const BITTER = 'Fraunces';
+const LORA = 'Fraunces';
+const DM = 'Manrope';
 const FONTS_READY = Promise.all(
   [
-    [BITTER, 'Bitter-900-normal', '900', 'normal'],
-    [LORA, 'Lora-500-italic', '500', 'italic'],
-    [DM, 'DMSans-500-normal', '500', 'normal'],
-    [DM, 'DMSans-700-normal', '700', 'normal'],
+    [BITTER, 'Fraunces-900-normal', '900', 'normal'],
+    [LORA, 'Fraunces-500-italic', '500', 'italic'],
+    [DM, 'Manrope-500-normal', '500', 'normal'],
+    [DM, 'Manrope-700-normal', '700', 'normal'],
   ].map(([family, file, weight, style]) => loadFont({family, url: staticFile(`fonts/${file}.woff2`), weight, style})),
 );
 
@@ -78,18 +79,22 @@ const Plate: React.FC<{dir: 'fr' | 'cut'; style?: React.CSSProperties}> = ({dir,
   );
 };
 
-// ---------- Flower mark (8 petals) ----------
-const FLOWER_SVG = (fill: string, center: string | null) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${Array.from({length: 8}, (_, k) => `<ellipse cx="0" cy="-52" rx="26" ry="46" fill="${fill}" transform="rotate(${k * 45})"/>`).join('')}${center ? `<circle r="26" fill="${center}"/>` : `<circle r="40" fill="${fill}"/>`}</svg>`;
-const Flower: React.FC<{size: number; fill?: string; center?: string; style?: React.CSSProperties}> = ({size, fill = ORANGE, center = CREAM, style}) => (
-  <svg viewBox="-100 -100 200 200" width={size} height={size} style={style}>
-    {Array.from({length: 8}, (_, k) => (
-      <ellipse key={k} cx={0} cy={-52} rx={26} ry={46} fill={fill} transform={`rotate(${k * 45})`} />
-    ))}
-    <circle r={26} fill={center} />
-  </svg>
+// ---------- Official EatsBueno mark + wordmark (vectors from eatsbueno.com) ----------
+const MARK_RATIO = 288 / 280; // height / width
+const WORD_RATIO = 96 / 466;
+type Tone = 'cream' | 'orange';
+const Mark: React.FC<{size: number; tone?: Tone; style?: React.CSSProperties}> = ({size, tone = 'orange', style}) => (
+  <Img src={staticFile(`brand/mark-${tone}.svg`)} style={{width: size, height: size * MARK_RATIO, display: 'block', ...style}} />
 );
-const FLOWER_MASK = `url("data:image/svg+xml;utf8,${encodeURIComponent(FLOWER_SVG('black', null))}")`;
+const Wordmark: React.FC<{width: number; tone?: Tone; style?: React.CSSProperties}> = ({width, tone = 'cream', style}) => (
+  <Img src={staticFile(`brand/wordmark-${tone}.svg`)} style={{width, height: width * WORD_RATIO, display: 'block', ...style}} />
+);
+// Mark inside an orange disc, like the Instagram avatar.
+const Badge: React.FC<{size: number; style?: React.CSSProperties}> = ({size, style}) => (
+  <div style={{width: size, height: size, borderRadius: '50%', background: ORANGE, display: 'flex', alignItems: 'center', justifyContent: 'center', ...style}}>
+    <Mark size={size * 0.72} tone="cream" />
+  </div>
+);
 
 // ---------- Kinetic title behind her (doubles as on-screen captions) ----------
 type K = 'slab' | 'slabO' | 'ital' | 'italO';
@@ -100,7 +105,7 @@ const w = (t: string, at: number, k: K, size: number): W => ({t, at, k, size});
 const BEATS: Beat[] = [
   {from: 0, to: segStart(1), l1: [w('YOUR', 0.92, 'slab', 118), w('COMPANY', 1.1, 'slab', 118)], l2: [w('PAYS', 1.4, 'slab', 250), w('for', 1.68, 'italO', 170)]},
   {from: segStart(1), to: segStart(2), l1: [w('WHAT', 5.42, 'slab', 110), w('ABOUT', 5.58, 'slab', 110), w('your', 5.76, 'italO', 110)], l2: [w('LUNCH?', 5.94, 'slab', 230)]},
-  {from: segStart(2), to: outAt(8.5), l1: [w('EATSBUENO', 6.8, 'slab', 120)], l2: [w('gives', 7.32, 'ital', 120), w('every', 7.6, 'ital', 120), w('employee', 8.1, 'italO', 120)]},
+  {from: segStart(2), to: outAt(8.5), l1: [], l2: [w('gives', 7.32, 'ital', 120), w('every', 7.6, 'ital', 120), w('employee', 8.1, 'italO', 120)]},
   {from: outAt(8.5), to: segStart(3), l1: [w('AN', 8.54, 'slab', 104), w('AI', 8.86, 'slab', 104), w('NUTRITION', 9.26, 'slab', 104)], l2: [w('coach.', 9.66, 'italO', 230)]},
   {from: segStart(3), to: outAt(11.45), l1: [w('SNAP', 10.56, 'slab', 118), w('your', 10.8, 'italO', 118)], l2: [w('MEAL,', 11.02, 'slab', 250)]},
   {from: outAt(11.45), to: segStart(4), l1: [w('and', 11.6, 'ital', 100), w('see', 11.72, 'ital', 100), w('what', 11.92, 'ital', 100), w('it', 12.04, 'ital', 100), w('does', 12.16, 'ital', 100), w('for', 12.3, 'ital', 100)], l2: [w('YOUR', 12.5, 'slab', 200), w('DAY.', 12.64, 'slabO', 200)]},
@@ -164,7 +169,7 @@ const BackTitle: React.FC = () => {
   return (
     <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 600, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textShadow: '0 6px 30px rgba(23,19,15,0.35)'}}>
       <div style={{whiteSpace: 'nowrap', display: 'flex', alignItems: 'center'}}>
-        {isBrand ? <EatsFlower at={outAt(6.8)} to={beat.to} /> : null}
+        {isBrand ? <BrandLockup at={outAt(6.8)} to={beat.to} /> : null}
         {beat.l1.map((x) => <Word key={x.t + x.at} word={x} from={beat.from} to={beat.to} soft={beat.soft} scale={lineScale(beat.l1, isBrand ? 130 : 0)} />)}
       </div>
       <div style={{whiteSpace: 'nowrap', display: 'flex', alignItems: 'flex-end'}}>
@@ -174,12 +179,18 @@ const BackTitle: React.FC = () => {
   );
 };
 
-const EatsFlower: React.FC<{at: number; to: number}> = ({at, to}) => {
+const BrandLockup: React.FC<{at: number; to: number}> = ({at, to}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 150}});
+  const q = spring({frame: f - at - 4, fps, config: {damping: 16, stiffness: 170}});
   const exit = interpolate(f, [to - 5, to], [0, 1], clamp);
-  return <Flower size={104} style={{marginRight: 18, opacity: 1 - exit, transform: `scale(${p}) rotate(${(1 - p) * -90}deg)`}} />;
+  return (
+    <div style={{display: 'flex', alignItems: 'center', gap: 22, paddingBottom: 18, opacity: 1 - exit}}>
+      <Mark size={112} tone="orange" style={{transform: `scale(${p}) rotate(${(1 - p) * -120}deg)`}} />
+      <Wordmark width={540} tone="cream" style={{opacity: q, transform: `translateY(${(1 - q) * 40}px)`}} />
+    </div>
+  );
 };
 
 // ---------- Expense card ----------
@@ -271,7 +282,7 @@ const DayLine: React.FC = () => {
           <circle cy={draw < 0.05 ? 70 : 40} r={13} fill={CREAM} />
         </g>
         <g transform="translate(187, 40)" opacity={interpolate(draw, [0.3, 0.4], [0, 1], clamp)}>
-          <Flower size={44} style={{transform: 'translate(-22px, -70px)'}} />
+          <image href={staticFile('brand/mark-orange.svg')} x={-23} y={-74} width={46} height={47} />
         </g>
       </svg>
       <div style={{display: 'flex', justifyContent: 'space-between', width: W, fontFamily: DM, fontWeight: 500, fontSize: 30, color: 'rgba(241,237,227,0.75)', marginTop: 4}}>
@@ -321,25 +332,29 @@ const FlowerWipeOut: React.FC = () => {
   if (f < st || f >= segStart(2)) return null;
   const t = interpolate(f, [st, segStart(2) - 1], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
   const size = interpolate(t, [0, 1], [60, 5200]);
-  return <Flower size={size} center={ORANGE} style={{position: 'absolute', left: 690 - size / 2, top: 1630 - size / 2, transform: `rotate(${t * 90}deg)`}} />;
+  return <Badge size={size} style={{position: 'absolute', left: 690 - size / 2, top: 1630 - size / 2, transform: `rotate(${t * 120}deg)`}} />;
 };
 
+// Reveal: the next shot opens as a growing circle over the orange avatar background.
 const useFlowerReveal = (): React.CSSProperties => {
   const f = useCurrentFrame();
   const st = segStart(2);
-  if (f < st || f >= st + 10) return {};
-  const t = interpolate(f, [st, st + 9], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-  const size = interpolate(t, [0, 1], [200, 5200]);
-  return {
-    WebkitMaskImage: FLOWER_MASK,
-    maskImage: FLOWER_MASK,
-    WebkitMaskSize: `${size}px ${size}px`,
-    maskSize: `${size}px ${size}px`,
-    WebkitMaskPosition: `${540 - size / 2}px ${760 - size / 2}px`,
-    maskPosition: `${540 - size / 2}px ${760 - size / 2}px`,
-    WebkitMaskRepeat: 'no-repeat',
-    maskRepeat: 'no-repeat',
-  };
+  if (f < st || f >= st + 11) return {};
+  const t = interpolate(f, [st + 1, st + 10], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const r = interpolate(t, [0, 1], [0, 1150]);
+  const m = `radial-gradient(circle at 540px 900px, black ${r}px, transparent ${r + 2}px)`;
+  return {WebkitMaskImage: m, maskImage: m};
+};
+
+const RevealBackdrop: React.FC = () => {
+  const f = useCurrentFrame();
+  const st = segStart(2);
+  if (f < st || f >= st + 11) return null;
+  return (
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+      <Mark size={760} tone="cream" style={{transform: `rotate(${120 + (f - st) * 4}deg) scale(${1 + (f - st) * 0.03})`}} />
+    </AbsoluteFill>
+  );
 };
 
 const SNAP = outAt(10.78);
@@ -386,16 +401,16 @@ const EndCard: React.FC = () => {
   const f = useCurrentFrame() - VIDEO_LEN;
   const {fps} = useVideoConfig();
   if (f < 0) return null;
-  const a = spring({frame: f, fps, config: {damping: 12, stiffness: 140}});
-  const b = spring({frame: f - 6, fps, config: {damping: 15, stiffness: 160}});
+  const a = spring({frame: f, fps, config: {damping: 14, stiffness: 130}});
+  const b = spring({frame: f - 6, fps, config: {damping: 16, stiffness: 160}});
   const c = spring({frame: f - 12, fps, config: {damping: 15, stiffness: 160}});
   return (
-    <AbsoluteFill style={{backgroundColor: INK, alignItems: 'center', justifyContent: 'center'}}>
-      <Flower size={230} style={{transform: `scale(${a}) rotate(${(1 - a) * -180 + f}deg)`}} />
-      <div style={{fontFamily: BITTER, fontWeight: 900, fontSize: 150, color: CREAM, letterSpacing: -3, marginTop: 30, transform: `translateY(${(1 - b) * 60}px)`, opacity: b}}>EatsBueno</div>
-      <div style={{fontFamily: LORA, fontStyle: 'italic', fontWeight: 500, fontSize: 64, color: ORANGE, marginTop: 6, transform: `translateY(${(1 - b) * 60}px)`, opacity: b}}>your AI nutrition coach at work</div>
-      <div style={{marginTop: 70, background: ORANGE, color: CREAM, borderRadius: 999, padding: '24px 48px', fontFamily: DM, fontWeight: 700, fontSize: 44, transform: `scale(${c})`}}>Send this to your HR</div>
-      <div style={{position: 'absolute', bottom: 420, fontFamily: DM, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: 'rgba(241,237,227,0.55)', opacity: c}}>SMALL STEPS · SMART CHOICES · BIG CHANGE</div>
+    <AbsoluteFill style={{backgroundColor: ORANGE, alignItems: 'center', justifyContent: 'center'}}>
+      <Mark size={250} tone="cream" style={{transform: `scale(${a}) rotate(${(1 - a) * -150}deg)`}} />
+      <Wordmark width={640} tone="cream" style={{marginTop: 46, opacity: b, transform: `translateY(${(1 - b) * 50}px)`}} />
+      <div style={{fontFamily: LORA, fontStyle: 'italic', fontWeight: 500, fontSize: 58, color: CREAM, marginTop: 22, opacity: b, transform: `translateY(${(1 - b) * 50}px)`}}>your AI nutrition coach at work</div>
+      <div style={{marginTop: 70, background: INK, color: CREAM, borderRadius: 999, padding: '26px 52px', fontFamily: DM, fontWeight: 700, fontSize: 44, transform: `scale(${c})`}}>Send this to your HR</div>
+      <div style={{position: 'absolute', bottom: 420, fontFamily: DM, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: 'rgba(28,24,21,0.6)', opacity: c}}>SMALL STEPS · SMART CHOICES · BIG CHANGE</div>
     </AbsoluteFill>
   );
 };
@@ -455,6 +470,7 @@ export const Reel: React.FC<{sfx?: boolean}> = ({sfx = true}) => {
   if (!ready) return null;
   return (
     <AbsoluteFill style={{backgroundColor: ORANGE}}>
+      <RevealBackdrop />
       {f < VIDEO_LEN ? <Scene /> : <EndCard />}
       {SEGS.map((seg, i) => (
         <Sequence key={i} from={segStart(i)} durationInFrames={seg.len} layout="none">
