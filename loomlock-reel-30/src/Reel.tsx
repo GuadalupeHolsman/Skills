@@ -3,8 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Easing,
-  Img,
-  OffthreadVideo,
+    OffthreadVideo,
   Sequence,
   continueRender,
   delayRender,
@@ -32,13 +31,78 @@ const out = Easing.bezier(0.16, 1, 0.3, 1);
 const RISE = 6; // frames a line takes to rise out of its mask
 
 // ---------------------------------------------------------------- type
-/** A line that rises out of its own mask at frame `at` (absolute). at = null: already there. */
-const Line: React.FC<{ f: number; at: number | null; children: React.ReactNode; style?: React.CSSProperties }> = ({ f, at, children, style }) => {
+// Big lines are written as "plain *yellow* text\nsecond line": *...* is the accent, \n a line break.
+// Every line sits in a mask with room around the glyphs (accents, descenders, shadow), so nothing is cut.
+type Mode = "rise" | "slam" | "pop";
+const backOut = Easing.bezier(0.34, 1.56, 0.64, 1);
+const MASK: React.CSSProperties = { overflow: "hidden", padding: "0.25em 0.3em 0.32em", margin: "-0.25em -0.3em -0.32em" };
+
+const parse = (text: string) =>
+  text.split("\n").map((line) => line.split("*").map((t, i) => ({ t, accent: i % 2 === 1 })));
+
+/** Per-letter animated text. at = null: already in place (no animation). */
+const Kinetic: React.FC<{
+  f: number;
+  at: number | null;
+  text: string;
+  style: React.CSSProperties;
+  mode?: Mode;
+  stagger?: number;
+  dur?: number;
+  wave?: number | null; // frame at which the accent letters do one hop
+}> = ({ f, at, text, style, mode = "rise", stagger = 1.1, dur = 8, wave = null }) => {
   if (at !== null && f < at) return null;
-  const p = at === null ? 1 : interpolate(f, [at, at + RISE], [0, 1], { ...clamp, easing: out });
+  let k = 0;
   return (
-    <div style={{ overflow: "hidden", paddingBottom: "0.08em", marginBottom: "-0.08em" }}>
-      <div style={{ transform: `translateY(${(1 - p) * 110}%)`, ...style }}>{children}</div>
+    <div style={style}>
+      {parse(text).map((segs, li) => (
+        <div key={li} style={{ ...(mode === "rise" ? MASK : {}), whiteSpace: "nowrap" }}>
+          {segs.map((seg, si) =>
+            seg.t.split("").map((ch, ci) => {
+              const idx = k++;
+              const t = at === null ? 99 : f - at - idx * stagger;
+              const p = interpolate(t, [0, dur], [0, 1], clamp);
+              const e = backOut(p);
+              let tr = "";
+              let vis = t >= 0;
+              if (mode === "rise") tr = `translateY(${(1 - e) * 115}%) rotate(${(1 - p) * 12}deg)`;
+              if (mode === "slam") tr = `translateY(${(1 - e) * -18}%) scale(${1 + (1 - e) * 0.45})`;
+              if (mode === "pop") tr = `scale(${1 + (1 - e) * 0.6}) translateY(${(1 - e) * 20}%)`;
+              if (wave !== null && seg.accent && f >= wave) {
+                const w = interpolate(f - wave - idx * 1.2, [0, 9], [0, 1], clamp);
+                tr += ` translateY(${-Math.sin(w * Math.PI) * 22}%)`;
+              }
+              return (
+                <span
+                  key={`${si}-${ci}`}
+                  style={{
+                    display: "inline-block",
+                    whiteSpace: "pre",
+                    color: seg.accent ? C.yellow : undefined,
+                    transform: tr,
+                    transformOrigin: "50% 80%",
+                    visibility: vis ? "visible" : "hidden",
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** The small Space Mono line types itself on, one letter a frame, with a block cursor while it types. */
+const Typed: React.FC<{ f: number; at: number | null; text: string; style: React.CSSProperties }> = ({ f, at, text, style }) => {
+  if (at !== null && f < at) return null;
+  const n = at === null ? text.length : Math.min(text.length, Math.floor((f - at) * 1.5) + 1);
+  return (
+    <div style={{ ...style, whiteSpace: "pre" }}>
+      {text.slice(0, n)}
+      {n < text.length && <span style={{ display: "inline-block", width: "0.55em", height: "0.9em", background: style.color, verticalAlign: "-0.1em", marginLeft: 4 }} />}
     </div>
   );
 };
@@ -56,9 +120,8 @@ const bigStyle = (size = 132, color = "white"): React.CSSProperties => ({
   fontWeight: 900,
   fontSize: size,
   letterSpacing: -size * 0.035,
-  lineHeight: 0.95,
+  lineHeight: 1.0,
   color,
-  maxWidth: 920,
 });
 const shadow = "0 4px 30px rgba(0,0,0,0.45)";
 
@@ -66,18 +129,15 @@ const shadow = "0 4px 30px rgba(0,0,0,0.45)";
 const Label: React.FC<{
   f: number;
   small: string;
-  big: React.ReactNode;
+  big: string;
   smallAt: number | null;
   bigAt: number | null;
   size?: number;
-}> = ({ f, small, big, smallAt, bigAt, size }) => (
+  mode?: Mode;
+}> = ({ f, small, big, smallAt, bigAt, size, mode }) => (
   <div style={{ position: "absolute", left: 80, bottom: 500, textShadow: shadow }}>
-    <Line f={f} at={smallAt} style={smallStyle()}>
-      {small}
-    </Line>
-    <Line f={f} at={bigAt} style={bigStyle(size)}>
-      {big}
-    </Line>
+    <Typed f={f} at={smallAt} text={small} style={smallStyle()} />
+    <Kinetic f={f} at={bigAt} text={big} style={bigStyle(size)} mode={mode} stagger={mode === "pop" ? 0.5 : 0.55} dur={mode === "pop" ? 4 : 7} />
   </div>
 );
 
@@ -121,9 +181,7 @@ const Words: React.FC = () => {
   if (f < fr(T.montage)) {
     return (
       <div style={{ position: "absolute", left: 80, bottom: 500, textShadow: shadow }}>
-        <div style={bigStyle(125)}>What can</div>
-        <div style={bigStyle(125)}>you do in</div>
-        <div style={bigStyle(125, C.yellow)}>30 minutes?</div>
+        <Kinetic f={f} at={null} text={"What can\nyou do in\n*30 minutes?*"} style={bigStyle(125)} wave={fr(2)} />
       </div>
     );
   }
@@ -137,8 +195,9 @@ const Words: React.FC = () => {
       small={s.small}
       big={s.big}
       smallAt={fr(T.montage)}
-      bigAt={burst ? null : s.f0}
+      bigAt={s.f0}
       size={burst ? 170 : 132}
+      mode={burst ? "pop" : "rise"}
     />
   );
 };
@@ -174,19 +233,9 @@ const Twist: React.FC = () => {
         </div>
       </div>
       {f < fr(T.twist2) ? (
-        <Label f={f} small="or" big={<>30 min<br />of this.</>} smallAt={fr(T.twist)} bigAt={fr(T.twist)} />
+        <Label f={f} small="or" big={"30 min\nof this."} smallAt={fr(T.twist)} bigAt={fr(T.twist)} />
       ) : (
-        <Label
-          f={f}
-          small="felt like"
-          big={
-            <>
-              <span style={{ color: C.yellow }}>30 seconds</span>, right?
-            </>
-          }
-          smallAt={fr(T.twist2)}
-          bigAt={fr(T.twist2)}
-        />
+        <Label f={f} small="felt like" big={"*30 seconds*,\nright?"} smallAt={fr(T.twist2)} bigAt={fr(T.twist2)} />
       )}
     </AbsoluteFill>
   );
@@ -198,101 +247,46 @@ const Exactly: React.FC = () => {
   const punch = 1 + 0.07 * Math.exp(-f / 3);
   return (
     <AbsoluteFill style={{ background: C.screen }}>
-      <div style={{ position: "absolute", left: 80, top: 860, transformOrigin: "left center", transform: `scale(${punch})` }}>
-        <div style={bigStyle(210)}>
-          Exactly<span style={{ color: C.yellow }}>.</span>
-        </div>
+      <div style={{ position: "absolute", left: 80, top: 840, transformOrigin: "left center", transform: `scale(${punch})` }}>
+        <Kinetic f={f} at={0} text={"Exactly*.*"} style={bigStyle(210)} mode="slam" stagger={0.8} dur={5} />
       </div>
     </AbsoluteFill>
   );
 };
 
-// ---------------------------------------------------------------- product: the real app screen, then real life
-const Product: React.FC = () => {
-  const f = useCurrentFrame() + fr(T.product);
-  const contact = fr(T.contact);
-  const keyP = interpolate(f, [fr(T.product + 1), contact], [0, 1], { ...clamp, easing: Easing.bezier(0.45, 0, 0.15, 1) });
-  const pW = 600;
-  const pH = Math.round((pW * 1407) / 640);
-  const top = 420;
-  const kx = interpolate(keyP, [0, 1], [1200, 560]);
-  const ky = interpolate(keyP, [0, 1], [300, 410]);
-  const krot = interpolate(keyP, [0, 1], [24, -8]);
-  return (
-    <AbsoluteFill style={{ background: C.blue, overflow: "hidden" }}>
-      {[0, 1].map((i) => {
-        const s = contact + i * 7;
-        const rp = interpolate(f, [s, s + 16], [0, 1], clamp);
-        if (rp <= 0 || rp >= 1) return null;
-        const r = 80 + rp * 800;
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: 760 - r,
-              top: 520 - r,
-              width: r * 2,
-              height: r * 2,
-              borderRadius: "50%",
-              border: `${10 * (1 - rp) + 2}px solid ${C.yellow}`,
-              opacity: 1 - rp,
-            }}
-          />
-        );
-      })}
-      <div style={{ position: "absolute", left: (W - pW) / 2 - 18, top, width: pW + 36, height: pH + 36, borderRadius: 86, background: C.screen }}>
-        <div style={{ position: "absolute", left: 18, top: 18, width: pW, height: pH, borderRadius: 70, overflow: "hidden" }}>
-          <Img src={staticFile("brand/app6.webp")} style={{ width: pW, height: pH }} />
-        </div>
-      </div>
-      <Img
-        src={staticFile("brand/locky-key.svg")}
-        style={{ position: "absolute", left: kx, top: ky, width: 400, borderRadius: 28, transform: `rotate(${krot}deg)`, boxShadow: "0 30px 80px rgba(0,0,0,0.45)" }}
-      />
-      <div style={{ position: "absolute", left: 80, top: 200 }}>
-        <Line f={f} at={fr(T.product)} style={bigStyle(120)}>
-          Scan a key.
-        </Line>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
+// ---------------------------------------------------------------- real life
 const Live: React.FC = () => {
   const f = useCurrentFrame() + fr(T.live);
   return (
     <AbsoluteFill>
       <Clip name="hug1" startFrom={20} />
       <Shade k={0.6} />
-      <Label f={f} small="apps pause," big="life doesn't." smallAt={fr(T.live)} bigAt={fr(T.live)} />
+      <Label f={f} small="apps pause," big="life doesn't." smallAt={fr(T.live)} bigAt={fr(T.live) + 5} />
     </AbsoluteFill>
   );
 };
 
-// ---------------------------------------------------------------- end card
+// ---------------------------------------------------------------- end card: Do your 30. / Scan a key.
 const EndCard: React.FC = () => {
   const f = useCurrentFrame() + fr(T.end);
   return (
     <AbsoluteFill style={{ background: C.yellow }}>
-      <div style={{ position: "absolute", left: 80, top: 360 }}>
-        <Line f={f} at={fr(T.end)} style={bigStyle(150, C.ink)}>
-          Do your
-        </Line>
-        <Line f={f} at={fr(T.end)} style={{ ...bigStyle(560, C.ink), letterSpacing: -36, marginLeft: -16, lineHeight: 0.82 }}>
-          30.
-        </Line>
+      <div style={{ position: "absolute", left: 80, top: 330 }}>
+        <Kinetic f={f} at={fr(T.end)} text="Do your" style={bigStyle(150, C.ink)} />
+        <Kinetic
+          f={f}
+          at={fr(T.end + 1)}
+          text="30."
+          mode="slam"
+          stagger={1.5}
+          dur={6}
+          style={{ ...bigStyle(560, C.ink), letterSpacing: -36, marginLeft: -16, lineHeight: 0.86 }}
+        />
       </div>
       <div style={{ position: "absolute", left: 80, top: 1080 }}>
-        <Line f={f} at={fr(T.logo)}>
-          <div style={{ width: 560, height: 206, overflow: "hidden", position: "relative" }}>
-            <Img src={staticFile("brand/logo.svg")} style={{ position: "absolute", width: 641, left: -40, top: -146 }} />
-          </div>
-        </Line>
-        <div style={{ height: 22 }} />
-        <Line f={f} at={fr(T.logo) + 3} style={{ ...smallStyle(C.ink), fontSize: 44 }}>
-          Live now, post later.
-        </Line>
+        <Kinetic f={f} at={fr(T.scan)} text="Scan a key." style={bigStyle(132, C.ink)} />
+        <div style={{ height: 18 }} />
+        <Typed f={f} at={fr(T.scan) + 12} text="Live now, post later." style={{ ...smallStyle(C.ink), fontSize: 48 }} />
       </div>
     </AbsoluteFill>
   );
@@ -321,11 +315,8 @@ export const Reel: React.FC = () => (
     <Sequence from={fr(T.twist)} durationInFrames={fr(T.exactly) - fr(T.twist)}>
       <Twist />
     </Sequence>
-    <Sequence from={fr(T.exactly)} durationInFrames={fr(T.product) - fr(T.exactly)}>
+    <Sequence from={fr(T.exactly)} durationInFrames={fr(T.live) - fr(T.exactly)}>
       <Exactly />
-    </Sequence>
-    <Sequence from={fr(T.product)} durationInFrames={fr(T.live) - fr(T.product)}>
-      <Product />
     </Sequence>
     <Sequence from={fr(T.live)} durationInFrames={fr(T.end) - fr(T.live)}>
       <Live />

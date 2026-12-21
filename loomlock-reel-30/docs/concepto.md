@@ -99,3 +99,9 @@ Golpes fuertes solo en 4 momentos: la apertura, la entrada del break, "Exactly."
 | 40–46 | 19,1–23,3 s | Amarillo. **Do your 30.** → logo loomlock + "Live now, post later." | Drop y cola |
 
 La pregunta "…30 seconds, right?" espera un sí: por eso "Exactly." ahora responde. No hay pantallas inventadas: la única pantalla es la real de la app.
+
+### v3.1 (ajustes)
+
+- Letras animadas una por una (suben desde la máscara con un leve rebote; "Exactly." y "30." caen con golpe; la línea chica se escribe sola). Las máscaras tienen margen alrededor de las letras, así que no se corta ninguna.
+- Se sacó la parte del celular con la llave. "Scan a key." pasó a la placa final, debajo de "Do your 30.", en lugar del logo.
+- Duración: 21,4 s. Después de "Exactly." viene el abrazo ("apps pause, life doesn't.") y la placa final.

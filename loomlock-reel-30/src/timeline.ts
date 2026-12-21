@@ -5,7 +5,7 @@ import plan from "./plan.json";
 export const FPS = 30;
 export const PER = 0.4764;
 export const fr = (beats: number) => Math.round(beats * PER * FPS);
-export const TOTAL = 699; // = length of public/mix.wav (46 beats + 1.4 s ring-out)
+export const TOTAL = 642; // = length of public/mix.wav (42 beats + 1.4 s ring-out)
 
 export const C = {
   blue: "#2F3AD0",
@@ -36,10 +36,8 @@ export const T = {
   twist: 22, // the track's break: one held shot, no hits
   twist2: 26, // the build into the drop
   exactly: 30, // the drop
-  product: 32,
-  contact: 34,
-  live: 36,
-  end: 40,
-  logo: 42,
-  final: 46,
+  live: 32,
+  end: 36,
+  scan: 38,
+  final: 42,
 };

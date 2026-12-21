@@ -18,7 +18,7 @@ y, _ = librosa.load(os.path.join(here, "afro.mp3"), sr=SR, mono=False)
 if y.ndim == 1:
     y = np.stack([y, y])
 V = lambda v: v * PER                  # reel time of reel beat v
-TOTAL = V(46) + 1.4
+TOTAL = V(42) + 1.4
 out = np.zeros((2, int((TOTAL + 0.3) * SR)))
 
 
@@ -43,8 +43,8 @@ place(M0 + 2 * PER, BRK, 0, fade_in=0.002, fade_out=0.004)
 # twist: the first bar of the track's break (no kick), then its last bar, the build into the drop
 place(BRK, BRK + 4 * PER, 22, fade_in=0.002, fade_out=0.04)
 place(D0 - 4 * PER, D0, 26, fade_in=0.04, fade_out=0.004)
-# the drop under "Exactly.", the product and the end card, then it rings out
-place(D0, D0 + 16 * PER + 1.4, 30, fade_in=0.002, fade_out=1.1)
+# the drop under "Exactly.", the real-life shot and the end card, then it rings out
+place(D0, D0 + 12 * PER + 1.4, 30, fade_in=0.002, fade_out=1.1)
 
 # ---- SFX (few: the music is the rhythm)
 B = Bus(TOTAL + 0.3, 60 / PER)
@@ -52,8 +52,6 @@ for v in [22.7, 23.6, 24.3, 25.4]:                       # thumb swipes on the s
     B.add(filt(whoosh(0.2, 1500, 6000, peak=0.4), "highpass", 1200), v, 0.14, 0.3)
 B.add(sub_drop(1.0), 30, 0.55)                            # "Exactly."
 B.add(reverb(np.stack([clap(True)] * 2), 0.5), 30, 0.25)
-ping = sum(a * np.sin(2 * np.pi * f * tvec(int(0.8 * SR))) * np.exp(-tvec(int(0.8 * SR)) / 0.22) for f, a in [(1318.5, 1), (2637, 0.4)])
-B.add(reverb(np.stack([ping, ping]), 0.35), 34, 0.22)    # the key scans
 
 mix = out + B.x[:, : out.shape[1]]
 mix = mix / np.abs(mix).max() * 0.9

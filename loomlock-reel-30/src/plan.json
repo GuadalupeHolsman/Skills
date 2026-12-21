@@ -66,7 +66,7 @@
    "rate": 1.0,
    "startFrom": 98,
    "small": "30 min =",
-   "big": "doing nothing"
+   "big": "doing\nnothing"
   },
   {
    "clip": "dog2",
@@ -88,7 +88,7 @@
    "rate": 1.5,
    "startFrom": 335,
    "small": "30 min =",
-   "big": "a round of cards"
+   "big": "a round of\ncards"
   },
   {
    "clip": "skate1",
