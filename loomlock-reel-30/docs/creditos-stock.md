@@ -19,4 +19,4 @@
 | Dibujar | Greta Hoffman | https://www.pexels.com/video/a-person-sketching-using-pen-and-sketchpad-7857064/ |
 | Scroll | Hamim Rony | https://www.pexels.com/video/scrolling-through-social-media-reels-on-smartphone-38410499/ |
 
-Música y efectos: sintetizados en código (`audio/score.py`), originales, sin derechos de terceros.
+Música: track generado con vidIQ (Lyria), cuenta "Lupe 2", job `job_c0deea3d-4fb7-441e-ac71-18383e9daa7c` (`audio/afro.mp3`). Efectos: sintetizados en código (`audio/edit.py`).

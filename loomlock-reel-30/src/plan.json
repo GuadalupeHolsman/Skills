@@ -1,0 +1,267 @@
+{
+ "per": 0.4764,
+ "fps": 30,
+ "shots": [
+  {
+   "clip": "pasta",
+   "from": 0,
+   "to": 6,
+   "f0": 0,
+   "f1": 86,
+   "rate": 1.0,
+   "startFrom": 4,
+   "label": null,
+   "motion": 3.29
+  },
+  {
+   "clip": "call",
+   "from": 6,
+   "to": 8,
+   "f0": 86,
+   "f1": 114,
+   "rate": 1.5,
+   "startFrom": 100,
+   "label": [
+    "call your",
+    "grandma"
+   ],
+   "motion": 2.07
+  },
+  {
+   "clip": "book",
+   "from": 8,
+   "to": 10,
+   "f0": 114,
+   "f1": 143,
+   "rate": 1.5,
+   "startFrom": 65,
+   "label": [
+    "read",
+    "40 pages"
+   ],
+   "motion": 3.38
+  },
+  {
+   "clip": "run",
+   "from": 10,
+   "to": 12,
+   "f0": 143,
+   "f1": 172,
+   "rate": 1.5,
+   "startFrom": 48,
+   "label": [
+    "run",
+    "5k"
+   ],
+   "motion": 3.55
+  },
+  {
+   "clip": "guitar",
+   "from": 12,
+   "to": 14,
+   "f0": 172,
+   "f1": 200,
+   "rate": 1.0,
+   "startFrom": 225,
+   "label": [
+    "learn",
+    "3 chords"
+   ],
+   "motion": 10.32
+  },
+  {
+   "clip": "dog",
+   "from": 14,
+   "to": 15,
+   "f0": 200,
+   "f1": 214,
+   "rate": 1.25,
+   "startFrom": 340,
+   "label": [
+    "walk the dog"
+   ],
+   "motion": 9.04
+  },
+  {
+   "clip": "cards",
+   "from": 15,
+   "to": 16,
+   "f0": 214,
+   "f1": 229,
+   "rate": 1.0,
+   "startFrom": 266,
+   "label": [
+    "win at cards"
+   ],
+   "motion": 8.65
+  },
+  {
+   "clip": "dance",
+   "from": 16,
+   "to": 17,
+   "f0": 229,
+   "f1": 243,
+   "rate": 1.25,
+   "startFrom": 0,
+   "label": [
+    "dance badly"
+   ],
+   "motion": 3.83
+  },
+  {
+   "clip": "sunset",
+   "from": 17,
+   "to": 18,
+   "f0": 243,
+   "f1": 257,
+   "rate": 1.0,
+   "startFrom": 36,
+   "label": [
+    "do nothing"
+   ],
+   "motion": 0.34
+  },
+  {
+   "clip": "swim",
+   "from": 18,
+   "to": 18.5,
+   "f0": 257,
+   "f1": 264,
+   "rate": 1.0,
+   "startFrom": 270,
+   "label": [
+    "swim"
+   ],
+   "motion": 9.16
+  },
+  {
+   "clip": "bake",
+   "from": 18.5,
+   "to": 19,
+   "f0": 264,
+   "f1": 272,
+   "rate": 1.0,
+   "startFrom": 198,
+   "label": [
+    "bake"
+   ],
+   "motion": 7.37
+  },
+  {
+   "clip": "plant",
+   "from": 19,
+   "to": 19.5,
+   "f0": 272,
+   "f1": 279,
+   "rate": 1.0,
+   "startFrom": 300,
+   "label": [
+    "plant"
+   ],
+   "motion": 13.7
+  },
+  {
+   "clip": "skate",
+   "from": 19.5,
+   "to": 20,
+   "f0": 279,
+   "f1": 286,
+   "rate": 1.0,
+   "startFrom": 48,
+   "label": [
+    "skate"
+   ],
+   "motion": 10.42
+  },
+  {
+   "clip": "draw",
+   "from": 20,
+   "to": 20.5,
+   "f0": 286,
+   "f1": 293,
+   "rate": 2.0,
+   "startFrom": 64,
+   "label": [
+    "draw"
+   ],
+   "motion": 3.12
+  },
+  {
+   "clip": "run",
+   "from": 20.5,
+   "to": 20.75,
+   "f0": 293,
+   "f1": 297,
+   "rate": 1.5,
+   "startFrom": 57,
+   "label": null,
+   "motion": 6.62
+  },
+  {
+   "clip": "guitar",
+   "from": 20.75,
+   "to": 21,
+   "f0": 297,
+   "f1": 300,
+   "rate": 1.0,
+   "startFrom": 76,
+   "label": null,
+   "motion": 14.59
+  },
+  {
+   "clip": "dog",
+   "from": 21,
+   "to": 21.25,
+   "f0": 300,
+   "f1": 304,
+   "rate": 1.25,
+   "startFrom": 352,
+   "label": null,
+   "motion": 10.53
+  },
+  {
+   "clip": "cards",
+   "from": 21.25,
+   "to": 21.5,
+   "f0": 304,
+   "f1": 307,
+   "rate": 1.0,
+   "startFrom": 298,
+   "label": null,
+   "motion": 18.63
+  },
+  {
+   "clip": "dance",
+   "from": 21.5,
+   "to": 21.75,
+   "f0": 307,
+   "f1": 311,
+   "rate": 1.25,
+   "startFrom": 7,
+   "label": null,
+   "motion": 3.78
+  },
+  {
+   "clip": "call",
+   "from": 21.75,
+   "to": 22,
+   "f0": 311,
+   "f1": 314,
+   "rate": 1.5,
+   "startFrom": 126,
+   "label": null,
+   "motion": 3.29
+  },
+  {
+   "clip": "hug",
+   "from": 22,
+   "to": 24,
+   "f0": 314,
+   "f1": 343,
+   "rate": 1.0,
+   "startFrom": 17,
+   "label": null,
+   "motion": 9.05
+  }
+ ]
+}

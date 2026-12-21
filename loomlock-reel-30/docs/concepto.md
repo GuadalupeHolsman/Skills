@@ -1,6 +1,6 @@
 # loomlock · Reel "Do your 30"
 
-Formato: Reel 9:16 (1080×1920) · **~22 s** · 120 BPM (1 beat = 0,5 s) · textos en pantalla en inglés · funciona **sin sonido**.
+Formato: Reel 9:16 (1080×1920) · **~22 s** · 126 BPM afro house (1 beat = 0,476 s) · textos en pantalla en inglés · funciona **sin sonido**.
 
 ## La idea en una línea
 
@@ -8,7 +8,7 @@ Un montaje acelerado de cosas reales que entran en 30 minutos, con un **reloj qu
 
 Por qué "Exactly" tiene sentido: es la respuesta a la pregunta que el espectador se acaba de hacer. No le explicamos nada; se da cuenta solo.
 
-## Estructura (beats a 120 BPM)
+## Estructura v1 (beats a 120 BPM, reemplazada por la v2 de abajo)
 
 | Tiempo | Beat | Imagen (stock vertical, grabado con celu) | Texto en pantalla | Motion / máscara | Sonido |
 |---|---|---|---|---|---|
@@ -56,5 +56,28 @@ Recomendación: subirlo primero como **Trial Reel** (se muestra a no seguidores,
 - **Stock**: clips verticales, cámara en mano, luz natural (look de celu), de Pexels vía vidIQ (`find_broll`, 1 crédito por búsqueda, 4 clips cada una). ~16 búsquedas.
 - **Motion**: Remotion (video real dentro de máscaras de texto, iris, whips, grillas), render frame a frame a 1080×1920.
 - **Tipos**: Montserrat Black (display) + Space Mono (reloj), las de la marca.
-- **Música**: base sintetizada a 120 BPM (original, sin derechos) + efectos sincronizados a cada corte. Si después quieren un audio en tendencia, se agrega en Instagram.
+- **Música**: track afro house percusivo generado con vidIQ (Lyria, cuenta "Lupe 2"), editado sobre su propia grilla de bombos + efectos sincronizados. Si después quieren un audio en tendencia, se agrega en Instagram.
 - **Assets reales**: `logo.svg`, `locky.svg`, `src/keys/locky-key.svg`, `src/app-screens/app6.webp`.
+
+
+## v2: ritmo primero (después de la devolución "más efectos que ritmo")
+
+- **Música nueva**: afro house percusivo, 126 BPM, medido en la banda del bombo (30–110 Hz). Cada tramo del track se ancla a su propio bombo (7,761 s montaje, 27,424 s drop) para que no haya deriva.
+- **Cortes secos y en el beat**: se fueron el iris, las persianas, los whips y el giro. Solo queda la máscara COOK. Cada corte cae en un bombo (`src/plan.json`, generado por `tools_plan.py`).
+- **Aceleración**: tomas de 2 beats → 1 beat → medio beat → cuarto de beat (ráfaga final) y aterriza en el abrazo con el reloj en 30:00.
+- **Un solo estilo de texto**: aparece exacto en el beat (escala 1,22→1 en 4 cuadros, sin fundidos). Primera línea en el corte, segunda un beat después.
+- **El cuadro respira con el bombo**: empuje de escala de 3–5 % en cada golpe.
+- **Reloj**: avanza un paso por beat (por cuarto de beat en la ráfaga).
+
+| Beat | Qué pasa |
+|---|---|
+| 0–4 | "What can / you do / in / 30 min?", una palabra por beat, sobre la pasta |
+| 4–6 | Pasta dentro de la palabra COOK (fondo amarillo) → se abre en el beat 5 |
+| 6–14 | call your grandma · read 40 pages · run 5k · learn 3 chords (2 beats c/u) |
+| 14–18 | walk the dog · win at cards · dance badly · do nothing (1 beat c/u) |
+| 18–22 | swim · bake · plant · skate · draw + ráfaga de cuartos de beat |
+| 22–24 | Abrazo: el reloj salta al centro, 30:00 |
+| 24–30 | Corte de la música (break del track): "or… one scroll." · el reloj 00:00 → 30:00 en un beat · "wait. where did my 30 go?" |
+| 30–32 | Negro. "Exactly." en seco con bombo + sub |
+| 32–36 | Drop. "Scan a key." · entra la llave · ondas · "Apps pause." |
+| 36–44 | "Do / your / 30." · logo loomlock · "Live now, post later." · reloj 00:00 (loop) |

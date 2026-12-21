@@ -1,56 +1,53 @@
-// 120 BPM, 30 fps -> 15 frames per beat. Everything is timed in beats.
+// The reel runs on the measured grid of audio/afro.mp3: 126 BPM, one beat = 0.4764 s.
+// Reel beat 0 is a kick; every cut and every word lands on a beat (or a half / quarter beat).
+import plan from "./plan.json";
+
 export const FPS = 30;
-export const FPB = 15;
-export const b = (beats: number) => Math.round(beats * FPB);
-export const TOTAL = b(44) + 9; // 22 s + a few frames of tail
+export const PER = 0.4764;
+export const fr = (beats: number) => Math.round(beats * PER * FPS);
+export const TOTAL = 671; // = length of public/mix.wav
 
 export const C = {
   blue: "#2F3AD0",
-  blueDeep: "#1E269C",
   yellow: "#FCCE21",
   screen: "#0B0B10",
   ink: "#16161C",
-  paper: "#EFEBE3",
-  text: "#EDEAE3",
-  lilac: "#878ee5",
-  sky: "#9fd8ff",
 };
-
 export const DISPLAY = "Montserrat, sans-serif";
 export const MONO = "'Space Mono', monospace";
 
-// Montage: clip, start beat, end beat, trim (s into the source), label
-export type Shot = { clip: string; from: number; to: number; trim: number; label?: string[] };
-
-export const SHOTS: Shot[] = [
-  { clip: "pasta", from: 0, to: 6, trim: 0.3 },
-  { clip: "call", from: 6, to: 8, trim: 1.5, label: ["call your", "grandma"] },
-  { clip: "book", from: 8, to: 10, trim: 1.0, label: ["read", "40 pages"] },
-  { clip: "run", from: 10, to: 12, trim: 1.0, label: ["run", "5k"] },
-  { clip: "guitar", from: 12, to: 14, trim: 2.0, label: ["learn", "3 chords"] },
-  { clip: "dog", from: 14, to: 16, trim: 2.0, label: ["walk", "the dog"] },
-  { clip: "cards", from: 16, to: 18, trim: 4.5, label: ["win at", "cards"] },
-  { clip: "dance", from: 18, to: 20, trim: 2.0, label: ["dance", "badly"] },
-  { clip: "sunset", from: 20, to: 22, trim: 2.0, label: ["watch", "the waves"] },
-  { clip: "swim", from: 22, to: 22.5, trim: 6.0, label: ["swim"] },
-  { clip: "bake", from: 22.5, to: 23, trim: 4.0, label: ["bake"] },
-  { clip: "plant", from: 23, to: 23.5, trim: 5.0, label: ["plant"] },
-  { clip: "skate", from: 23.5, to: 24, trim: 1.0, label: ["skate"] },
-  { clip: "hug", from: 24, to: 24.5, trim: 3.0, label: ["hug"] },
-  { clip: "draw", from: 24.5, to: 25, trim: 3.0, label: ["draw"] },
-];
-
-export const T = {
-  hookEnd: 3,
-  cookIn: 3,
-  cookOpen: 4.5,
-  burst: 22,
-  twist: 25,
-  wait: 27.5,
-  exactly: 30,
-  product: 33,
-  contact: 35,
-  end: 38,
-  logo: 41,
-  loop: 43,
+export type Shot = {
+  clip: string;
+  from: number;
+  to: number;
+  f0: number;
+  f1: number;
+  rate: number;
+  startFrom: number;
+  label: string[] | null;
 };
+export const SHOTS: Shot[] = plan.shots as Shot[];
+
+// Section beats
+export const T = {
+  cook: 4,
+  cookOpen: 5,
+  burst: 18,
+  clockHero: 22,
+  twist: 24,
+  spin: 26,
+  wait: 28,
+  exactly: 30,
+  product: 32,
+  contact: 34,
+  end: 36,
+  logo: 40,
+  loop: 42,
+  final: 44,
+};
+
+// Beats that carry a kick the picture should bounce on
+export const kickBeats: number[] = [
+  ...Array.from({ length: 24 }, (_, i) => i),
+  ...Array.from({ length: 13 }, (_, i) => 32 + i),
+];
