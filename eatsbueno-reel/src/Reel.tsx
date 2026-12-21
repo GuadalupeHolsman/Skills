@@ -1,6 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing, delayRender, continueRender} from 'remotion';
 import {loadFont} from '@remotion/fonts';
+import {measureText} from '@remotion/layout-utils';
 
 // ---------- Brand ----------
 const ORANGE = '#E36324';
@@ -9,33 +10,29 @@ const INK = '#17130F';
 const BITTER = 'Bitter';
 const LORA = 'Lora';
 const DM = 'DM Sans';
-for (const [family, file, weight, style] of [
-  [BITTER, 'Bitter-900-normal', '900', 'normal'],
-  [LORA, 'Lora-500-italic', '500', 'italic'],
-  [DM, 'DMSans-500-normal', '500', 'normal'],
-  [DM, 'DMSans-700-normal', '700', 'normal'],
-]) {
-  loadFont({family, url: staticFile(`fonts/${file}.woff2`), weight, style});
-}
+const FONTS_READY = Promise.all(
+  [
+    [BITTER, 'Bitter-900-normal', '900', 'normal'],
+    [LORA, 'Lora-500-italic', '500', 'italic'],
+    [DM, 'DMSans-500-normal', '500', 'normal'],
+    [DM, 'DMSans-700-normal', '700', 'normal'],
+  ].map(([family, file, weight, style]) => loadFont({family, url: staticFile(`fonts/${file}.woff2`), weight, style})),
+);
 
 // ---------- Edit decision list ----------
-// src0/len in source frames (25 fps). Frame files: NNNN.png = srcFrame - 12.
-// s0→s1: slow push. Face is kept so the top of her head sits at y≈640, under the title.
+// One shot per sentence. src0/len in source frames (25 fps), padded ~0.1 s before and
+// ~0.15 s after the measured speech so no word is clipped. Frame files: NNNN.png = srcFrame - 12.
+// Framing alternates medium / close with a slow push; no punch-zoom on cuts.
 type Seg = {src0: number; len: number; s0: number; s1: number};
 const SEGS: Seg[] = [
-  {src0: 13, len: 53, s0: 1.7, s1: 1.8}, // 0 Your company pays for your laptop,
-  {src0: 76, len: 20, s0: 2.05, s1: 2.1}, // 1 your software,
-  {src0: 102, len: 33, s0: 1.78, s1: 1.84}, // 2 and that chair.
-  {src0: 136, len: 25, s0: 2.3, s1: 2.42}, // 3 What about your lunch?  (close-up)
-  {src0: 171, len: 43, s0: 1.75, s1: 1.85}, // 4 EatsBueno gives every employee
-  {src0: 214, len: 42, s0: 2.05, s1: 2.15}, // 5 an AI nutrition coach.
-  {src0: 268, len: 56, s0: 1.7, s1: 1.86}, // 6 Snap your meal, and see what it does for your day.
-  {src0: 333, len: 18, s0: 1.6, s1: 1.62}, // 7 No judgment.
-  {src0: 359, len: 30, s0: 1.62, s1: 1.68}, // 8 It's a way of living.
-  {src0: 393, len: 20, s0: 2.2, s1: 2.28}, // 9 Want it at work?
-  {src0: 422, len: 27, s0: 2.3, s1: 2.4}, // 10 Send this to your HR.
+  {src0: 20, len: 108, s0: 1.72, s1: 1.92}, // 0  0.80–5.12  Your company pays for your laptop, your software, and that chair.
+  {src0: 132, len: 31, s0: 2.32, s1: 2.42}, // 1  5.28–6.52  What about your lunch?               (close)
+  {src0: 166, len: 93, s0: 1.74, s1: 1.96}, // 2  6.64–10.36 EatsBueno gives every employee an AI nutrition coach.
+  {src0: 261, len: 66, s0: 2.04, s1: 2.16}, // 3 10.44–13.08 Snap your meal, and see what it does for your day.
+  {src0: 330, len: 55, s0: 1.6, s1: 1.7}, //   4 13.20–15.40 No judgment. It's a way of living.     (wider, calmer)
+  {src0: 390, len: 62, s0: 2.24, s1: 2.38}, // 5 15.60–18.08 Want it at work? Send this to your HR. (close)
 ];
-const END_LEN = 45;
+const END_LEN = 55;
 const segStart = (i: number) => SEGS.slice(0, i).reduce((a, s) => a + s.len, 0);
 const VIDEO_LEN = segStart(SEGS.length);
 export const REEL_FRAMES = VIDEO_LEN + END_LEN;
@@ -64,11 +61,9 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 const useCamera = () => {
   const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
   const {i, local, seg} = locate(f);
-  const push = interpolate(local, [0, seg.len], [seg.s0, seg.s1]);
-  const punch = i === 0 ? 0 : 1 - spring({frame: local, fps, config: {damping: 18, stiffness: 220}});
-  const s = push * (1 + 0.05 * punch);
+  const push = interpolate(local, [0, seg.len], [seg.s0, seg.s1], {easing: Easing.inOut(Easing.sin)});
+  const s = push;
   const faceY = 640 + 120 * (seg.s0 + seg.s1) / 2;
   return {s, tx: 540 * (1 - s), ty: faceY - 720 * s, srcFrame: seg.src0 + local, i, local};
 };
@@ -103,16 +98,16 @@ type Beat = {from: number; to: number; l1: W[]; l2: W[]; soft?: boolean};
 const w = (t: string, at: number, k: K, size: number): W => ({t, at, k, size});
 
 const BEATS: Beat[] = [
-  {from: 0, to: segStart(3), l1: [w('YOUR', 0.56, 'slab', 118), w('COMPANY', 1.04, 'slab', 118)], l2: [w('PAYS', 1.38, 'slab', 270), w('for', 1.68, 'italO', 170)]},
-  {from: segStart(3), to: segStart(4), l1: [w('WHAT', 5.46, 'slab', 118), w('ABOUT', 5.58, 'slab', 118), w('your', 5.76, 'italO', 118)], l2: [w('LUNCH?', 5.94, 'slab', 260)]},
-  {from: segStart(4), to: segStart(5), l1: [w('EATSBUENO', 6.9, 'slab', 128)], l2: [w('gives', 7.32, 'ital', 120), w('every', 7.6, 'ital', 120), w('employee', 8.1, 'italO', 120)]},
-  {from: segStart(5), to: segStart(6), l1: [w('AN', 8.54, 'slab', 104), w('AI', 8.86, 'slab', 104), w('NUTRITION', 9.26, 'slab', 104)], l2: [w('coach.', 9.66, 'italO', 250)]},
-  {from: segStart(6), to: outAt(11.24), l1: [w('SNAP', 10.78, 'slab', 118), w('your', 10.8, 'italO', 118)], l2: [w('MEAL', 11.02, 'slab', 280)]},
-  {from: outAt(11.24), to: segStart(7), l1: [w('and', 11.24, 'ital', 104), w('see', 11.72, 'ital', 104), w('what', 11.92, 'ital', 104), w('it', 12.04, 'ital', 104), w('does', 12.16, 'ital', 104), w('for', 12.3, 'ital', 104)], l2: [w('YOUR', 12.5, 'slab', 200), w('DAY.', 12.64, 'slabO', 200)]},
-  {from: segStart(7), to: segStart(8), soft: true, l1: [w('NO', 13.38, 'slab', 200)], l2: [w('JUDGMENT.', 13.56, 'slab', 150)]},
-  {from: segStart(8), to: segStart(9), soft: true, l1: [w("It's", 14.44, 'ital', 130), w('a', 14.58, 'ital', 130), w('way', 14.66, 'ital', 130)], l2: [w('of', 14.78, 'italO', 190), w('living.', 14.92, 'italO', 190)]},
-  {from: segStart(9), to: segStart(10), l1: [w('WANT', 15.8, 'slab', 118), w('IT', 15.88, 'slab', 118)], l2: [w('at', 16.02, 'italO', 210), w('work?', 16.14, 'italO', 210)]},
-  {from: segStart(10), to: VIDEO_LEN, l1: [w('SEND', 16.96, 'slab', 118), w('THIS', 17.02, 'slab', 118), w('to', 17.2, 'italO', 118), w('your', 17.4, 'italO', 118)], l2: [w('HR.', 17.5, 'slab', 300)]},
+  {from: 0, to: segStart(1), l1: [w('YOUR', 0.92, 'slab', 118), w('COMPANY', 1.1, 'slab', 118)], l2: [w('PAYS', 1.4, 'slab', 250), w('for', 1.68, 'italO', 170)]},
+  {from: segStart(1), to: segStart(2), l1: [w('WHAT', 5.42, 'slab', 110), w('ABOUT', 5.58, 'slab', 110), w('your', 5.76, 'italO', 110)], l2: [w('LUNCH?', 5.94, 'slab', 230)]},
+  {from: segStart(2), to: outAt(8.5), l1: [w('EATSBUENO', 6.8, 'slab', 120)], l2: [w('gives', 7.32, 'ital', 120), w('every', 7.6, 'ital', 120), w('employee', 8.1, 'italO', 120)]},
+  {from: outAt(8.5), to: segStart(3), l1: [w('AN', 8.54, 'slab', 104), w('AI', 8.86, 'slab', 104), w('NUTRITION', 9.26, 'slab', 104)], l2: [w('coach.', 9.66, 'italO', 230)]},
+  {from: segStart(3), to: outAt(11.45), l1: [w('SNAP', 10.56, 'slab', 118), w('your', 10.8, 'italO', 118)], l2: [w('MEAL,', 11.02, 'slab', 250)]},
+  {from: outAt(11.45), to: segStart(4), l1: [w('and', 11.6, 'ital', 100), w('see', 11.72, 'ital', 100), w('what', 11.92, 'ital', 100), w('it', 12.04, 'ital', 100), w('does', 12.16, 'ital', 100), w('for', 12.3, 'ital', 100)], l2: [w('YOUR', 12.5, 'slab', 200), w('DAY.', 12.64, 'slabO', 200)]},
+  {from: segStart(4), to: outAt(14.25), soft: true, l1: [w('NO', 13.36, 'slab', 190)], l2: [w('JUDGMENT.', 13.56, 'slab', 170)]},
+  {from: outAt(14.25), to: segStart(5), soft: true, l1: [w("It's", 14.42, 'ital', 130), w('a', 14.58, 'ital', 130), w('way', 14.66, 'ital', 130)], l2: [w('of', 14.78, 'italO', 190), w('living.', 14.92, 'italO', 190)]},
+  {from: segStart(5), to: outAt(16.68), l1: [w('WANT', 15.75, 'slab', 118), w('IT', 15.9, 'slab', 118)], l2: [w('at', 16.02, 'italO', 210), w('work?', 16.14, 'italO', 210)]},
+  {from: outAt(16.68), to: VIDEO_LEN, l1: [w('SEND', 16.88, 'slab', 118), w('THIS', 17.02, 'slab', 118), w('to', 17.2, 'italO', 118), w('your', 17.4, 'italO', 118)], l2: [w('HR.', 17.5, 'slab', 280)]},
 ];
 
 const styleFor = (k: K, size: number): React.CSSProperties => {
@@ -128,52 +123,63 @@ const styleFor = (k: K, size: number): React.CSSProperties => {
   };
 };
 
-// Rough width estimate so each line fits inside ~980 px.
+// Exact line width (fonts are loaded before anything renders), scaled to fit 960 px.
+const MAX_W = 960;
 const lineScale = (ws: W[], extra = 0) => {
-  const est = ws.reduce((a, x) => {
-    const slab = x.k === 'slab' || x.k === 'slabO';
-    return a + x.t.length * x.size * (slab ? 0.74 : 0.47) + x.size * 0.2;
+  const width = ws.reduce((a, x) => {
+    const st = styleFor(x.k, x.size);
+    return a + measureText({text: x.t, fontFamily: st.fontFamily as string, fontSize: x.size, fontWeight: String(st.fontWeight), letterSpacing: `${st.letterSpacing}px`}).width + x.size * 0.2;
   }, extra);
-  return Math.min(1, 980 / est);
+  return Math.min(1, MAX_W / width);
 };
 
-const Word: React.FC<{word: W; from: number; soft?: boolean; scale?: number}> = ({word: raw, from, soft, scale = 1}) => {
-  const word = {...raw, size: raw.size * scale};
+const Word: React.FC<{word: W; from: number; to: number; soft?: boolean; scale?: number}> = ({word: raw, from, to, soft, scale = 1}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const word = {...raw, size: raw.size * scale};
   const at = Math.max(from, outAt(word.at));
-  const p = spring({frame: f - at, fps, config: soft ? {damping: 26, stiffness: 120} : {damping: 14, stiffness: 180}});
+  const p = spring({frame: f - at, fps, config: soft ? {damping: 26, stiffness: 110} : {damping: 15, stiffness: 190}});
+  const exit = to < VIDEO_LEN ? interpolate(f, [to - 5, to], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)}) : 0;
   return (
-    <span style={{display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', paddingBottom: word.size * 0.06, lineHeight: 1}}>
-      <span style={{display: 'inline-block', transform: `translateY(${(1 - p) * 105}%) rotate(${(1 - p) * (soft ? 0 : 6)}deg)`, opacity: soft ? p : 1, ...styleFor(word.k, word.size)}}>{word.t}</span>
+    <span
+      style={{
+        display: 'inline-block',
+        lineHeight: 1.08,
+        transform: `translateY(${(1 - p) * 0.45 * word.size - exit * 0.25 * word.size}px)`,
+        opacity: Math.min(1, p * 1.6) * (1 - exit),
+        ...styleFor(word.k, word.size),
+      }}
+    >
+      {word.t}
     </span>
   );
 };
 
+// Sits above her head (bottom edge y≈600), never behind it, so no letter is hidden.
 const BackTitle: React.FC = () => {
   const f = useCurrentFrame();
-  const {s} = useCamera();
   const beat = BEATS.find((b) => f >= b.from && f < b.to);
   if (!beat) return null;
-  const parallax = 1 + (s - 1.9) * 0.25;
+  const isBrand = beat.from === segStart(2);
   return (
-    <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 668, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', transform: `scale(${parallax})`, transformOrigin: '50% 60%'}}>
-      <div style={{whiteSpace: 'nowrap', display: 'flex', alignItems: 'flex-end'}}>
-        {beat.from === segStart(4) ? <EatsFlower at={outAt(6.88)} /> : null}
-        {beat.l1.map((x) => <Word key={x.t + x.at} word={x} from={beat.from} soft={beat.soft} scale={lineScale(beat.l1, beat.from === segStart(4) ? 140 : 0)} />)}
+    <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 600, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', textShadow: '0 6px 30px rgba(23,19,15,0.35)'}}>
+      <div style={{whiteSpace: 'nowrap', display: 'flex', alignItems: 'center'}}>
+        {isBrand ? <EatsFlower at={outAt(6.8)} to={beat.to} /> : null}
+        {beat.l1.map((x) => <Word key={x.t + x.at} word={x} from={beat.from} to={beat.to} soft={beat.soft} scale={lineScale(beat.l1, isBrand ? 130 : 0)} />)}
       </div>
       <div style={{whiteSpace: 'nowrap', display: 'flex', alignItems: 'flex-end'}}>
-        {beat.l2.map((x) => <Word key={x.t + x.at} word={x} from={beat.from} soft={beat.soft} scale={lineScale(beat.l2)} />)}
+        {beat.l2.map((x) => <Word key={x.t + x.at} word={x} from={beat.from} to={beat.to} soft={beat.soft} scale={lineScale(beat.l2)} />)}
       </div>
     </div>
   );
 };
 
-const EatsFlower: React.FC<{at: number}> = ({at}) => {
+const EatsFlower: React.FC<{at: number; to: number}> = ({at, to}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const p = spring({frame: f - at, fps, config: {damping: 12, stiffness: 160}});
-  return <Flower size={112} style={{marginRight: 14, marginBottom: 14, transform: `scale(${p}) rotate(${(1 - p) * -120 + (f - at) * 0.8}deg)`}} />;
+  const p = spring({frame: f - at, fps, config: {damping: 14, stiffness: 150}});
+  const exit = interpolate(f, [to - 5, to], [0, 1], clamp);
+  return <Flower size={104} style={{marginRight: 18, opacity: 1 - exit, transform: `scale(${p}) rotate(${(1 - p) * -90}deg)`}} />;
 };
 
 // ---------- Expense card ----------
@@ -183,7 +189,7 @@ const Stamp: React.FC<{at: number; label?: string}> = ({at, label = 'COVERED'}) 
   if (f < at) return null;
   const p = spring({frame: f - at, fps, config: {damping: 10, stiffness: 260}});
   return (
-    <div style={{display: 'flex', alignItems: 'center', gap: 10, background: ORANGE, color: CREAM, borderRadius: 999, padding: '8px 20px 8px 14px', fontFamily: DM, fontWeight: 700, fontSize: 26, letterSpacing: 2, transform: `scale(${interpolate(p, [0, 1], [1.8, 1])}) rotate(${interpolate(p, [0, 1], [-14, -4])}deg)`, opacity: Math.min(1, p * 2)}}>
+    <div style={{display: 'flex', alignItems: 'center', gap: 10, background: ORANGE, color: CREAM, borderRadius: 999, padding: '8px 20px 8px 14px', fontFamily: DM, fontWeight: 700, fontSize: 30, letterSpacing: 2, transform: `scale(${interpolate(p, [0, 1], [1.8, 1])}) rotate(${interpolate(p, [0, 1], [-14, -4])}deg)`, opacity: Math.min(1, p * 2)}}>
       <svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" stroke={CREAM} strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
       {label}
     </div>
@@ -210,13 +216,17 @@ const Row: React.FC<{at: number; stampAt?: number; label: string; lunch?: boolea
   );
 };
 
+const ROWS_AT = [outAt(2.1), outAt(3.2), outAt(4.5), outAt(4.98)];
+const STAMPS_AT = [outAt(2.1) + 6, outAt(3.2) + 6, outAt(4.5) + 6];
+const LUNCH_COVERED = outAt(9.72);
+
 const ExpenseCard: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const IN1 = 32;
-  const OUT1 = segStart(4) - 4; // flower wipe takes over
-  const IN2 = segStart(5);
-  const OUT2 = segStart(6) - 6;
+  const IN1 = outAt(1.9);
+  const OUT1 = segStart(2) - 4; // flower wipe takes over
+  const IN2 = outAt(8.5);
+  const OUT2 = segStart(3) - 6;
   const first = f >= IN1 && f < OUT1 + 6;
   const second = f >= IN2 && f < OUT2 + 6;
   if (!first && !second) return null;
@@ -224,16 +234,16 @@ const ExpenseCard: React.FC = () => {
   const outAtF = first ? OUT1 : OUT2;
   const p = spring({frame: f - inAt, fps, config: {damping: 16, stiffness: 170}});
   const q = interpolate(f, [outAtF, outAtF + 6], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
-  const focus = first ? interpolate(f, [segStart(3), segStart(3) + 6], [0, 1], clamp) : 0;
-  const rowsAt = first ? [39, outAt(3.2), outAt(4.56), outAt(4.9)] : [IN2, IN2, IN2, IN2];
-  const stampsAt = first ? [45, outAt(3.2) + 6, outAt(4.56) + 6] : [IN2, IN2, IN2];
+  const focus = first ? interpolate(f, [segStart(1), segStart(1) + 6], [0, 1], clamp) : 0;
+  const rowsAt = first ? ROWS_AT : [IN2, IN2, IN2, IN2];
+  const stampsAt = first ? STAMPS_AT : [IN2, IN2, IN2];
   return (
     <div style={{position: 'absolute', left: 70, top: 1150, width: 650, background: 'rgba(23,19,15,0.93)', borderRadius: 30, padding: '22px 34px 10px', boxShadow: '0 30px 80px rgba(0,0,0,0.35)', transformOrigin: '30% 100%', transform: `translateY(${(1 - p) * 140 + q * 260 + focus * 150}px) rotate(${interpolate(p, [0, 1], [4, -1.5])}deg) scale(${1 + focus * 0.06})`, opacity: Math.min(1, p * 1.5) * (1 - q)}}>
-      <div style={{fontFamily: DM, fontWeight: 700, fontSize: 22, letterSpacing: 4, color: 'rgba(241,237,227,0.6)', paddingBottom: 10}}>COMPANY EXPENSES</div>
+      <div style={{fontFamily: DM, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: 'rgba(241,237,227,0.6)', paddingBottom: 10}}>COMPANY EXPENSES</div>
       <Row at={rowsAt[0]} stampAt={stampsAt[0]} label="Laptop" dim={focus} />
       <Row at={rowsAt[1]} stampAt={stampsAt[1]} label="Software" dim={focus} />
       <Row at={rowsAt[2]} stampAt={stampsAt[2]} label="Desk chair" dim={focus} />
-      <Row at={rowsAt[3]} label="Lunch" lunch focus={focus} stampAt={first ? undefined : outAt(9.7)} />
+      <Row at={rowsAt[3]} label="Lunch" lunch focus={focus} stampAt={first ? undefined : LUNCH_COVERED} />
     </div>
   );
 };
@@ -242,8 +252,8 @@ const ExpenseCard: React.FC = () => {
 const DayLine: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const IN = outAt(11.3);
-  const OUT = segStart(7) - 5;
+  const IN = outAt(11.55);
+  const OUT = segStart(4) - 5;
   if (f < IN || f > OUT + 5) return null;
   const p = spring({frame: f - IN, fps, config: {damping: 16, stiffness: 170}});
   const q = interpolate(f, [OUT, OUT + 5], [0, 1], clamp);
@@ -253,7 +263,7 @@ const DayLine: React.FC = () => {
   const d = `M 0 70 C 80 70, 120 40, 187 40 S 300 38, 373 40 S 480 42, ${W} 38`;
   return (
     <div style={{position: 'absolute', left: 70, top: 1190, width: 650, background: 'rgba(23,19,15,0.93)', borderRadius: 30, padding: '22px 44px 26px', transform: `translateY(${(1 - p) * 140 + q * 200}px) rotate(-1.5deg)`, opacity: Math.min(1, p * 1.5) * (1 - q)}}>
-      <div style={{fontFamily: DM, fontWeight: 700, fontSize: 22, letterSpacing: 4, color: 'rgba(241,237,227,0.6)'}}>YOUR DAY</div>
+      <div style={{fontFamily: DM, fontWeight: 700, fontSize: 28, letterSpacing: 4, color: 'rgba(241,237,227,0.6)'}}>YOUR DAY</div>
       <svg width={W} height={110} viewBox={`0 0 ${W} 110`} style={{overflow: 'visible', marginTop: 16}}>
         <line x1={0} y1={100} x2={W} y2={100} stroke="rgba(241,237,227,0.18)" strokeWidth={2} />
         <path d={d} stroke={ORANGE} strokeWidth={8} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
@@ -264,7 +274,7 @@ const DayLine: React.FC = () => {
           <Flower size={44} style={{transform: 'translate(-22px, -70px)'}} />
         </g>
       </svg>
-      <div style={{display: 'flex', justifyContent: 'space-between', width: W, fontFamily: DM, fontWeight: 500, fontSize: 24, color: 'rgba(241,237,227,0.7)', marginTop: 4}}>
+      <div style={{display: 'flex', justifyContent: 'space-between', width: W, fontFamily: DM, fontWeight: 500, fontSize: 30, color: 'rgba(241,237,227,0.75)', marginTop: 4}}>
         {labels.map((l) => <span key={l}>{l}</span>)}
       </div>
     </div>
@@ -272,11 +282,13 @@ const DayLine: React.FC = () => {
 };
 
 // ---------- Send to HR ----------
+const SEND_PRESS = outAt(16.9);
+
 const SendButton: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const IN = segStart(9) + 4;
-  const PRESS = outAt(16.96);
+  const IN = segStart(5) + 6;
+  const PRESS = SEND_PRESS;
   if (f < IN || f >= VIDEO_LEN) return null;
   const p = spring({frame: f - IN, fps, config: {damping: 14, stiffness: 180}});
   const press = f >= PRESS ? 1 - spring({frame: f - PRESS, fps, config: {damping: 9, stiffness: 300}}) : 0;
@@ -305,16 +317,16 @@ const SendButton: React.FC = () => {
 const FlowerWipeOut: React.FC = () => {
   // orange flower grows from the "?" in the Lunch row until it covers the frame
   const f = useCurrentFrame();
-  const st = segStart(4) - 7;
-  if (f < st || f >= segStart(4)) return null;
-  const t = interpolate(f, [st, segStart(4) - 1], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
+  const st = segStart(2) - 7;
+  if (f < st || f >= segStart(2)) return null;
+  const t = interpolate(f, [st, segStart(2) - 1], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
   const size = interpolate(t, [0, 1], [60, 5200]);
-  return <Flower size={size} center={ORANGE} style={{position: 'absolute', left: 630 - size / 2, top: 1462 - size / 2, transform: `rotate(${t * 90}deg)`}} />;
+  return <Flower size={size} center={ORANGE} style={{position: 'absolute', left: 690 - size / 2, top: 1630 - size / 2, transform: `rotate(${t * 90}deg)`}} />;
 };
 
 const useFlowerReveal = (): React.CSSProperties => {
   const f = useCurrentFrame();
-  const st = segStart(4);
+  const st = segStart(2);
   if (f < st || f >= st + 10) return {};
   const t = interpolate(f, [st, st + 9], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const size = interpolate(t, [0, 1], [200, 5200]);
@@ -330,15 +342,17 @@ const useFlowerReveal = (): React.CSSProperties => {
   };
 };
 
+const SNAP = outAt(10.78);
+
 const Shutter: React.FC = () => {
   // "Snap": viewfinder corners, then an iris closes and opens with a flash.
   const f = useCurrentFrame();
-  const S = outAt(10.8);
-  const show = f >= segStart(6) && f < outAt(11.5);
+  const S = SNAP;
+  const show = f >= segStart(3) && f < outAt(11.45);
   if (!show) return null;
   const close = interpolate(f, [S - 3, S, S + 1, S + 5], [1, 0, 0, 1], clamp);
   const flash = interpolate(f, [S + 1, S + 2, S + 8], [0, 0.9, 0], clamp);
-  const br = interpolate(f, [segStart(6), segStart(6) + 6], [0, 1], clamp) * interpolate(f, [S + 6, outAt(11.5)], [1, 0], clamp);
+  const br = interpolate(f, [segStart(3), segStart(3) + 6], [0, 1], clamp) * interpolate(f, [S + 6, outAt(11.45)], [1, 0], clamp);
   const r = close * 1300;
   const C = (x: number, y: number, sx: number, sy: number) => (
     <path d={`M ${x} ${y + sy * 90} L ${x} ${y} L ${x + sx * 90} ${y}`} stroke={CREAM} strokeWidth={10} fill="none" strokeLinecap="round" />
@@ -381,44 +395,33 @@ const EndCard: React.FC = () => {
       <div style={{fontFamily: BITTER, fontWeight: 900, fontSize: 150, color: CREAM, letterSpacing: -3, marginTop: 30, transform: `translateY(${(1 - b) * 60}px)`, opacity: b}}>EatsBueno</div>
       <div style={{fontFamily: LORA, fontStyle: 'italic', fontWeight: 500, fontSize: 64, color: ORANGE, marginTop: 6, transform: `translateY(${(1 - b) * 60}px)`, opacity: b}}>your AI nutrition coach at work</div>
       <div style={{marginTop: 70, background: ORANGE, color: CREAM, borderRadius: 999, padding: '24px 48px', fontFamily: DM, fontWeight: 700, fontSize: 44, transform: `scale(${c})`}}>Send this to your HR</div>
-      <div style={{position: 'absolute', bottom: 420, fontFamily: DM, fontWeight: 700, fontSize: 24, letterSpacing: 5, color: 'rgba(241,237,227,0.55)', opacity: c}}>SMALL STEPS · SMART CHOICES · BIG CHANGE</div>
+      <div style={{position: 'absolute', bottom: 420, fontFamily: DM, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: 'rgba(241,237,227,0.55)', opacity: c}}>SMALL STEPS · SMART CHOICES · BIG CHANGE</div>
     </AbsoluteFill>
   );
 };
 
 // ---------- Sound ----------
-const Sfx: React.FC<{at: number; file: string; vol?: number}> = ({at, file, vol = 0.5}) => (
-  <Sequence from={at} layout="none"><Audio src={staticFile(file)} volume={vol} /></Sequence>
+const Sfx: React.FC<{at: number; file: string; vol?: number; len?: number}> = ({at, file, vol = 0.5, len = 25}) => (
+  <Sequence from={at} durationInFrames={len} layout="none"><Audio src={staticFile(`sfx/${file}.mp3`)} volume={vol} /></Sequence>
 );
 
-const SoundFx: React.FC = () => {
-  const ticks = BEATS.flatMap((b) => [...b.l1, ...b.l2].map((x) => Math.max(b.from, outAt(x.at))));
-  return (
-    <>
-      {ticks.map((t, k) => <Sfx key={`t${k}`} at={t} file="tick.wav" vol={0.22} />)}
-      {/* card */}
-      <Sfx at={30} file="whoosh.wav" vol={0.3} />
-      {[45, outAt(3.2) + 6, outAt(4.56) + 6].map((t) => <Sfx key={`s${t}`} at={t} file="stamp.wav" vol={0.45} />)}
-      <Sfx at={45} file="ding.wav" vol={0.15} />
-      {/* flower wipe + payoff */}
-      <Sfx at={segStart(4) - 7} file="whoosh.wav" vol={0.45} />
-      <Sfx at={segStart(5)} file="whoosh.wav" vol={0.25} />
-      <Sfx at={outAt(9.7)} file="stamp.wav" vol={0.55} />
-      <Sfx at={outAt(9.7)} file="ding.wav" vol={0.3} />
-      {/* snap */}
-      <Sfx at={outAt(10.8) - 2} file="shutter.wav" vol={0.6} />
-      <Sfx at={outAt(11.3)} file="whoosh.wav" vol={0.25} />
-      {/* send */}
-      <Sfx at={segStart(9) + 4} file="whoosh.wav" vol={0.25} />
-      <Sfx at={outAt(16.96)} file="stamp.wav" vol={0.35} />
-      <Sfx at={outAt(16.96) + 2} file="whoosh.wav" vol={0.45} />
-      <Sfx at={outAt(16.96) + 8} file="ding.wav" vol={0.2} />
-      {/* end */}
-      <Sfx at={VIDEO_LEN} file="whoosh.wav" vol={0.3} />
-      <Sfx at={VIDEO_LEN + 12} file="ding.wav" vol={0.2} />
-    </>
-  );
-};
+// Declarative SFX table: frame, sound, volume, and the action it belongs to.
+const SoundFx: React.FC = () => (
+  <>
+    <Sfx at={outAt(1.9)} file="paper-slide" vol={0.35} /> {/* expense card slides in */}
+    {STAMPS_AT.map((t, k) => <Sfx key={t} at={t - 2} file="paper-staple" vol={[0.5, 0.42, 0.36][k]} len={18} />)} {/* COVERED stamps */}
+    <Sfx at={outAt(5.94)} file="typewriter-hit-soft" vol={0.55} len={14} /> {/* LUNCH? */}
+    <Sfx at={segStart(2) - 9} file="whoosh-swirl" vol={0.4} len={30} /> {/* flower wipe */}
+    <Sfx at={outAt(8.5)} file="paper-slide" vol={0.3} /> {/* card returns */}
+    <Sfx at={LUNCH_COVERED - 2} file="paper-staple" vol={0.6} len={18} /> {/* lunch covered */}
+    <Sfx at={LUNCH_COVERED} file="sparkle-touch" vol={0.3} len={40} />
+    <Sfx at={SNAP - 2} file="camera-shutter-hard" vol={0.6} len={17} /> {/* snap */}
+    <Sfx at={outAt(11.55)} file="paper-slide" vol={0.28} /> {/* day line */}
+    <Sfx at={SEND_PRESS - 1} file="switch-tap" vol={0.5} len={12} /> {/* button press */}
+    <Sfx at={SEND_PRESS + 2} file="wind-woosh-throw" vol={0.4} len={22} /> {/* plane flies */}
+    <Sfx at={VIDEO_LEN} file="transition-soft" vol={0.35} len={30} /> {/* end card */}
+  </>
+);
 
 // ---------- Main ----------
 const Scene: React.FC = () => {
@@ -441,6 +444,15 @@ const Scene: React.FC = () => {
 
 export const Reel: React.FC<{sfx?: boolean}> = ({sfx = true}) => {
   const f = useCurrentFrame();
+  const [handle] = React.useState(() => delayRender('fonts'));
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => {
+    FONTS_READY.then(() => {
+      setReady(true);
+      continueRender(handle);
+    });
+  }, [handle]);
+  if (!ready) return null;
   return (
     <AbsoluteFill style={{backgroundColor: ORANGE}}>
       {f < VIDEO_LEN ? <Scene /> : <EndCard />}
