@@ -52,7 +52,7 @@ const display = (w: string) => {
 };
 
 const Captions: React.FC<{ f: number }> = ({ f }) => {
-  if (f >= fw(83)) return null;
+  if (f >= fw(86)) return null;
   let ci = -1;
   for (let i = 0; i < CHUNKS.length; i++) if (f >= fw(CHUNKS[i][0]) - 2) ci = i;
   if (ci < 0) return null;
@@ -201,81 +201,87 @@ const Grid: React.FC<{ f: number; states: PanelState[]; drawAt?: number; marks: 
 const Scene: React.FC<{ f: number }> = ({ f }) => {
   const S = (i: number) => f >= fw(i);
 
-  // 1. This is Sam. Sam has 30 minutes.
-  if (!S(7)) {
+  // 1. This is Sam. Sam has 30 minutes before dinner.
+  if (!S(9)) {
     return (
       <svg width={W} height={H}>
         <Ground f={f} />
         <Figure x={540} y={1120} s={1.22} q={S(3) ? pose({}) : WAVE(f)} f={f} mood="big" />
-        {S(3) && <Timer x={540} y={560} text="30:00" f={f} p={prog(f, fw(3), 8)} />}
+        {S(5) && <Timer x={540} y={560} text="30:00" f={f} p={prog(f, fw(5), 8)} />}
       </svg>
     );
   }
-  // 2. In 30 minutes, Sam could... cook / call grandma / read 40 pages / learn 3 chords
-  if (!S(26)) {
-    const fill = [12, 16, 18, 21];
+  // 2. The plan: cook something real / call grandma / read a few pages / learn 3 chords
+  if (!S(25)) {
+    const fill = [11, 14, 16, 20];
     return (
       <svg width={W} height={H}>
-        <Grid f={f} drawAt={fw(7)} states={fill.map((i) => (f >= fw(i) ? "could" : "empty"))} marks={[0, 0, 0, 0]} />
+        <Grid f={f} drawAt={fw(9)} states={fill.map((i) => (f >= fw(i) ? "could" : "empty"))} marks={[0, 0, 0, 0]} />
       </svg>
     );
   }
-  // 3. But first, Sam checks one thing.
-  if (!S(32)) {
-    const t = backOut(prog(f, fw(29), 6));
+  // 3. But first, one quick video.
+  if (!S(30)) {
+    const t = backOut(prog(f, fw(27), 6));
     const q = lerpPose(pose({}), ONE_HAND_PHONE, t);
     const j = rig(q);
     return (
       <svg width={W} height={H}>
         <Ground f={f} />
-        <Figure x={540} y={1120} s={1.22} q={q} f={f} mood={S(30) ? "o" : "smile"} look={t > 0.5 ? [0.4, 0.8] : [0, 0]} glow={S(30)} front={t > 0 ? <Phone x={j.rHand[0]} y={j.rHand[1]} f={f} lit={S(30)} /> : null} />
+        <Figure x={540} y={1120} s={1.22} q={q} f={f} mood={S(28) ? "o" : "smile"} look={t > 0.5 ? [0.4, 0.8] : [0, 0]} glow={S(28)} front={t > 0 ? <Phone x={j.rHand[0]} y={j.rHand[1]} f={f} lit={S(28)} /> : null} />
       </svg>
     );
   }
-  // 4-5. One video. Then another. And another.  /  30 minutes later, Sam looks up.
-  if (!S(44)) {
-    const later = S(38);
-    const nod = later ? (S(41) ? interpolate(f, [fw(41), fw(42)], [30, 0], clamp) : 30) : S(36) ? 30 : S(34) ? 16 : 4;
-    const q = SIT({ nod, head: later && S(41) ? 0 : 4 });
+  // 4-5. Then one more. Then a guy fixing a rusty knife. Then a cat.  /  30 minutes later, Sam knows a lot about knives.
+  if (!S(52)) {
+    const later = S(43);
+    const up = S(46);
+    const nod = later ? (up ? interpolate(f, [fw(46), fw(46) + 6], [30, 0], clamp) : 30) : S(40) ? 30 : S(33) ? 18 : 6;
+    const q = SIT({ nod, head: up ? 0 : 4 });
     const j = rig(q);
-    const run = interpolate(f, [fw(32), fw(38) - 4], [0, 30], { ...clamp, easing: Easing.in(Easing.quad) });
-    const up = later && S(41);
+    const run = interpolate(f, [fw(30), fw(43) - 4], [0, 30], { ...clamp, easing: Easing.in(Easing.quad) });
+    const bub = backOut(prog(f, fw(49), 7));
     return (
       <svg width={W} height={H}>
         <Window f={f} night={later} />
         <Couch f={f} />
-        <Figure x={540} y={1110} q={q} f={f} mood={up ? "o" : "flat"} look={up ? [0, -0.8] : [0, 0.9]} glow={!up} front={<Phone x={0} y={j.lHand[1] - 10} f={f} lit={!up} />} />
+        <Figure x={540} y={1110} q={q} f={f} mood={up ? "flat" : "flat"} look={up ? [0.6, -0.5] : [0, 0.9]} glow={!up} front={<Phone x={0} y={j.lHand[1] - 10} f={f} lit={!up} />} />
         {!later &&
-          [32, 34, 36].map((i, n) => {
+          [30, 33, 40].map((i, n) => {
             if (f < fw(i)) return null;
-            const r = prog(f, fw(i), 16);
+            const r = prog(f, fw(i), 18);
             return (
-              <g key={i} transform={`translate(${540 + (n - 1) * 150 + r * (n - 1) * 60},${850 - r * 180}) rotate(${(n - 1) * 12})`} opacity={1 - r * 0.4}>
-                <Ink d={wobLine([[-45, -70], [45, -70], [45, 70], [-45, 70]], boil(f) + 700 + n, 2, true)} w={6} fill={[YELLOW, "#E86A5B", "#6CC3A0"][n]} />
-                <path d="M-12,-20 L18,0 L-12,20 Z" fill={INK} />
+              <g key={i} transform={`translate(${540 + (n - 1) * 170 + r * (n - 1) * 50},${850 - r * 170}) rotate(${(n - 1) * 12}) scale(${0.7 + backOut(prog(f, fw(i), 6)) * 0.3})`}>
+                <Ink d={wobLine([[-55, -80], [55, -80], [55, 80], [-55, 80]], boil(f) + 700 + n, 2, true)} w={6} fill={[YELLOW, "#E86A5B", "#6CC3A0"][n]} />
+                {n === 0 && <path d="M-14,-22 L20,0 L-14,22 Z" fill={INK} />}
+                {n === 1 && <Knife f={f} s={0.55} />}
+                {n === 2 && <Cat f={f} />}
               </g>
             );
           })}
         <Timer x={790} y={640} text={fmt(later ? 30 : run)} f={f} hot={later} s={0.8} />
-        {S(43) && (
-          <text x={700} y={830} fontFamily="Montserrat" fontWeight={900} fontSize={110} fill={INK} transform={`rotate(10 700 830)`}>
-            ?!
-          </text>
+        {bub > 0 && (
+          <g transform={`translate(800,860) scale(${bub})`}>
+            <circle cx={-170} cy={120} r={12} fill={PAPER} stroke={INK} strokeWidth={6} />
+            <circle cx={-130} cy={80} r={20} fill={PAPER} stroke={INK} strokeWidth={6} />
+            <Ink d={wobLoop(0, 0, 130, 95, boil(f) + 1300, 6)} w={7} fill="#FFFFFF" />
+            <Knife f={f} s={0.8} />
+          </g>
         )}
       </svg>
     );
   }
-  // 6. No dinner. No grandma. No pages. No chords.
-  if (!S(52)) {
+  // 6. And nothing else happened.
+  if (!S(56)) {
     return (
       <svg width={W} height={H}>
-        <Grid f={f} states={["no", "no", "no", "no"]} marks={[fw(44), fw(46), fw(48), fw(50)]} />
+        <Grid f={f} states={["no", "no", "no", "no"]} marks={[fw(52), fw(53), fw(54), fw(55)]} />
       </svg>
     );
   }
   // 7. Sound familiar? Yeah. Us too.
-  if (!S(57)) {
-    const sh = S(54);
+  if (!S(61)) {
+    const sh = S(58);
     const q = sh ? SIT(SHRUG_ARMS) : SIT({ nod: 10 });
     const j = rig(q);
     const pop = (i: number) => backOut(prog(f, fw(i), 6));
@@ -284,12 +290,12 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
         <Window f={f} night />
         <Couch f={f} />
         <Figure x={540} y={1110} q={q} f={f} mood={sh ? "sheepish" : "flat"} look={[0, 0]} front={!sh ? <Phone x={0} y={j.lHand[1] - 10} f={f} /> : <Phone x={j.rHand[0]} y={j.rHand[1]} f={f} s={0.8} />} />
-        {S(55) && (
+        {S(59) && (
           <>
-            <g transform={`translate(150,1300) scale(${pop(55)}) translate(-150,-1300)`}>
+            <g transform={`translate(150,1300) scale(${pop(59)}) translate(-150,-1300)`}>
               <Figure x={150} y={1060} s={0.85} q={SHRUG} f={f} seed={5} hair="pony" mood="sheepish" front={<Phone x={rig(SHRUG).rHand[0]} y={rig(SHRUG).rHand[1]} f={f + 3} s={0.8} />} />
             </g>
-            <g transform={`translate(930,1300) scale(${pop(56)}) translate(-930,-1300)`}>
+            <g transform={`translate(930,1300) scale(${pop(60)}) translate(-930,-1300)`}>
               <Figure x={930} y={1060} s={0.85} q={SHRUG} f={f} seed={9} hair="cap" mood="sheepish" front={<Phone x={rig(SHRUG).lHand[0]} y={rig(SHRUG).lHand[1]} f={f + 5} s={0.8} />} />
             </g>
           </>
@@ -297,13 +303,13 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
       </svg>
     );
   }
-  // 8. So the next day, Sam scans a key.
-  if (!S(65)) {
-    const rise = Easing.out(Easing.cubic)(prog(f, fw(57), 24));
+  // 8. So the next day, Sam tries something different. (a key is scanned; nobody says a word about it)
+  if (!S(69)) {
+    const rise = Easing.out(Easing.cubic)(prog(f, fw(61), 24));
     const q = ONE_HAND_PHONE;
     const j = rig(q);
     const px = 600 + j.rHand[0], py = 1170 + j.rHand[1];
-    const k = Easing.bezier(0.45, 0, 0.15, 1)(interpolate(f, [fw(62), fw(64)], [0, 1], clamp));
+    const k = Easing.bezier(0.45, 0, 0.15, 1)(interpolate(f, [fw(64), fw(66)], [0, 1], clamp));
     const kx = interpolate(k, [0, 1], [1180, px + 120]);
     const ky = interpolate(k, [0, 1], [760, py + 30]);
     return (
@@ -317,14 +323,14 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
         </g>
         <rect x={0} y={1404} width={W} height={H - 1404} fill={PAPER} />
         <Ground f={f} />
-        <Figure x={600} y={1170} q={q} f={f} mood="smile" look={[0.5, 0.6]} front={<Phone x={j.rHand[0]} y={j.rHand[1]} f={f} />} />
-        {S(64) &&
+        <Figure x={600} y={1170} q={q} f={f} mood={S(67) ? "big" : "smile"} look={[0.5, 0.6]} front={<Phone x={j.rHand[0]} y={j.rHand[1]} f={f} />} />
+        {S(66) &&
           [0, 1, 2].map((i) => {
-            const r = prog(f, fw(64) + i * 5, 18);
+            const r = prog(f, fw(66) + 3 + i * 5, 18);
             if (r <= 0 || r >= 1) return null;
             return <circle key={i} cx={px} cy={py} r={60 + r * 300} fill="none" stroke={YELLOW} strokeWidth={14 * (1 - r) + 3} opacity={1 - r} />;
           })}
-        {f >= fw(62) && (
+        {f >= fw(64) && (
           <foreignObject x={kx - 85} y={ky - 54} width={170} height={108} transform={`rotate(${-25 + k * 13} ${kx} ${ky})`}>
             <Img src={staticFile("brand/locky-key.svg")} style={{ width: 170 }} />
           </foreignObject>
@@ -332,52 +338,55 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
       </svg>
     );
   }
-  // 9. The apps pause. Calls and messages still work.
-  if (!S(73)) {
-    const b = boil(f) + 1000;
-    const icons = [YELLOW, "#E86A5B", BLUE, "#6CC3A0", "#F29E4C", "#9B7BD8", "#E86A5B", YELLOW, "#6CC3A0"];
-    const pp = prog(f, fw(67), 8);
-    const pulse = (i: number) => (f >= fw(i) ? 1 + 0.18 * Math.exp(-(f - fw(i)) / 5) : 1);
+  // 9. Pasta. Grandma, on speaker. Ten pages. Three chords.
+  if (!S(77)) {
     return (
       <svg width={W} height={H}>
-        <Ink d={wobLine([[290, 470], [790, 470], [790, 1400], [290, 1400]], b, 4, true)} w={10} fill={INK} />
-        <rect x={318} y={510} width={444} height={850} rx={30} fill="#FFFFFF" />
-        {icons.map((c, i) => {
-          const x = 380 + (i % 3) * 120, y = 580 + Math.floor(i / 3) * 130;
-          const g = prog(f, fw(67) + i, 4);
-          return <Ink key={i} d={wobLine([[x, y], [x + 80, y], [x + 80, y + 80], [x, y + 80]], b + 1 + i, 2, true)} w={5} fill={g > 0.5 ? "#DAD6CC" : c} color={g > 0.5 ? GREY : INK} />;
-        })}
-        {pp > 0 && (
-          <g transform={`translate(540,710) scale(${0.6 + backOut(pp) * 0.4})`}>
-            <Ink d={wobLoop(0, 0, 105, 105, b + 20, 3)} w={9} fill={YELLOW} />
-            <Ink d={wobLine([[-28, -45], [-28, 45]], b + 21, 2)} w={26} />
-            <Ink d={wobLine([[28, -45], [28, 45]], b + 22, 2)} w={26} />
-          </g>
-        )}
-        <g transform={`translate(440,1230) scale(${pulse(68)})`}>
-          <Ink d={wobLoop(0, 0, 52, 52, b + 30, 2)} w={6} fill="#6CC3A0" />
-          <Ink d={wobLine([[-18, -20], [-10, -24], [-2, -10], [-10, -4], [4, 12], [10, 4], [22, 14], [16, 24], [-18, -8]], b + 31, 1.5, true)} w={5} fill={INK} />
+        <Grid f={f} states={["yes", "yes", "yes", "yes"]} marks={[fw(69), fw(70), fw(73), fw(75)]} />
+      </svg>
+    );
+  }
+  // 10. Badly. But loudly.
+  if (!S(80)) {
+    const loud = S(79);
+    const shake = loud ? Math.sin(f * 2.1) * 6 * Math.exp(-(f - fw(79)) / 12) : 0;
+    return (
+      <svg width={W} height={H}>
+        <Ground f={f} />
+        <g transform={`translate(${shake},0)`}>
+          <Figure x={560} y={1120} s={1.22} q={STRUM(f * (loud ? 1.8 : 1))} f={f} mood={loud ? "big" : "sheepish"} look={loud ? [0, -0.3] : [-0.5, 0.5]} front={<><Guitar f={f} /></>} />
         </g>
-        <g transform={`translate(640,1230) scale(${pulse(70)})`}>
-          <Ink d={wobLoop(0, 0, 52, 52, b + 32, 2)} w={6} fill={BLUE} />
-          <Ink d={wobLine([[-24, -16], [24, -16], [24, 12], [-4, 12], [-16, 24], [-14, 12], [-24, 12]], b + 33, 1.5, true)} w={5} fill="#FFFFFF" color="#FFFFFF" />
-        </g>
-        {S(71) &&
-          [440, 640].map((x, i) => (
-            <Ink key={i} d={wobLine([[x - 22, 1310], [x - 6, 1328], [x + 26, 1294]], b + 40 + i, 2)} w={10} p={prog(f, fw(71) + i * 3, 6)} color="#2E9E6B" />
+        {!loud &&
+          [0, 1, 2].map((i) => {
+            const r = ((f - fw(77)) / 26 + i / 3) % 1;
+            return (
+              <g key={i} transform={`translate(${720 + i * 50},${640 - r * 160}) rotate(${(i - 1) * 35 + Math.sin(f / 3 + i) * 20})`} opacity={1 - r}>
+                <circle cx={0} cy={0} r={13} fill={GREY} />
+                <Ink d={wobLine([[11, 0], [16, -30], [5, -46], [24, -52]], boil(f) + 1400 + i, 4)} w={6} color={GREY} />
+              </g>
+            );
+          })}
+        {loud &&
+          Array.from({ length: 7 }, (_, i) => {
+            const r = ((f - fw(79)) / 22 + i / 7) % 1;
+            const a = -150 + i * 22;
+            const d = 260 + r * 360;
+            const x = 560 + Math.sin((a * Math.PI) / 180) * d, y = 820 - Math.cos((a * Math.PI) / 180) * d * 0.7;
+            return (
+              <g key={i} transform={`translate(${x},${y}) scale(${1.4 + r})`} opacity={1 - r * r}>
+                <circle cx={0} cy={0} r={12} fill={INK} />
+                <Ink d={wobLine([[11, 0], [11, -42], [28, -34]], boil(f) + 1500 + i, 1)} w={6} />
+              </g>
+            );
+          })}
+        {loud &&
+          [0, 1, 2].map((i) => (
+            <Ink key={i} d={wobLine([[260 - i * 40, 620 + i * 70], [180 - i * 40, 580 + i * 70]], boil(f) + 1600 + i, 3)} w={9} p={prog(f, fw(79) + i * 2, 5)} />
           ))}
       </svg>
     );
   }
-  // 10. And Sam cooks. Calls grandma. Reads. Plays.
-  if (!S(80)) {
-    return (
-      <svg width={W} height={H}>
-        <Grid f={f} states={["yes", "yes", "yes", "yes"]} marks={[fw(75), fw(76), fw(78), fw(79)]} />
-      </svg>
-    );
-  }
-  // 11. Same 30 minutes.
+  // 11. Same 30 minutes. Very different Sam.
   return (
     <svg width={W} height={H}>
       <g transform="translate(880,640)">
@@ -386,26 +395,60 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
       <Ground f={f} />
       <Figure x={540} y={1120} s={1.22} q={YAY(f)} f={f} mood="big" />
       <Timer x={330} y={600} text="30:00" f={f} p={prog(f, fw(80), 8)} />
+      {S(83) &&
+        [[300, 820], [790, 760], [330, 1080], [770, 1040]].map(([x, y], i) => {
+          const p = backOut(prog(f, fw(83) + i * 3, 6));
+          const tw = 1 + 0.15 * Math.sin(f / 4 + i);
+          return (
+            <g key={i} transform={`translate(${x},${y}) scale(${p * tw}) rotate(${f * 2})`}>
+              <Ink d={wobLine([[0, -36], [9, -9], [36, 0], [9, 9], [0, 36], [-9, 9], [-36, 0], [-9, -9]], boil(f) + 1700 + i, 2, true)} w={6} fill={YELLOW} />
+            </g>
+          );
+        })}
     </svg>
+  );
+};
+
+/** A doodled knife (local coords, ~120 wide at s = 1). */
+const Knife: React.FC<{ f: number; s?: number }> = ({ f, s = 1 }) => (
+  <g transform={`scale(${s}) rotate(-35)`}>
+    <Ink d={wobLine([[-20, -14], [110, -14], [70, 16], [-20, 16]], boil(f) + 1200, 2, true)} w={7} fill="#D9D6CF" />
+    <Ink d={wobLine([[-100, -12], [-20, -12], [-20, 12], [-100, 12]], boil(f) + 1201, 2, true)} w={7} fill="#8A5A2B" />
+    {[10, 40, 72].map((x, i) => <circle key={i} cx={x} cy={0} r={6} fill="#C0763A" opacity={0.8} />)}
+  </g>
+);
+
+/** A doodled cat face. */
+const Cat: React.FC<{ f: number }> = ({ f }) => {
+  const b = boil(f) + 1250;
+  return (
+    <g>
+      <Ink d={wobLine([[-36, -12], [-30, -46], [-10, -26], [10, -26], [30, -46], [36, -12], [34, 22], [0, 36], [-34, 22]], b, 2, true)} w={6} fill={PAPER} />
+      <circle cx={-13} cy={-2} r={5} fill={INK} />
+      <circle cx={13} cy={-2} r={5} fill={INK} />
+      <Ink d={wobLine([[-6, 12], [0, 17], [6, 12]], b + 1, 1)} w={4} />
+      <Ink d={wobLine([[-50, 8], [-24, 10]], b + 2, 1)} w={3} />
+      <Ink d={wobLine([[50, 8], [24, 10]], b + 3, 1)} w={3} />
+    </g>
   );
 };
 
 // ---------------------------------------------------------------- end card
 const EndCard: React.FC<{ f: number }> = ({ f }) => {
-  const at = fw(83);
+  const at = fw(86);
   if (f < at) return null;
   return (
     <AbsoluteFill style={{ background: YELLOW }}>
       <div style={{ position: "absolute", left: 80, top: 360 }}>
         <Kinetic f={f} at={at} text="Do your" size={150} />
         <div style={{ marginLeft: -16, marginTop: 8 }}>
-          <Kinetic f={f} at={fw(85)} text="30." size={540} slam />
+          <Kinetic f={f} at={fw(88)} text="30." size={540} slam />
         </div>
       </div>
       <div style={{ position: "absolute", left: 80, top: 1130 }}>
-        <Kinetic f={f} at={fw(85) + 12} text="Scan a key." size={124} />
+        <Kinetic f={f} at={fw(88) + 12} text="Scan a key." size={124} />
         <div style={{ height: 22 }} />
-        <Typed f={f} at={fw(85) + 24} text="Live now, post later." />
+        <Typed f={f} at={fw(88) + 24} text="Live now, post later." />
       </div>
       <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0 }}>
         <Figure x={890} y={1720} s={0.6} q={WAVE(f)} f={f} mood="big" />
@@ -426,7 +469,7 @@ const Typed: React.FC<{ f: number; at: number; text: string }> = ({ f, at, text 
 };
 
 const Tag: React.FC<{ f: number }> = ({ f }) =>
-  f < fw(26) ? (
+  f < fw(25) ? (
     <div style={{ position: "absolute", top: 205, width: W, textAlign: "center", fontFamily: "Space Mono", fontWeight: 700, fontSize: 40, color: INK, opacity: 0.75 }}>
       what can you do in 30 min?
     </div>

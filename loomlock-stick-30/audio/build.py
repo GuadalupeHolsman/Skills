@@ -18,8 +18,8 @@ vo, _ = librosa.load(os.path.join(here, "vo.mp3"), sr=SR, mono=True)
 
 LEAD = 0.2
 # pauses added after these words (index -> seconds): the story needs air
-GAPS = {6: 0.35, 15: 0.1, 17: 0.1, 20: 0.1, 25: 0.4, 31: 0.25, 33: 0.1, 35: 0.1, 37: 0.7, 43: 0.35,
-        45: 0.1, 47: 0.1, 49: 0.1, 51: 0.45, 53: 0.15, 56: 0.6, 64: 0.25, 67: 0.25, 72: 0.4, 79: 0.4, 82: 0.3}
+GAPS = {8: 0.15, 24: 0.25, 29: 0.1, 32: 0.1, 39: 0.15, 42: 0.5, 45: 0.15, 51: 0.25, 55: 0.4, 60: 0.45, 68: 0.25,
+        72: 0.1, 74: 0.05, 76: 0.15, 79: 0.4, 82: 0.25, 85: 0.35}
 cuts, shift, out_w = [], LEAD, []
 pieces, prev = [np.zeros(int(LEAD * SR))], 0
 for i, w in enumerate(words):
@@ -66,41 +66,47 @@ def groove(t0, t1, bright=1.0, drums_on=True):
 
 
 # A: intro + what Sam could do (playful)
-groove(0.0, t(26))
-for i in (12, 16, 18, 23):  # a pop as each idea appears
+groove(0.0, t(25))
+for i in (11, 14, 16, 20):  # a pop as each idea appears
     sfx.add(pluck(["C6"], 0.15, 2500), 0, 0.18, at=t(i))
-# B: the scroll (no drums, wobbly, dark), swipes + a clock that runs
-s0, s1 = t(26), t(38)
+# B: the scroll (no drums, thin), swipes + a clock that runs
+s0, s1 = t(25), t(43)
 groove(s0, s1, bright=0.6, drums_on=False)
-for i in (32, 34, 36):
+for i in (27, 30, 33, 40):
     sfx.add(filt(whoosh(0.25, 1200, 6000, peak=0.4), "highpass", 1000), 0, 0.22, at=t(i))
 n = 0
-tt = t(32)
+tt = t(27)
 while tt < s1 - 0.1:  # ticking that speeds up
     sfx.add(np.sin(2 * np.pi * 2400 * tvec(int(0.02 * SR))) * np.exp(-tvec(int(0.02 * SR)) / 0.004), 0, 0.12, at=tt)
-    tt += max(0.06, 0.32 - n * 0.02)
+    tt += max(0.06, 0.32 - n * 0.015)
     n += 1
-# tape stop into "Thirty minutes later" -> silence while Sam looks up
+# tape stop into "Thirty minutes later" -> silence until the next day
 mx = music.x
 a, b = int((s1 - 0.45) * SR), int(s1 * SR)
 seg = mx[:, a:b].copy()
 idx = np.cumsum(np.linspace(1, 0.05, b - a))
 idx = np.clip(idx.astype(int), 0, b - a - 1)
 mx[:, a:b] = seg[:, idx] * np.linspace(1, 0, b - a)
-mx[:, b:int(t(57) * SR)] = 0
-drums.x[:, int((s1 - 0.45) * SR):int(t(57) * SR)] = 0
-sfx.x[:, int(s1 * SR):int(t(44) * SR)] *= 0
-for i in (44, 46, 48, 50):  # "No ..." each gets a small low note, going down
-    sfx.add(keys([["E3"], ["D3"], ["C3"], ["B2"]][(i - 44) // 2], 0.9), 0, 0.28, at=t(i))
-music.add(keys(["F3", "A3", "C4", "E4"], 2.5), 0, 0.22, at=t(54))  # "Yeah. Us too." a warm chord
+mx[:, b:int(t(61) * SR)] = 0
+drums.x[:, int((s1 - 0.45) * SR):int(t(61) * SR)] = 0
+sfx.x[:, int(s1 * SR):int(t(52) * SR)] *= 0
+for k, i in enumerate((52, 53, 54, 55)):  # "And nothing else happened": four low notes going down, one per cross
+    sfx.add(keys([["E3"], ["D3"], ["C3"], ["B2"]][k], 0.9), 0, 0.26, at=t(i))
+music.add(keys(["F3", "A3", "C4", "E4"], 2.5), 0, 0.22, at=t(58))  # "Yeah. Us too." a warm chord
 # C: the next day -> brighter, full groove to the end
-groove(t(57), END - 0.6, bright=1.15)
-music.add(keys(["C4", "E4", "G4", "B4", "D5"], 2.4), 0, 0.35, at=t(83))
+groove(t(61), END - 0.6, bright=1.15)
 ping = sum(a * np.sin(2 * np.pi * f * tvec(int(0.8 * SR))) * np.exp(-tvec(int(0.8 * SR)) / 0.22) for f, a in [(1318.5, 1), (2637, 0.4)])
-sfx.add(reverb(np.stack([ping, ping]), 0.35), 0, 0.25, at=t(64))  # the key scans
-sfx.add(filt(whoosh(0.5, 4000, 400, peak=0.3), "lowpass", 5000), 0, 0.18, at=t(66))  # apps pause
-for i in (75, 77, 78, 79):
+sfx.add(reverb(np.stack([ping, ping]), 0.35), 0, 0.22, at=t(66) + 0.1)  # the key scans
+for i in (69, 70, 73, 75):
     sfx.add(pluck(["G5"], 0.15, 2500), 0, 0.16, at=t(i))
+# "Badly." an out-of-tune strum; "But loudly." the same chord, big
+def strum(notes, detune, gain, at):
+    for j, nm in enumerate(notes):
+        sfx.add(ks_pluck(hz(nm) * (1 + detune * ((-1) ** j) * (j + 1)), 1.4, 0.55, 0.0), 0, gain, pan=0.15 * (j - 2), at=at + j * 0.018)
+strum(["E3", "B3", "E4", "G#4", "B4"], 0.018, 0.2, t(77) + 0.05)
+strum(["E3", "B3", "E4", "G#4", "B4"], 0.011, 0.38, t(79) + 0.05)
+strum(["E3", "B3", "E4", "G#4", "B4"], 0.011, 0.3, t(79) + 0.38)
+music.add(keys(["C4", "E4", "G4", "B4", "D5"], 2.4), 0, 0.35, at=t(86))
 
 n = int(TOTAL * SR)
 bed = reverb(music.x[:, :n], 0.25) + drums.x[:, :n]

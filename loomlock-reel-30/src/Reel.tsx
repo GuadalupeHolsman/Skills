@@ -33,7 +33,7 @@ const RISE = 6; // frames a line takes to rise out of its mask
 // ---------------------------------------------------------------- type
 // Big lines are written as "plain *yellow* text\nsecond line": *...* is the accent, \n a line break.
 // Every line sits in a mask with room around the glyphs (accents, descenders, shadow), so nothing is cut.
-type Mode = "rise" | "slam" | "pop";
+type Mode = "rise" | "slam" | "pop" | "drop" | "scatter" | "wipe";
 const backOut = Easing.bezier(0.34, 1.56, 0.64, 1);
 const MASK: React.CSSProperties = { overflow: "hidden", padding: "0.25em 0.3em 0.32em", margin: "-0.25em -0.3em -0.32em" };
 
@@ -56,7 +56,19 @@ const Kinetic: React.FC<{
   return (
     <div style={style}>
       {parse(text).map((segs, li) => (
-        <div key={li} style={{ ...(mode === "rise" ? MASK : {}), whiteSpace: "nowrap" }}>
+        <div
+          key={li}
+          style={{
+            ...(mode === "rise" || mode === "drop" ? MASK : {}),
+            whiteSpace: "nowrap",
+            ...(mode === "wipe"
+              ? (() => {
+                  const w = at === null ? 1 : out(interpolate(f - at - li * 4, [0, 9], [0, 1], clamp));
+                  return { clipPath: `inset(-0.3em ${(1 - w) * 100}% -0.35em -0.3em)`, transform: `translateX(${(1 - w) * -40}px)` };
+                })()
+              : {}),
+          }}
+        >
           {segs.map((seg, si) =>
             seg.t.split("").map((ch, ci) => {
               const idx = k++;
@@ -67,6 +79,12 @@ const Kinetic: React.FC<{
               let vis = t >= 0;
               if (mode === "rise") tr = `translateY(${(1 - e) * 115}%) rotate(${(1 - p) * 12}deg)`;
               if (mode === "slam") tr = `translateY(${(1 - e) * -18}%) scale(${1 + (1 - e) * 0.45})`;
+              if (mode === "drop") tr = `translateY(${(1 - e) * -115}%) rotate(${(1 - p) * -10}deg)`;
+              if (mode === "scatter") {
+                const rx = Math.sin(idx * 91.7 + 3) * 260, ry = Math.sin(idx * 47.3 + 1) * 320, rr = Math.sin(idx * 13.1) * 70;
+                tr = `translate(${(1 - e) * rx}px, ${(1 - e) * ry}px) rotate(${(1 - e) * rr}deg)`;
+              }
+              if (mode === "wipe") vis = true;
               if (mode === "pop") tr = `scale(${1 + (1 - e) * 0.6}) translateY(${(1 - e) * 20}%)`;
               if (wave !== null && seg.accent && f >= wave) {
                 const w = interpolate(f - wave - idx * 1.2, [0, 9], [0, 1], clamp);
@@ -174,31 +192,160 @@ const Shots: React.FC = () => (
   </>
 );
 
+const mono = (size = 52, color = C.yellow): React.CSSProperties => ({ ...smallStyle(color), fontSize: size });
+
+/** "40" drawn as an outline that fills up with yellow from the bottom. */
+const OutlineNum: React.FC<{ f: number; at: number; text: string; size: number }> = ({ f, at, text, size }) => {
+  const draw = backOut(interpolate(f - at, [0, 6], [0, 1], clamp));
+  const fill = out(interpolate(f - at, [5, 16], [0, 1], clamp));
+  const st: React.CSSProperties = { ...bigStyle(size), lineHeight: 0.9, letterSpacing: -size * 0.04 };
+  return (
+    <div style={{ position: "relative", transform: `scale(${0.8 + 0.2 * draw})`, transformOrigin: "100% 100%", opacity: draw > 0 ? 1 : 0 }}>
+      <div style={{ ...st, color: "transparent", WebkitTextStroke: "7px white" }}>{text}</div>
+      <div style={{ ...st, position: "absolute", inset: 0, color: C.yellow, clipPath: `inset(${(1 - fill) * 100}% 0 0 0)` }}>{text}</div>
+    </div>
+  );
+};
+
+/** Ink text on yellow bars that wipe in first, line by line. */
+const Boxed: React.FC<{ f: number; at: number; lines: string[]; size: number }> = ({ f, at, lines, size }) => (
+  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+    {lines.map((l, i) => {
+      const bar = out(interpolate(f - at - i * 4, [0, 7], [0, 1], clamp));
+      return (
+        <div key={i} style={{ position: "relative", padding: "0.06em 0.28em 0.12em" }}>
+          <div style={{ position: "absolute", inset: 0, background: C.yellow, transform: `scaleX(${bar}) rotate(${i % 2 ? 1.5 : -1.5}deg)`, transformOrigin: i % 2 ? "right" : "left" }} />
+          <Kinetic f={f} at={at + 4 + i * 4} text={l} style={{ ...bigStyle(size, C.ink), position: "relative" }} stagger={0.6} dur={6} />
+        </div>
+      );
+    })}
+  </div>
+);
+
+/** The footage is only seen through the letters; then the camera flies through them. */
+const Knockout: React.FC<{ f: number; at: number; end: number; text: string }> = ({ f, at, end, text }) => {
+  const pop = backOut(interpolate(f - at, [0, 5], [0, 1], clamp));
+  const fly = interpolate(f, [end - 13, end - 2], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const sc = (0.6 + 0.4 * pop) * Math.pow(26, fly);
+  return (
+    <AbsoluteFill style={{ background: "black", mixBlendMode: "multiply", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ ...bigStyle(560), color: "white", letterSpacing: -30, lineHeight: 1, transform: `scale(${sc})`, transformOrigin: "47% 52%" }}>{text}</div>
+    </AbsoluteFill>
+  );
+};
+
+type Look = (f: number, s: (typeof SHOTS)[number]) => React.ReactNode;
+const pos = (st: React.CSSProperties, kids: React.ReactNode) => <div style={{ position: "absolute", textShadow: shadow, ...st }}>{kids}</div>;
+
+// One look per shot: the words move around the frame and change size and entrance with the picture.
+const LOOKS: Record<string, Look> = {
+  pasta2: (f, s) =>
+    pos({ left: 80, top: 300 }, <>
+      <Typed f={f} at={s.f0} text="30 min =" style={mono()} />
+      <Kinetic f={f} at={s.f0 + 2} text={"cook\n*dinner*"} style={bigStyle(190)} stagger={0.6} dur={7} />
+    </>),
+  call2: (f, s) =>
+    pos({ left: 0, width: W, top: 980, display: "flex", flexDirection: "column", alignItems: "center", textShadow: "none" }, <>
+      <Typed f={f} at={null} text="30 min =" style={{ ...mono(), textShadow: shadow, marginBottom: 18 }} />
+      <Boxed f={f} at={s.f0} lines={["call", "grandma"]} size={150} />
+    </>),
+  book2: (f, s) =>
+    pos({ right: 110, top: 420, display: "flex", flexDirection: "column", alignItems: "flex-end" }, <>
+      <Typed f={f} at={null} text="30 min =" style={mono()} />
+      <OutlineNum f={f} at={s.f0} text="40" size={520} />
+      <Kinetic f={f} at={s.f0 + 6} text="pages" style={bigStyle(130)} mode="drop" stagger={0.7} dur={7} />
+    </>),
+  run1: (f, s) => (
+    <>
+      {pos({ left: 0, width: W, top: 640, textAlign: "center" }, <Kinetic f={f} at={s.f0} text="*5K*" style={{ ...bigStyle(520), lineHeight: 0.9 }} mode="slam" stagger={1.5} dur={5} />)}
+      {pos({ left: 0, width: W, top: 560, textAlign: "center" }, <Typed f={f} at={null} text="30 min = a" style={mono(56, "white")} />)}
+    </>
+  ),
+  sunset1: (f, s) => {
+    const tr = interpolate(f, [s.f0, s.f1], [-0.04, 0.1]);
+    return (
+      <>
+        {pos({ right: 120, top: 300 }, <Typed f={f} at={null} text="30 min =" style={mono()} />)}
+        {pos(
+          { left: 150, top: 1500, transform: "rotate(-90deg)", transformOrigin: "0 0" },
+          <Kinetic f={f} at={s.f0} text="doing *nothing*" style={{ ...bigStyle(150), letterSpacing: `${tr}em` }} mode="wipe" />
+        )}
+      </>
+    );
+  },
+  dog2: (f, s) =>
+    pos({ right: 120, bottom: 560, textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end" }, <>
+      <Typed f={f} at={null} text="30 min =" style={mono()} />
+      <Kinetic f={f} at={s.f0} text={"walk\nthe *dog*"} style={bigStyle(170)} mode="scatter" stagger={0.5} dur={9} />
+    </>),
+  cards1: (f, s) =>
+    pos({ left: 0, width: W, top: 720, display: "flex", flexDirection: "column", alignItems: "center" }, <>
+      <Typed f={f} at={null} text="30 min =" style={mono()} />
+      <Kinetic f={f} at={s.f0} text="a round of" style={bigStyle(110)} mode="wipe" />
+      <Kinetic f={f} at={s.f0 + 5} text="*cards*" style={bigStyle(300)} mode="slam" stagger={1} dur={5} />
+    </>),
+};
+
+// The burst: one word per half beat, each in a new place, size and entrance.
+const BURST: { st: React.CSSProperties; size: number; mode: Mode; accent?: boolean }[] = [
+  { st: { left: 80, top: 330 }, size: 230, mode: "pop" },
+  { st: { right: 120, top: 760, textAlign: "right" }, size: 180, mode: "drop", accent: true },
+  { st: { left: 0, width: W, top: 820, textAlign: "center" }, size: 330, mode: "slam" },
+  { st: { left: 80, bottom: 560 }, size: 200, mode: "pop", accent: true },
+  { st: { right: 120, top: 360, textAlign: "right" }, size: 260, mode: "drop" },
+  { st: { left: 80, top: 860 }, size: 300, mode: "slam", accent: true },
+  { st: { left: 0, width: W, top: 640, textAlign: "center" }, size: 380, mode: "pop" },
+  { st: { right: 120, bottom: 600, textAlign: "right" }, size: 250, mode: "slam", accent: true },
+];
+
+/** The hook. Frame 0 already reads the whole question: a giant "30" you see the dancing couple through,
+ *  punching on the beat; on beat 2 the camera flies through the 0 into the clip and the question lands small. */
+const Hook: React.FC<{ f: number }> = ({ f }) => {
+  const flyA = fr(2) + 2, flyB = fr(2) + 14;
+  const fly = interpolate(f, [flyA, flyB], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const kick = (b: number) => (f >= fr(b) ? 0.07 * Math.exp(-(f - fr(b)) / 3) : 0);
+  const punch = 1 + 0.1 * Math.exp(-f / 4) + kick(1) + kick(2);
+  const sc = punch * Math.pow(2.6, fly);
+  const fade = 1 - interpolate(f, [flyA, flyA + 6], [0, 1], clamp);
+  const after = f >= flyB;
+  return (
+    <>
+      {!after && (
+        <AbsoluteFill style={{ background: `rgba(0,0,0,${1 - fly})`, mixBlendMode: "multiply" }}>
+          <div style={{ position: "absolute", left: 0, width: W, top: 560, textAlign: "center", transform: `scale(${sc})`, transformOrigin: "50% 50%" }}>
+            <span style={{ ...bigStyle(740), color: "white", letterSpacing: -10, lineHeight: 1 }}>30</span>
+          </div>
+        </AbsoluteFill>
+      )}
+      {!after && (
+        <div style={{ position: "absolute", left: 0, width: W, opacity: fade, transform: `scale(${1 + fly * 0.6})` }}>
+          <div style={{ position: "absolute", top: 400, width: W, textAlign: "center", ...mono(64, "white") }}>what can you do in</div>
+          <div style={{ position: "absolute", top: 1330, width: W, textAlign: "center", ...bigStyle(210, C.yellow) }}>minutes?</div>
+        </div>
+      )}
+      {after && (
+        <div style={{ position: "absolute", left: 80, bottom: 500, textShadow: shadow }}>
+          <Typed f={f} at={null} text="what can you do in" style={mono(52)} />
+          <Kinetic f={f} at={flyB} text={"*30 minutes?*"} style={bigStyle(150)} mode="slam" stagger={0.5} dur={4} />
+        </div>
+      )}
+    </>
+  );
+};
+
 const Words: React.FC = () => {
   const f = useCurrentFrame();
   if (f >= fr(T.twist)) return null;
-  // hook: the whole question is on screen from the very first frame
-  if (f < fr(T.montage)) {
-    return (
-      <div style={{ position: "absolute", left: 80, bottom: 500, textShadow: shadow }}>
-        <Kinetic f={f} at={null} text={"What can\nyou do in\n*30 minutes?*"} style={bigStyle(125)} wave={fr(2)} />
-      </div>
-    );
-  }
+  if (f < fr(T.montage)) return <Hook f={f} />;
   const i = SHOTS.findIndex((s) => f >= s.f0 && f < s.f1);
   const s = SHOTS[i];
-  const burst = s.from >= T.burst;
-  // "30 min =" rises once, then holds; the big line rises on every montage cut and hard-swaps in the burst
+  if (s.from < T.burst) return <>{LOOKS[s.clip](f, s)}</>;
+  const b = BURST[(i - SHOTS.findIndex((x) => x.from >= T.burst)) % BURST.length];
   return (
-    <Label
-      f={f}
-      small={s.small}
-      big={s.big}
-      smallAt={fr(T.montage)}
-      bigAt={s.f0}
-      size={burst ? 170 : 132}
-      mode={burst ? "pop" : "rise"}
-    />
+    <>
+      {pos({ left: 80, top: 220 }, <Typed f={f} at={null} text="30 min =" style={mono(46)} />)}
+      {pos(b.st, <Kinetic f={f} at={s.f0} text={b.accent ? `*${s.big}*` : s.big} style={bigStyle(b.size)} mode={b.mode} stagger={0.35} dur={4} />)}
+    </>
   );
 };
 
@@ -235,7 +382,12 @@ const Twist: React.FC = () => {
       {f < fr(T.twist2) ? (
         <Label f={f} small="or" big={"30 min\nof this."} smallAt={fr(T.twist)} bigAt={fr(T.twist)} />
       ) : (
-        <Label f={f} small="felt like" big={"*30 seconds*,\nright?"} smallAt={fr(T.twist2)} bigAt={fr(T.twist2)} />
+        <div style={{ position: "absolute", left: 0, width: W, top: 760, display: "flex", flexDirection: "column", alignItems: "center", textShadow: shadow }}>
+          <Typed f={f} at={fr(T.twist2)} text="felt like" style={mono(58)} />
+          <Kinetic f={f} at={fr(T.twist2) + 3} text="*30*" style={{ ...bigStyle(420), lineHeight: 0.9 }} mode="slam" stagger={1.2} dur={5} />
+          <Kinetic f={f} at={fr(T.twist2) + 8} text="seconds," style={bigStyle(150)} mode="wipe" />
+          <Kinetic f={f} at={fr(T.twist2) + 16} text="right?" style={bigStyle(110)} stagger={0.7} />
+        </div>
       )}
     </AbsoluteFill>
   );
@@ -261,7 +413,10 @@ const Live: React.FC = () => {
     <AbsoluteFill>
       <Clip name="hug1" startFrom={20} />
       <Shade k={0.6} />
-      <Label f={f} small="apps pause," big="life doesn't." smallAt={fr(T.live)} bigAt={fr(T.live) + 5} />
+      <div style={{ position: "absolute", right: 120, top: 300, display: "flex", flexDirection: "column", alignItems: "flex-end", textShadow: shadow }}>
+        <Typed f={f} at={fr(T.live)} text="apps pause," style={mono(58, "white")} />
+        <Kinetic f={f} at={fr(T.live) + 6} text={"life\n*doesn't.*"} style={{ ...bigStyle(200), textAlign: "right" }} mode="wipe" />
+      </div>
     </AbsoluteFill>
   );
 };

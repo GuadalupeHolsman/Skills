@@ -10,9 +10,9 @@ export const fe = (i: number) => Math.round(WORDS[i].e * FPS);
 
 // Caption chunks: [first word, last word]
 export const CHUNKS: [number, number][] = [
-  [0, 2], [3, 6], [7, 11], [12, 15], [16, 17], [18, 20], [21, 25], [26, 31], [32, 33], [34, 35], [36, 37],
-  [38, 40], [41, 43], [44, 45], [46, 47], [48, 49], [50, 51], [52, 53], [54, 56], [57, 60], [61, 64],
-  [65, 67], [68, 72], [73, 75], [76, 77], [78, 79], [80, 82],
+  [0, 2], [3, 8], [9, 10], [11, 13], [14, 15], [16, 19], [20, 24], [25, 29], [30, 32], [33, 39], [40, 42],
+  [43, 45], [46, 51], [52, 55], [56, 57], [58, 58], [59, 60], [61, 64], [65, 68], [69, 69], [70, 72],
+  [73, 74], [75, 76], [77, 77], [78, 79], [80, 82], [83, 85],
 ];
 // Numbers read as digits on screen
-export const SHOW: Record<string, string> = { thirty: "30", forty: "40", three: "3", Thirty: "30" };
+export const SHOW: Record<string, string> = { thirty: "30", Thirty: "30", three: "3", Three: "3", Ten: "10" };
