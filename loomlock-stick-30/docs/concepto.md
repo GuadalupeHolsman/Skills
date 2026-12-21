@@ -1,53 +1,46 @@
-# loomlock · "Do your 30" — animación de palitos con narrador
+# loomlock · "Do your 30" — animación de palitos con narrador (v3)
 
-Formato: 9:16, 1080x1920, 30 fps, 40,6 s. Archivo: `out/loomlock_stick-30_9x16.mp4`.
-Estilo de los videos "what can you do in 30 minutes?" que circulan en TikTok e Instagram:
-un muñequito de palitos dibujado a marcador (las líneas "hierven", se redibujan cada 4 cuadros)
-y un narrador que cuenta una historia. Subtítulos palabra por palabra con la palabra actual
-resaltada en amarillo (se entiende sin sonido).
+Formato: 9:16, 1080x1920, 30 fps, 46,8 s. Archivo: `out/loomlock_stick-30_9x16.mp4`.
+Muñequito de palitos dibujado a marcador, narrador que cuenta una historia con humor, subtítulos
+palabra por palabra con la palabra actual en amarillo. Sin pantallas de la app y sin explicar el producto:
+la llave aparece una sola vez, sin narración, y la historia hace el resto.
 
 ## Guion (narrador, en inglés)
 
-> This is Sam. Sam has thirty minutes. In thirty minutes, Sam could cook a real dinner. Call grandma.
-> Read forty pages. Or finally learn three chords. But first, Sam checks one thing. One video.
-> Then another. And another. Thirty minutes later, Sam looks up. No dinner. No grandma. No pages.
-> No chords. Sound familiar? Yeah. Us too. So the next day, Sam scans a key. The apps pause.
-> Calls and messages still work. And Sam cooks. Calls grandma. Reads. Plays. Same thirty minutes.
-> Do your thirty.
+> This is Sam. Sam has thirty minutes before dinner. The plan: cook something real. Call grandma.
+> Read a few pages. Maybe finally learn three chords. But first, one quick video. Then one more.
+> Then a guy fixing a rusty knife. Then a cat. Thirty minutes later, Sam knows a lot about knives.
+> And nothing else happened. Sound familiar? Yeah. Us too. So the next day, Sam tries something different.
+> Pasta. Grandma, on speaker. Ten pages. Three chords. Badly. But loudly. Same thirty minutes.
+> Very different Sam. Do your thirty.
 
 ## Escenas
 
 | # | Palabras | Qué se ve |
 |---|---|---|
-| 1 | This is Sam… | Sam saluda; aparece el reloj 30:00 |
-| 2 | In 30 minutes… chords | Cuatro cuadros con "?" que se llenan: cocinar, llamar a la abuela, leer, guitarra |
-| 3 | But first… | Sam saca el celular |
-| 4 | One video… another | Sam en el sillón, scrolleando; el reloj corre 00:00→30:00; ventana de día |
-| 5 | 30 minutes later | Ventana de noche, reloj en rojo, Sam levanta la vista |
-| 6 | No dinner… No chords | Los cuatro cuadros en gris, tachados uno por uno |
-| 7 | Sound familiar? Yeah. Us too. | Sam se encoge de hombros; aparecen dos amigos igual (humor, sin juzgar) |
-| 8 | So the next day… scans a key | Sale el sol; la llave de la experiencia (Locky) llega al celular y se escanea |
-| 9 | The apps pause. Calls and messages still work. | Celular dibujado: las apps se ponen grises y aparece una pausa; llamadas y mensajes siguen en color |
-| 10 | And Sam cooks… Plays | Los cuatro cuadros en amarillo, cada uno con su check |
-| 11 | Same 30 minutes | Sam con los brazos arriba, reloj 30:00 |
-| 12 | Do your 30 | Placa amarilla: "Do your 30." / "Scan a key." / "Live now, post later." |
-
-El celular dibujado de la escena 9 es una ilustración genérica, no una pantalla de la app de loomlock.
-El celular siempre queda con Sam.
+| 1 | This is Sam… before dinner | Sam saluda; aparece el reloj 30:00 |
+| 2 | The plan… three chords | Cuatro cuadros con "?" que se llenan: cocinar, abuela, leer, guitarra |
+| 3 | But first, one quick video | Sam saca el celular |
+| 4 | Then one more / a rusty knife / a cat | Montaje de poses en el sillón, un corte por frase: sentado, acostado de costado, cabeza abajo con las piernas arriba. Tarjetas de videos (play, cuchillo, gato) y el reloj que corre |
+| 5 | Thirty minutes later | De noche, Sam derretido en el piso, reloj en rojo |
+| 6 | Sam knows a lot about knives | Sentado en el piso, globo de pensamiento con un cuchillo |
+| 7 | And nothing else happened | Los cuatro cuadros tachados |
+| 8 | Sound familiar? Yeah. Us too. | Sam se encoge de hombros; aparecen dos amigos igual |
+| 9 | So the next day… something different | Sale el sol; la llave de Locky toca el celular (sin narración sobre el producto) |
+| 10 | Pasta… Three chords | Los cuatro cuadros en amarillo con check |
+| 11 | Badly. But loudly. | Sam toca la guitarra: notas torcidas, después notas enormes |
+| 12 | Same thirty minutes. Very different Sam. | Brazos arriba, reloj, estrellitas |
+| 13 | Do your thirty | Placa: "Do your 30." / "Scan a key." / "Live now, post later." |
 
 ## Audio
 
-- Voz: ElevenLabs, voz "Amir – Calm, Natural Storyteller", modelo eleven_multilingual_v2 (491 caracteres).
-  Se agregan pausas entre frases (`audio/build.py`, `GAPS`).
-- Música y efectos: sintetizados en código (lofi a 92 BPM): parte A juguetona, el scroll sin batería,
-  un "tape stop" en "Thirty minutes later", notas que bajan en cada "No", y el groove vuelve más brillante
-  con la llave. La música baja sola cuando habla el narrador.
-- Master: -14,5 LUFS / -1,0 dBTP.
+- Voz: ElevenLabs, voz "Chris – Charming, Down-to-Earth" (americana), eleven_multilingual_v2. `audio/tts.py`.
+- Música: ElevenLabs music (pizzicato, marimba, ukelele, ~96 BPM), `audio/bed.mp3`, cortada a la historia en `audio/build.py`:
+  juguetona en el plan, la misma música lenta y apagada mientras scrollea, se frena en "Thirty minutes later",
+  silencio hasta el día siguiente y vuelve desde el principio.
+- Efectos sintetizados (pops, swipes, reloj, notas que bajan, guitarra desafinada y después fuerte).
+- Master: -14,7 LUFS / -0,9 dBTP.
 
-## Cómo rehacerlo
+## Versiones anteriores
 
-```
-MOTION_REEL_SKILL=<skill motion-reel> uv run -q audio/build.py   # mix.wav + words.json
-node sheet.mjs 15,108,389,588,816,1126 out/s1                    # hoja de contactos
-npx remotion render src/index.ts Stick out/raw.mp4 ...           # render
-```
+- v1: voz "Amir", final con un celular dibujado y "The apps pause. Calls and messages still work.". Descartada: la voz no gustó y se sentía publicidad. Audio en `audio/v1/`.

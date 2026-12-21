@@ -232,26 +232,55 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
       </svg>
     );
   }
-  // 4-5. Then one more. Then a guy fixing a rusty knife. Then a cat.  /  30 minutes later, Sam knows a lot about knives.
+  // 4-5. The scroll as a pose montage: every "Then..." cuts to Sam sunk deeper into the couch.
+  //      one more = sitting / rusty knife = lying across it / a cat = upside down / 30 min later = on the floor
+  //      / "Sam knows a lot about knives" = sitting up on the floor, a knife in a thought bubble.
   if (!S(52)) {
     const later = S(43);
-    const up = S(46);
-    const nod = later ? (up ? interpolate(f, [fw(46), fw(46) + 6], [30, 0], clamp) : 30) : S(40) ? 30 : S(33) ? 18 : 6;
-    const q = SIT({ nod, head: up ? 0 : 4 });
-    const j = rig(q);
+    const stage = S(46) ? 4 : S(43) ? 3 : S(40) ? 2 : S(33) ? 1 : 0;
+    const cutAt = [fw(30), fw(33), fw(40), fw(43), fw(46)][stage];
+    const punch = 1 + 0.05 * Math.exp(-(f - cutAt) / 3);
     const run = interpolate(f, [fw(30), fw(43) - 4], [0, 30], { ...clamp, easing: Easing.in(Easing.quad) });
     const bub = backOut(prog(f, fw(49), 7));
+    const ph = (x: number, y: number, rot = 0, lit = true) => <Phone x={x} y={y} f={f} rot={rot} lit={lit} />;
+    let fig: React.ReactNode;
+    if (stage === 0) {
+      const q = SIT({ nod: 8, head: 4 });
+      const j = rig(q);
+      fig = <Figure x={540} y={1110} q={q} f={f} mood="flat" look={[0, 0.9]} glow front={ph(0, j.lHand[1] - 10)} />;
+    } else if (stage === 1) {
+      // lying across the couch, head on the left armrest, legs over the right one
+      const q = pose({ torso: 90, head: 0, nod: 0, lua: 200, lfa: 200, rua: 215, rfa: 185, lth: 118, lsh: 62, rth: 108, rsh: 72, thigh: 115 });
+      const j = rig(q);
+      fig = <Figure x={600} y={1060} q={q} f={f} mood="flat" look={[0.3, -0.8]} glow front={ph((j.lHand[0] + j.rHand[0]) / 2, (j.lHand[1] + j.rHand[1]) / 2, 90)} />;
+    } else if (stage === 2) {
+      // upside down: head on the seat, legs up over the backrest
+      const q = pose({ torso: 180, head: 0, nod: 0, lua: -40, lfa: -30, rua: 50, rfa: 100, lth: 200, lsh: 215, rth: 160, rsh: 145, thigh: 115 });
+      const j = rig(q);
+      fig = <Figure x={540} y={950} q={q} f={f} mood="smile" look={[0.6, 0]} glow front={ph(j.rHand[0], j.rHand[1], 200)} />;
+    } else if (stage === 3) {
+      // melted onto the floor, phone held over the face
+      const q = pose({ torso: 90, head: 0, nod: 0, lua: 175, lfa: 180, rua: 185, rfa: 180, lth: 85, lsh: 95, rth: 95, rsh: 85, thigh: 115 });
+      const j = rig(q);
+      fig = <Figure x={640} y={1360} q={q} f={f} mood="flat" look={[0, -0.9]} glow front={ph((j.lHand[0] + j.rHand[0]) / 2, (j.lHand[1] + j.rHand[1]) / 2, 90)} />;
+    } else {
+      // sitting up on the floor, looking at us
+      const q = pose({ lua: -30, lfa: -10, rua: 30, rfa: 10, lth: -70, lsh: -110, rth: 70, rsh: 110, thigh: 115 });
+      fig = <Figure x={540} y={1330} q={q} f={f} mood="flat" look={[0.6, -0.3]} />;
+    }
     return (
       <svg width={W} height={H}>
-        <Window f={f} night={later} />
-        <Couch f={f} />
-        <Figure x={540} y={1110} q={q} f={f} mood={up ? "flat" : "flat"} look={up ? [0.6, -0.5] : [0, 0.9]} glow={!up} front={<Phone x={0} y={j.lHand[1] - 10} f={f} lit={!up} />} />
+        <g transform={`translate(540,1100) scale(${punch}) translate(-540,-1100)`}>
+          <Window f={f} night={later} />
+          <Couch f={f} />
+          {fig}
+        </g>
         {!later &&
           [30, 33, 40].map((i, n) => {
             if (f < fw(i)) return null;
             const r = prog(f, fw(i), 18);
             return (
-              <g key={i} transform={`translate(${540 + (n - 1) * 170 + r * (n - 1) * 50},${850 - r * 170}) rotate(${(n - 1) * 12}) scale(${0.7 + backOut(prog(f, fw(i), 6)) * 0.3})`}>
+              <g key={i} transform={`translate(${540 + (n - 1) * 170 + r * (n - 1) * 50},${760 - r * 120}) rotate(${(n - 1) * 12}) scale(${0.7 + backOut(prog(f, fw(i), 6)) * 0.3})`}>
                 <Ink d={wobLine([[-55, -80], [55, -80], [55, 80], [-55, 80]], boil(f) + 700 + n, 2, true)} w={6} fill={[YELLOW, "#E86A5B", "#6CC3A0"][n]} />
                 {n === 0 && <path d="M-14,-22 L20,0 L-14,22 Z" fill={INK} />}
                 {n === 1 && <Knife f={f} s={0.55} />}
@@ -259,11 +288,11 @@ const Scene: React.FC<{ f: number }> = ({ f }) => {
               </g>
             );
           })}
-        <Timer x={790} y={640} text={fmt(later ? 30 : run)} f={f} hot={later} s={0.8} />
+        <Timer x={790} y={600} text={fmt(later ? 30 : run)} f={f} hot={later} s={0.8} />
         {bub > 0 && (
           <g transform={`translate(800,860) scale(${bub})`}>
-            <circle cx={-170} cy={120} r={12} fill={PAPER} stroke={INK} strokeWidth={6} />
-            <circle cx={-130} cy={80} r={20} fill={PAPER} stroke={INK} strokeWidth={6} />
+            <circle cx={-170} cy={160} r={12} fill={PAPER} stroke={INK} strokeWidth={6} />
+            <circle cx={-130} cy={110} r={20} fill={PAPER} stroke={INK} strokeWidth={6} />
             <Ink d={wobLoop(0, 0, 130, 95, boil(f) + 1300, 6)} w={7} fill="#FFFFFF" />
             <Knife f={f} s={0.8} />
           </g>

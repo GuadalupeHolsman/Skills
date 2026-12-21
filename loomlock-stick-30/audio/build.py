@@ -65,13 +65,27 @@ def groove(t0, t1, bright=1.0, drums_on=True):
             drums.add(hat(), b + 0.5, 0.07, pan=0.2)
 
 
-# A: intro + what Sam could do (playful)
-groove(0.0, t(25))
-for i in (11, 14, 16, 20):  # a pop as each idea appears
-    sfx.add(pluck(["C6"], 0.15, 2500), 0, 0.18, at=t(i))
-# B: the scroll (no drums, thin), swipes + a clock that runs
+# Music bed: ElevenLabs music (audio/bed.mp3, whimsical pizzicato/marimba, ~96 BPM, 30 s), cut to the story:
+# A = the plan (playful) / B = the scroll (same music, slowed and muffled) / silence / C = the next day (from the top)
+bed_src, _ = librosa.load(os.path.join(here, "bed.mp3"), sr=SR, mono=False)
+bed_src = bed_src / np.sqrt(np.mean(bed_src ** 2)) * 0.06  # about -24 dBFS RMS before the mix
+def place(seg, at, fin=0.02, fout=0.05, gain=1.0):
+    seg = seg.copy()
+    n_in, n_out = int(fin * SR), int(fout * SR)
+    if n_in: seg[:, :n_in] *= np.linspace(0, 1, n_in)
+    if n_out: seg[:, -n_out:] *= np.linspace(1, 0, n_out)
+    i0 = int(at * SR)
+    i1 = min(drums.x.shape[1], i0 + seg.shape[1])
+    drums.x[:, i0:i1] += seg[:, : i1 - i0] * gain
 s0, s1 = t(25), t(43)
-groove(s0, s1, bright=0.6, drums_on=False)
+place(bed_src[:, : int(s0 * SR)], 0.0, fout=0.08)
+slow = 0.84
+src = bed_src[:, int(s0 * SR): int((s0 + (s1 - s0) * slow + 0.2) * SR)]
+B = np.stack([np.interp(np.arange(0, src.shape[1], slow), np.arange(src.shape[1]), c) for c in src])
+B = np.stack([filt(c, "lowpass", 1400) for c in B])
+place(B, s0, fin=0.06, gain=1.1)
+for i in (11, 14, 16, 20):  # a pop as each idea appears
+    sfx.add(pluck(["C6"], 0.15, 2500), 0, 0.14, at=t(i))
 for i in (27, 30, 33, 40):
     sfx.add(filt(whoosh(0.25, 1200, 6000, peak=0.4), "highpass", 1000), 0, 0.22, at=t(i))
 n = 0
@@ -81,20 +95,19 @@ while tt < s1 - 0.1:  # ticking that speeds up
     tt += max(0.06, 0.32 - n * 0.015)
     n += 1
 # tape stop into "Thirty minutes later" -> silence until the next day
-mx = music.x
-a, b = int((s1 - 0.45) * SR), int(s1 * SR)
+mx = drums.x
+a, b = int((s1 - 0.5) * SR), int(s1 * SR)
 seg = mx[:, a:b].copy()
 idx = np.cumsum(np.linspace(1, 0.05, b - a))
 idx = np.clip(idx.astype(int), 0, b - a - 1)
 mx[:, a:b] = seg[:, idx] * np.linspace(1, 0, b - a)
 mx[:, b:int(t(61) * SR)] = 0
-drums.x[:, int((s1 - 0.45) * SR):int(t(61) * SR)] = 0
 sfx.x[:, int(s1 * SR):int(t(52) * SR)] *= 0
 for k, i in enumerate((52, 53, 54, 55)):  # "And nothing else happened": four low notes going down, one per cross
     sfx.add(keys([["E3"], ["D3"], ["C3"], ["B2"]][k], 0.9), 0, 0.26, at=t(i))
 music.add(keys(["F3", "A3", "C4", "E4"], 2.5), 0, 0.22, at=t(58))  # "Yeah. Us too." a warm chord
 # C: the next day -> brighter, full groove to the end
-groove(t(61), END - 0.6, bright=1.15)
+place(bed_src[:, : int((END - t(61)) * SR)], t(61), fin=0.01, fout=0.9, gain=1.1)
 ping = sum(a * np.sin(2 * np.pi * f * tvec(int(0.8 * SR))) * np.exp(-tvec(int(0.8 * SR)) / 0.22) for f, a in [(1318.5, 1), (2637, 0.4)])
 sfx.add(reverb(np.stack([ping, ping]), 0.35), 0, 0.22, at=t(66) + 0.1)  # the key scans
 for i in (69, 70, 73, 75):
@@ -103,10 +116,9 @@ for i in (69, 70, 73, 75):
 def strum(notes, detune, gain, at):
     for j, nm in enumerate(notes):
         sfx.add(ks_pluck(hz(nm) * (1 + detune * ((-1) ** j) * (j + 1)), 1.4, 0.55, 0.0), 0, gain, pan=0.15 * (j - 2), at=at + j * 0.018)
-strum(["E3", "B3", "E4", "G#4", "B4"], 0.018, 0.2, t(77) + 0.05)
-strum(["E3", "B3", "E4", "G#4", "B4"], 0.011, 0.38, t(79) + 0.05)
-strum(["E3", "B3", "E4", "G#4", "B4"], 0.011, 0.3, t(79) + 0.38)
-music.add(keys(["C4", "E4", "G4", "B4", "D5"], 2.4), 0, 0.35, at=t(86))
+strum(["C3", "G3", "C4", "E4", "G4"], 0.018, 0.2, t(77) + 0.05)
+strum(["C3", "G3", "C4", "E4", "G4"], 0.011, 0.38, t(79) + 0.05)
+strum(["C3", "G3", "C4", "E4", "G4"], 0.011, 0.3, t(79) + 0.38)
 
 n = int(TOTAL * SR)
 bed = reverb(music.x[:, :n], 0.25) + drums.x[:, :n]
