@@ -4,11 +4,11 @@ import base64, json, os, sys, urllib.request
 here = os.path.dirname(os.path.abspath(__file__))
 VOICE = "iP95p4xoKVk53GoZ742B"  # Chris
 LINES = {
-    "hook": "You have no idea what happens when you stare at this dot for thirty seconds.",
+    "hook": "You have no idea what happens when you stare at this dot.",
     "ready": "Ready?",
     "go": "Go.",
-    "eyes": "Eyes on the dot.",
-    "half": "Halfway there.",
+    "eyes": "Stare at this dot.",
+    "half": "Keep staring.",
     "still": "Still with me?",
     "almost": "Almost...",
     "three": "Three.",

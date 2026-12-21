@@ -11,7 +11,7 @@ import librosa, soundfile as sf, json
 
 PER = 0.4764
 D0 = 27.424             # the track's drop
-S0, S1 = 5.0, 35.0      # the stare: starts on "Go."
+S0, S1 = 4.3, 34.3      # the stare: starts on "Go."
 P = lambda k: S1 + k * PER
 TOTAL = P(22) + 1.4
 here = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +28,7 @@ music[:, st: st + seg.shape[1]] += seg[:, : n_tot - st]
 
 
 # ---- narration (Chris), one take per line
-VO = [("hook", 0.25), ("ready", 4.1), ("go", S0 - 0.02),
+VO = [("hook", 0.25), ("ready", 3.45), ("go", S0 - 0.02),
       ("eyes", S0 + 5), ("half", S0 + 15), ("still", S0 + 21), ("almost", S0 + 26),
       ("three", S0 + 27), ("two", S0 + 28), ("one", S0 + 29),
       ("secs", P(0) + 0.12), ("forever", P(2)), ("imagine", P(6)), ("take", P(10)), ("do", P(15.3)), ("scan", P(17.5))]
@@ -44,7 +44,7 @@ music *= duck
 B = Bus(TOTAL + 0.3, 60 / PER)
 # the dare: a soft hit on "I dare you", a pluck on "30 seconds."
 B.add(sub_drop(0.8, 60, 32), 0, at=0.0, gain=0.35)
-B.add(pluck(["E5", "B5"], 0.3, 2600), 0, at=2.71, gain=0.14)  # "thirty seconds"
+B.add(pluck(["E5", "B5"], 0.3, 2600), 0, at=2.62, gain=0.14)  # "...this dot."
 # 30 s of tension: a dark drone that opens up slowly, and one tick a second (tick ... tock)
 drone = pad_chord(["A1", "E2", "A2", "C3"], S1 - 0.4, (220, 900), attack=2.5, release=0.3)
 B.add(drone, 0, at=0.4, gain=0.09)
@@ -66,7 +66,7 @@ mix = limit(mix, -1.5)
 raw = os.path.join(here, "raw.wav")
 sf.write(raw, mix.T, SR)
 dst = os.path.join(here, "mix.wav")
-GAIN = float(os.environ.get("GAIN", "6.3"))
+GAIN = float(os.environ.get("GAIN", "7.0"))
 # one constant gain (no loudnorm: its dynamic mode would lift the quiet stare), then a peak limiter
 mix = limit(mix * 10 ** (GAIN / 20), -1.2)
 sf.write(dst, mix.T, SR, subtype="PCM_24")
