@@ -1,0 +1,5 @@
+node_modules/
+public/cand/
+out/s*/
+out/strip.png
+audio/raw.wav
