@@ -11,7 +11,7 @@ import {
 } from "remotion";
 import { C, DISPLAY, MONO, P, S0, S1 } from "./timeline";
 
-// The stare: "I dare you to stare at this dot for 30 seconds." Then 30 real seconds of the dot, a countdown and
+// The stare (narrated): "You have no idea what happens when you stare at this dot for 30 seconds." Then 30 real seconds of the dot, a countdown and
 // a tick a second. Time's up on the drop: "felt like forever, right? now imagine 30 minutes. take back 30 minutes a day."
 // The dot stays the anchor of every frame, then grows into the yellow end card.
 
@@ -175,38 +175,54 @@ const Dot: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// 0-3.5 s: the dare
+// 0-5 s: the dare, revealed with the narration ("You have no idea what happens when you stare at this dot
+// for thirty seconds. Ready? Go.")
 const Dare: React.FC<{ f: number }> = ({ f }) => {
-  if (f >= S0 + 10) return null;
-  const o = fadeOut(f, S0 - 8, S0 + 6);
+  if (f >= S0 + 30) return null;
+  const o = fadeOut(f, 118, 128);
+  const oB = fadeOut(f, 108, 116);
+  const goO = fadeOut(f, S0 + 18, S0 + 30);
   return (
     <>
-      <Above top={330} o={o}>
-        <Typed f={f} at={null} text="I dare you" style={mono(68, "white")} />
-        <div style={{ height: 14 }} />
-        <Kinetic f={f} at={6} text={"to stare at\nthis dot"} style={{ ...bigStyle(140), textAlign: "center" }} stagger={0.6} dur={7} />
+      <Above top={260} o={o}>
+        <Typed f={f} at={null} text="you have no idea" style={mono(64, "white")} />
+        <div style={{ height: 10 }} />
+        <Kinetic f={f} at={29} text="what happens" style={bigStyle(130)} stagger={0.6} dur={6} />
+        <Kinetic f={f} at={46} text={"when you stare\nat this dot"} style={{ ...bigStyle(110), textAlign: "center" }} mode="wipe" />
       </Above>
-      <Below top={1120} o={o}>
-        <Typed f={f} at={30} text="for" style={mono(60, "white")} />
-        <Kinetic f={f} at={34} text="*30 seconds.*" style={bigStyle(130)} mode="slam" stagger={0.6} dur={4} />
+      <Below top={1120} o={oB}>
+        <Typed f={f} at={76} text="for" style={mono(60, "white")} />
+        <Kinetic f={f} at={81} text="*30 seconds.*" style={bigStyle(130)} mode="slam" stagger={0.6} dur={4} />
       </Below>
+      {f >= 123 && f < S0 && (
+        <Below top={1140}>
+          <Typed f={f} at={123} text="ready?" style={mono(70, "white")} />
+        </Below>
+      )}
+      {f >= S0 - 1 && (
+        <Below top={1110} o={goO}>
+          <div style={{ transform: `scale(${1 + kick(f, S0 - 1, 0.12)})` }}>
+            <Kinetic f={f} at={S0 - 1} text="*go.*" style={bigStyle(220)} mode="slam" stagger={0.8} dur={4} />
+          </div>
+        </Below>
+      )}
     </>
   );
 };
 
 // 3.5-33.5 s: the stare
-const PROMPTS: [number, string][] = [[5, "eyes on the dot."], [15, "halfway."], [21, "still here?"], [27, "almost."]];
+const PROMPTS: [number, string][] = [[5, "eyes on the dot."], [15, "halfway there."], [21, "still with me?"], [26, "almost."]];
 const Stare30: React.FC<{ f: number }> = ({ f }) => {
   if (!win(f, S0, S1 + 8)) return null;
   const sec = Math.floor((f - S0) / 30);
   const left = f >= S1 ? 0 : 30 - sec;
-  const cIn = interpolate(f, [S0, S0 + 10], [0, 1], clamp);
-  const p = PROMPTS.find(([s]) => win(f, S0 + s * 30, S0 + s * 30 + 75));
-  const pO = p ? Math.min(interpolate(f - S0 - p[0] * 30, [0, 8], [0, 1], clamp), fadeOut(f - S0 - p[0] * 30, 65, 75)) : 0;
+  const cIn = interpolate(f, [S0 + 20, S0 + 30], [0, 1], clamp);
+  const p = PROMPTS.find(([s]) => win(f, S0 + s * 30, S0 + s * 30 + 60));
+  const pO = p ? Math.min(interpolate(f - S0 - p[0] * 30, [0, 8], [0, 1], clamp), fadeOut(f - S0 - p[0] * 30, 50, 60)) : 0;
   return (
     <>
       <Below top={1110} o={cIn * fadeOut(f, S1, S1 + 6)}>
-        <div style={{ ...mono(60, "white"), opacity: 0.55 }}>{String(left).padStart(2, "0")}</div>
+        <div style={{ ...mono(left <= 3 && left > 0 ? 110 : 60, left <= 3 && left > 0 ? C.yellow : "white"), opacity: left <= 3 && left > 0 ? 1 : 0.55, transform: `scale(${1 + (left <= 3 && left > 0 ? kick(f, S0 + (30 - left) * 30, 0.2) : 0)})` }}>{String(left).padStart(2, "0")}</div>
       </Below>
       {p && (
         <Below top={1260} o={pO}>
@@ -228,7 +244,7 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
           </div>
         </Above>
         <Below top={1120}>
-          <Kinetic f={f} at={P(1)} text={"felt like\nforever, right?"} style={{ ...bigStyle(100), textAlign: "center" }} mode="wipe" />
+          <Kinetic f={f} at={P(2)} text={"felt like\nforever, right?"} style={{ ...bigStyle(100), textAlign: "center" }} mode="wipe" />
         </Below>
       </>
     )}
@@ -236,12 +252,12 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
       <>
         <Above top={300}>
           <Typed f={f} at={P(6)} text="now imagine" style={mono(64, "white")} />
-          <div style={{ transform: `scale(${1 + kick(f, P(6) + 3, 0.1)})` }}>
-            <Kinetic f={f} at={P(6) + 3} text="*30*" style={{ ...bigStyle(440), lineHeight: 0.9, letterSpacing: -18 }} mode="slam" stagger={1.2} dur={4} />
+          <div style={{ transform: `scale(${1 + kick(f, P(6) + 16, 0.1)})` }}>
+            <Kinetic f={f} at={P(6) + 16} text="*30*" style={{ ...bigStyle(440), lineHeight: 0.9, letterSpacing: -18 }} mode="slam" stagger={1.2} dur={4} />
           </div>
         </Above>
         <Below top={1120}>
-          <Kinetic f={f} at={P(7)} text="minutes." style={bigStyle(170)} mode="wipe" />
+          <Kinetic f={f} at={P(6) + 24} text="minutes." style={bigStyle(170)} mode="wipe" />
         </Below>
       </>
     )}
@@ -251,8 +267,8 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
           <Kinetic f={f} at={P(10)} text="take back" style={bigStyle(150)} stagger={0.5} dur={6} />
         </Above>
         <Below top={1120}>
-          <Kinetic f={f} at={P(11)} text="*30 minutes*" style={bigStyle(150)} mode="slam" stagger={0.5} dur={4} />
-          <Kinetic f={f} at={P(12)} text="a day." style={bigStyle(150)} stagger={0.5} dur={6} />
+          <Kinetic f={f} at={P(10) + 15} text="*30 minutes*" style={bigStyle(150)} mode="slam" stagger={0.5} dur={4} />
+          <Kinetic f={f} at={P(10) + 30} text="a day." style={bigStyle(150)} stagger={0.5} dur={6} />
         </Below>
       </>
     )}
@@ -275,7 +291,7 @@ const End: React.FC<{ f: number }> = ({ f }) => {
       <div style={{ position: "absolute", left: 80, top: 1080 }}>
         <Kinetic f={f} at={P(17.5)} text="Scan a key." style={bigStyle(132, C.ink)} />
         <div style={{ height: 18 }} />
-        <Typed f={f} at={P(17.5) + 10} text="Live now, post later." style={{ ...smallStyle(C.ink), fontSize: 48 }} />
+        <Typed f={f} at={P(17.5) + 18} text="Live now, post later." style={{ ...smallStyle(C.ink), fontSize: 48 }} />
       </div>
     </AbsoluteFill>
   );
