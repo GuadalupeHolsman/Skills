@@ -9,7 +9,7 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { C, DISPLAY, MONO, P, S0, S1 } from "./timeline";
+import { C, DISPLAY, MONO, P, S0, S1, TM } from "./timeline";
 
 // The stare (narrated): "You have no idea what happens when you stare at this dot." (how long is the reveal) Then 30 real seconds of the dot, a countdown and
 // a tick a second. Time's up on the drop: "felt like forever, right? now imagine 30 minutes. take back 30 minutes a day."
@@ -157,7 +157,7 @@ const Below: React.FC<{ children: React.ReactNode; top?: number; o?: number }> =
 const Dot: React.FC<{ f: number }> = ({ f }) => {
   const breathe = win(f, S0, S1) ? 1 + 0.05 * Math.sin(((f - S0) / 30) * ((2 * Math.PI) / 4)) : 1;
   const pop = backOut(interpolate(f, [0, 6], [0.6, 1], clamp));
-  const grow = interpolate(f, [P(15) - 2, P(15) + 9], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const grow = interpolate(f, [P(14.5) - 2, P(14.5) + 9], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   const r = R * pop * breathe * (1 + kick(f, S1, 0.6)) * Math.pow(1200 / R, grow);
   const ring = interpolate(f, [S0, S1], [0, 1], clamp);
   const ringO = win(f, S0, S1 + 12) ? (f < S1 ? 0.35 : 0.35 + 0.65 * fadeOut(f, S1, S1 + 12)) : 0;
@@ -175,28 +175,28 @@ const Dot: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// 0-4.3 s: the dare, revealed with the narration ("You have no idea what happens when you stare at this dot.
+// 0 s to "Go.": the dare, revealed with the narration ("You have no idea what happens when you stare at this dot.
 // Ready? Go."). How long is not said: "30 seconds" is the reveal after the drop.
 const Dare: React.FC<{ f: number }> = ({ f }) => {
   if (f >= S0 + 30) return null;
-  const o = fadeOut(f, 100, 110);
+  const o = fadeOut(f, TM.ready - 4, TM.ready + 6);
   const goO = fadeOut(f, S0 + 18, S0 + 30);
   return (
     <>
       <Above top={260} o={o}>
         <Typed f={f} at={null} text="you have no idea" style={mono(60, "white")} />
-        <Typed f={f} at={35} text="what happens when you" style={mono(60, "white")} />
+        <Typed f={f} at={TM.what} text="what happens when you" style={mono(60, "white")} />
         <div style={{ height: 16 }} />
-        <div style={{ transform: `scale(${1 + kick(f, 58, 0.08)})` }}>
-          <Kinetic f={f} at={58} text="*stare* at" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
+        <div style={{ transform: `scale(${1 + kick(f, TM.stare, 0.08)})` }}>
+          <Kinetic f={f} at={TM.stare} text="*stare* at" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
         </div>
-        <div style={{ transform: `scale(${1 + kick(f, 70, 0.08)})` }}>
-          <Kinetic f={f} at={70} text="this *dot.*" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
+        <div style={{ transform: `scale(${1 + kick(f, TM.this, 0.08)})` }}>
+          <Kinetic f={f} at={TM.this} text="this *dot.*" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
         </div>
       </Above>
-      {f >= 104 && f < S0 && (
+      {f >= TM.ready && f < S0 && (
         <Below top={1140}>
-          <Typed f={f} at={104} text="ready?" style={mono(70, "white")} />
+          <Typed f={f} at={TM.ready} text="ready?" style={mono(70, "white")} />
         </Below>
       )}
       {f >= S0 - 1 && (
@@ -263,7 +263,7 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
         </Below>
       </>
     )}
-    {win(f, P(10), P(15)) && (
+    {win(f, P(10), P(14.5)) && (
       <>
         <Above top={700}>
           <Kinetic f={f} at={P(10)} text="take back" style={bigStyle(150)} stagger={0.5} dur={6} />
@@ -279,7 +279,7 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
 
 // end card: the dot became the yellow screen
 const End: React.FC<{ f: number }> = ({ f }) => {
-  const at = P(15) + 6;
+  const at = P(14.5) + 6;
   if (f < at) return null;
   return (
     <AbsoluteFill>
@@ -288,12 +288,12 @@ const End: React.FC<{ f: number }> = ({ f }) => {
       </div>
       <div style={{ position: "absolute", left: 80, top: 330 }}>
         <Kinetic f={f} at={at} text="Do your" style={bigStyle(150, C.ink)} />
-        <Kinetic f={f} at={P(16)} text="30." mode="slam" stagger={1.5} dur={6} style={{ ...bigStyle(560, C.ink), letterSpacing: -36, marginLeft: -16, lineHeight: 0.86 }} />
+        <Kinetic f={f} at={TM.thirty_end} text="30." mode="slam" stagger={1.5} dur={6} style={{ ...bigStyle(560, C.ink), letterSpacing: -36, marginLeft: -16, lineHeight: 0.86 }} />
       </div>
       <div style={{ position: "absolute", left: 80, top: 1080 }}>
         <Kinetic f={f} at={P(17.5)} text="Scan a key." style={bigStyle(132, C.ink)} />
         <div style={{ height: 18 }} />
-        <Typed f={f} at={P(17.5) + 18} text="Live now, post later." style={{ ...smallStyle(C.ink), fontSize: 48 }} />
+        <Typed f={f} at={TM.live} text="Live now, post later." style={{ ...smallStyle(C.ink), fontSize: 48 }} />
       </div>
     </AbsoluteFill>
   );
