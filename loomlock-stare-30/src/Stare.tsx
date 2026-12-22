@@ -254,23 +254,23 @@ const Payoff: React.FC<{ f: number }> = ({ f }) => (
       <>
         <Above top={300}>
           <Typed f={f} at={P(6)} text="now imagine" style={mono(64, "white")} />
-          <div style={{ transform: `scale(${1 + kick(f, P(6) + 16, 0.1)})` }}>
-            <Kinetic f={f} at={P(6) + 16} text="*30*" style={{ ...bigStyle(440), lineHeight: 0.9, letterSpacing: -18 }} mode="slam" stagger={1.2} dur={4} />
+          <div style={{ transform: `scale(${1 + kick(f, TM.im30, 0.1)})` }}>
+            <Kinetic f={f} at={TM.im30} text="*30*" style={{ ...bigStyle(440), lineHeight: 0.9, letterSpacing: -18 }} mode="slam" stagger={1.2} dur={4} />
           </div>
         </Above>
         <Below top={1120}>
-          <Kinetic f={f} at={P(6) + 24} text="minutes." style={bigStyle(170)} mode="wipe" />
+          <Kinetic f={f} at={TM.im30 + 7} text="minutes." style={bigStyle(170)} mode="wipe" />
         </Below>
       </>
     )}
     {win(f, P(10), P(14.5)) && (
       <>
         <Above top={700}>
-          <Kinetic f={f} at={P(10)} text="take back" style={bigStyle(150)} stagger={0.5} dur={6} />
+          <Kinetic f={f} at={P(10.3)} text="take back" style={bigStyle(150)} stagger={0.5} dur={6} />
         </Above>
         <Below top={1120}>
-          <Kinetic f={f} at={P(10) + 15} text="*30 minutes*" style={bigStyle(150)} mode="slam" stagger={0.5} dur={4} />
-          <Kinetic f={f} at={P(10) + 30} text="a day." style={bigStyle(150)} stagger={0.5} dur={6} />
+          <Kinetic f={f} at={TM.tk30} text="*30 minutes*" style={bigStyle(150)} mode="slam" stagger={0.5} dur={4} />
+          <Kinetic f={f} at={TM.tkday} text="a day." style={bigStyle(150)} stagger={0.5} dur={6} />
         </Below>
       </>
     )}

@@ -2,8 +2,8 @@
 python3 audio/takes.py <name>=<voice_id> ...  ->  audio/vo_<name>/full.mp3 + <line>.mp3/.json"""
 import base64, json, os, re, sys, subprocess, urllib.request
 here = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = """[curious] You have no idea what happens when you stare at this dot. [whispers] Ready? ... Go.
-[softly] Stare at this dot.
+SCRIPT = """[mischievously] You have no idea what happens when you stare at this dot. [whispers] Ready? ... Go.
+[intense] Stare at this dot.
 Keep staring.
 [playfully] Still with me?
 Almost...
@@ -34,13 +34,19 @@ def words_of(al):
 for arg in sys.argv[1:]:
     name, voice = arg.split("=")
     d_out = os.path.join(here, f"vo_{name}"); os.makedirs(d_out, exist_ok=True)
-    body = {"text": SCRIPT, "model_id": "eleven_v3", "voice_settings": {"stability": 0.5, "similarity_boost": 0.8}}
+    body = {"text": SCRIPT, "model_id": "eleven_v3", "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": float(os.environ.get("SPEED", "1.15"))}}
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128",
                                  data=json.dumps(body).encode(), headers={"xi-api-key": "dummy", "Content-Type": "application/json"})
     d = json.load(urllib.request.urlopen(req))
-    full = os.path.join(d_out, "full.mp3")
-    open(full, "wb").write(base64.b64decode(d["audio_base64"]))
+    raw = os.path.join(d_out, "raw.mp3")
+    open(raw, "wb").write(base64.b64decode(d["audio_base64"]))
     ws = words_of(d["alignment"])
+    # tighter delivery: time-stretch the whole take (pitch kept), and the word timings with it
+    TEMPO = float(os.environ.get("TEMPO", "1.0"))
+    full = os.path.join(d_out, "full.mp3")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"rubberband=tempo={TEMPO}:transients=crisp", full], check=True)
+    for w in ws:
+        w["s"] /= TEMPO; w["e"] /= TEMPO
     assert len(ws) == sum(n for _, n in LINES), (len(ws), [w["w"] for w in ws])
     i, segs = 0, []
     for k, n in LINES:

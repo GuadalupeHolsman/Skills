@@ -11,7 +11,7 @@ import librosa, soundfile as sf, json
 
 PER = 0.4764
 D0 = 27.424             # the track's drop
-VOD = os.environ.get("VO", "vo_zara")  # one continuous eleven_v3 take, cut into lines by audio/takes.py
+VOD = os.environ.get("VO", "vo_liam")  # one continuous eleven_v3 take, cut into lines by audio/takes.py
 LEAD = 0.06                           # each cut starts this long before its first word
 W = lambda k: json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), VOD, f"{k}.json")))
 HOOK = 0.2
@@ -37,17 +37,22 @@ music[:, st: st + seg.shape[1]] += seg[:, : n_tot - st]
 VO = [("hook", HOOK), ("ready", READY), ("go", S0),
       ("eyes", S0 + 5), ("half", S0 + 15), ("still", S0 + 21), ("almost", S0 + 26),
       ("three", S0 + 27), ("two", S0 + 28), ("one", S0 + 29),
-      ("secs", P(0) + 0.12), ("forever", P(2)), ("imagine", P(6)), ("take", P(10)), ("do", P(14.8)), ("scan", P(17.5))]
+      ("secs", P(0) + 0.12), ("forever", P(2)), ("imagine", P(6)), ("take", P(10.3)), ("do", P(14.8)), ("scan", P(17.5))]
 voice = np.zeros(n_tot)
 for k, at in VO:
     v, _ = librosa.load(os.path.join(here, VOD, f"{k}.mp3"), sr=SR, mono=True)
     i = int((at - LEAD) * SR)   # the first word lands on `at`
     voice[i: i + len(v)] += v[: n_tot - i]
+# even out the acted take: a 3:1 compressor above -24 dBFS (fast attack), then make-up gain
+ve = env_follow(voice, 0.003, 0.12)
+thr = 10 ** (-24 / 20)
+voice = voice * (np.maximum(ve, thr) / thr) ** (1 / 3 - 1)
+voice = voice / np.abs(voice).max() * 0.5
 env = env_follow(voice, 0.01, 0.3)
 duck = 1 - 0.55 * np.clip(env / (np.abs(voice).max() * 0.25), 0, 1)
 music *= duck
 
-VOICE_GAIN = float(os.environ.get("VOICE_GAIN", "0.47"))
+VOICE_GAIN = float(os.environ.get("VOICE_GAIN", "1.6"))
 B = Bus(TOTAL + 0.3, 60 / PER)
 # the dare: a soft hit on "I dare you", a pluck on "30 seconds."
 B.add(sub_drop(0.8, 60, 32), 0, at=0.0, gain=0.35)
@@ -73,14 +78,15 @@ mix = limit(mix, -1.5)
 raw = os.path.join(here, "raw.wav")
 sf.write(raw, mix.T, SR)
 dst = os.path.join(here, "mix.wav")
-GAIN = float(os.environ.get("GAIN", "7.0"))
+GAIN = float(os.environ.get("GAIN", "4.1"))
 # one constant gain (no loudnorm: its dynamic mode would lift the quiet stare), then a peak limiter
 mix = limit(mix * 10 ** (GAIN / 20), -1.2)
 sf.write(dst, mix.T, SR, subtype="PCM_24")
 hw = {w["w"].strip(".,?").lower(): HOOK - LEAD + w["s"] for w in W("hook")}
-dw = W("do"); sw = W("scan")
+dw = W("do"); sw = W("scan"); iw = W("imagine"); tw = W("take")
 fr30 = lambda t: int(round(t * 30))
 json.dump({"S0": fr30(S0), "S1": fr30(S1), "total": fr30(TOTAL), "what": fr30(hw["what"]), "stare": fr30(hw["stare"]),
            "this": fr30(hw["this"]), "ready": fr30(READY), "thirty_end": fr30(P(14.8) - LEAD + dw[2]["s"]),
-           "live": fr30(P(17.5) - LEAD + sw[3]["s"])}, open(os.path.join(here, "../src/timing.json"), "w"))
+           "live": fr30(P(17.5) - LEAD + sw[3]["s"]), "im30": fr30(P(6) - LEAD + iw[2]["s"]),
+           "tk30": fr30(P(10.3) - LEAD + tw[2]["s"]), "tkday": fr30(P(10.3) - LEAD + tw[4]["s"])}, open(os.path.join(here, "../src/timing.json"), "w"))
 print("total", round(TOTAL, 3), "s  frames", round(TOTAL * 30), " I/peak", ebur128(dst))
