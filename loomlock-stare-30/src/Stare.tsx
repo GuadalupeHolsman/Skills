@@ -11,7 +11,7 @@ import {
 } from "remotion";
 import { C, DISPLAY, MONO, P, S0, S1, TM } from "./timeline";
 
-// The stare (narrated): "You have no idea what happens when you stare at this dot." (how long is the reveal) Then 30 real seconds of the dot, a countdown and
+// The stare (narrated): "Stare at this dot." (how long is the reveal) Then 30 real seconds of the dot, a countdown and
 // a tick a second. Time's up on the drop: "felt like forever, right? now imagine 30 minutes. take back 30 minutes a day."
 // The dot stays the anchor of every frame, then grows into the yellow end card.
 
@@ -175,23 +175,20 @@ const Dot: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-// 0 s to "Go.": the dare, revealed with the narration ("You have no idea what happens when you stare at this dot.
-// Ready? Go."). How long is not said: "30 seconds" is the reveal after the drop.
+// 0 s to "Go.": the dare, with the narration ("Stare at this dot. Ready? Go."). How long is not said:
+// "30 seconds" is the reveal after the drop.
 const Dare: React.FC<{ f: number }> = ({ f }) => {
   if (f >= S0 + 30) return null;
   const o = fadeOut(f, TM.ready - 4, TM.ready + 6);
   const goO = fadeOut(f, S0 + 18, S0 + 30);
   return (
     <>
-      <Above top={260} o={o}>
-        <Typed f={f} at={null} text="you have no idea" style={mono(60, "white")} />
-        <Typed f={f} at={TM.what} text="what happens when you" style={mono(60, "white")} />
-        <div style={{ height: 16 }} />
+      <Above top={330} o={o}>
         <div style={{ transform: `scale(${1 + kick(f, TM.stare, 0.08)})` }}>
-          <Kinetic f={f} at={TM.stare} text="*stare* at" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
+          <Kinetic f={f} at={TM.stare} text="*stare* at" style={{ ...bigStyle(210), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
         </div>
         <div style={{ transform: `scale(${1 + kick(f, TM.this, 0.08)})` }}>
-          <Kinetic f={f} at={TM.this} text="this *dot.*" style={{ ...bigStyle(180), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
+          <Kinetic f={f} at={TM.this} text="this *dot.*" style={{ ...bigStyle(210), lineHeight: 0.95 }} mode="slam" stagger={0.6} dur={4} />
         </div>
       </Above>
       {f >= TM.ready && f < S0 && (

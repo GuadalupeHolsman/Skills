@@ -85,7 +85,7 @@ sf.write(dst, mix.T, SR, subtype="PCM_24")
 hw = {w["w"].strip(".,?").lower(): HOOK - LEAD + w["s"] for w in W("hook")}
 dw = W("do"); sw = W("scan"); iw = W("imagine"); tw = W("take")
 fr30 = lambda t: int(round(t * 30))
-json.dump({"S0": fr30(S0), "S1": fr30(S1), "total": fr30(TOTAL), "what": fr30(hw["what"]), "stare": fr30(hw["stare"]),
+json.dump({"S0": fr30(S0), "S1": fr30(S1), "total": fr30(TOTAL), "stare": fr30(hw["stare"]),
            "this": fr30(hw["this"]), "ready": fr30(READY), "thirty_end": fr30(P(14.8) - LEAD + dw[2]["s"]),
            "live": fr30(P(17.5) - LEAD + sw[3]["s"]), "im30": fr30(P(6) - LEAD + iw[2]["s"]),
            "tk30": fr30(P(10.3) - LEAD + tw[2]["s"]), "tkday": fr30(P(10.3) - LEAD + tw[4]["s"])}, open(os.path.join(here, "../src/timing.json"), "w"))
