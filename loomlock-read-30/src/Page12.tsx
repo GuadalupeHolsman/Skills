@@ -205,12 +205,6 @@ export const Page12: React.FC = () => {
           {f >= w[31] && (
             <Center top={150}>
               <Kinetic f={f} at={w[31]} text={"my apps *pause.*"} style={cap(120)} stagger={0.5} dur={5} />
-              {f >= w[34] && (
-                <div style={{ marginTop: 34, padding: "18px 34px", borderRadius: 60, background: "rgba(11,11,16,0.72)", border: `3px solid ${C.yellow}`, transform: `scale(${backOut(lerp(f, w[34], w[34] + 8, 0, 1))})` }}>
-                  <div style={mono(36, "white")}>calls · messages · maps · SOS</div>
-                  <div style={{ ...mono(30, C.yellow, 400), textAlign: "center", marginTop: 6 }}>always on</div>
-                </div>
-              )}
             </Center>
           )}
         </AbsoluteFill>

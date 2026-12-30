@@ -22,12 +22,12 @@ SLOGAN_FROM = "bookmark"
 
 
 class Edit:
-    def __init__(self, video, total):
+    def __init__(self, video, total, swap=True):
         self.video, self.total = video, total
         self.n = int((total + 0.2) * SR)
         self.words = json.load(open(os.path.join(HERE, video, "words.json")))
         self.take = load(os.path.join(HERE, video, "take.wav"))
-        if video != SLOGAN_FROM:
+        if swap and video != SLOGAN_FROM:
             self._swap_slogan()
         self._true_ends()
         self.voice = np.zeros(self.n)
@@ -100,6 +100,18 @@ class Edit:
         m = min(seg.shape[1], self.n - i)
         self.music[:, i: i + m] += seg[:, :m]
 
+    def lay_library(self, name, at=0.0, fade_out=1.5, gain=0.8):
+        """The team's licensed library track, if they dropped one in audio/music/lib_<name>.(wav|mp3). Else no music."""
+        for ext in ("wav", "mp3"):
+            pth = os.path.join(HERE, "music", f"lib_{name}.{ext}")
+            if os.path.exists(pth):
+                y = load(pth, mono=False)[:, : int((self.total - at) * SR)].copy() * gain
+                k = int(fade_out * SR); y[:, -k:] *= np.linspace(1, 0, k) ** 2
+                i = int(at * SR); m = min(y.shape[1], self.n - i)
+                self.music[:, i: i + m] += y[:, :m]
+                print("music:", pth); return True
+        print("music: none (no library track yet)"); return False
+
     def sfx(self, sig, at, gain=1.0, pan=0.0):
         self.B.add(sig, 0, at=at, gain=gain, pan=pan)
 
@@ -123,9 +135,9 @@ class Edit:
         sf.write(dst, mix.T, SR, subtype="PCM_24")
         tim = {"total": fr(self.total), "w": [None if a is None else fr(a) for a in self.at],
                "we": [None if a is None else fr(a) for a in self.end], **{k: fr(v) for k, v in self.marks.items()}}
-        tdir = os.path.join(HERE, "..", "src", "timing")
-        os.makedirs(tdir, exist_ok=True)
-        json.dump(tim, open(os.path.join(tdir, f"{self.video}.json"), "w"))
+        tpath = os.path.join(HERE, "..", "src", "timing", f"{self.video}.json")
+        os.makedirs(os.path.dirname(tpath), exist_ok=True)
+        json.dump(tim, open(tpath, "w"))
         print(self.video, "total", round(self.total, 2), "s  I/peak", ebur128(dst))
         return dst
 
