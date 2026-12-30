@@ -125,12 +125,20 @@ export const Reflex: React.FC = () => {
   const fall = f >= w[40] ? lerp(f, w[40], w[44] + 10, 0, 1, (x) => x) : 0;
   const reading = win(f, w[44], T.end);
   const flipping = f >= w[63] - 2;
+  // the pull of the reflex: a jolt, a colour split and glitch bands each time the thumb goes to the feed (stronger each time)
+  const hits = [...CHECKS.map((c, i) => [c[0], 0.6 + 0.3 * i]), ...lostAt.map((a) => [a, 0.35])] as [number, number][];
+  const g = Math.min(1.4, hits.reduce((acc, [a, k]) => acc + (f >= a ? k * Math.exp(-(f - a) / 4) : 0), 0));
+  const jx = g > 0.02 ? Math.sin(f * 4.7) * 26 * g : 0;
+  const split = g > 0.02 ? `drop-shadow(${10 * g}px 0 0 rgba(255,40,90,0.65)) drop-shadow(${-10 * g}px 0 0 rgba(40,200,255,0.65))` : undefined;
+  // camera: a slow handheld drift, and a push into the page while the sentence is finally read
+  const drift = `translate(${Math.sin(f / 41) * 6}px, ${Math.cos(f / 53) * 6}px)`;
   return (
     <AbsoluteFill style={{ background: C.screen }}>
       <Audio src={staticFile("reflex/mix.wav")} />
+      <AbsoluteFill style={{ transform: `translateX(${jx}px) ${drift}`, filter: split }}>
       {/* the page */}
       {!flipping && (
-        <div style={{ position: "absolute", inset: 0, zIndex: f >= w[44] - 4 ? 5 : 0, transform: `translateY(${pageY}px) scale(${reading ? 1 + 0.03 * lerp(f, w[45], w[62], 0, 1) : 1}) rotate(${f >= FREEZE ? 0 : cover * 4}deg)`, transformOrigin: "50% 60%" }}>
+        <div style={{ position: "absolute", inset: 0, zIndex: f >= w[44] - 4 ? 5 : 0, transform: `translateY(${pageY}px) scale(${reading ? Math.pow(1.12, lerp(f, w[44], w[62] + 10, 0, 1, (x) => x)) : 1}) rotate(${f >= FREEZE ? 0 : cover * 4}deg)`, transformOrigin: "50% 60%" }}>
           <Page f={f} />
         </div>
       )}
@@ -166,7 +174,25 @@ export const Reflex: React.FC = () => {
         </Center>
       )}
       {win(f, w[33] - 20, w[37] + 10) && <KeyScan f={f} at={w[36]} y={1060} o={fadeOut(f, w[37] - 4, w[37] + 8)} />}
-
+      </AbsoluteFill>
+      {/* glitch bands */}
+      {g > 0.15 && Array.from({ length: 6 }, (_, i) => {
+        const y = rnd(Math.floor(f / 2) * 7 + i) * 1920, h = 8 + rnd(f + i * 3) * 60 * g;
+        return <div key={i} style={{ position: "absolute", left: 0, top: y, width: W, height: h, background: i % 3 ? "rgba(255,255,255,0.08)" : "rgba(252,206,33,0.35)", transform: `translateX(${(rnd(f * 3 + i) - 0.5) * 120 * g}px)`, mixBlendMode: "screen" }} />;
+      })}
+      {/* "No notification.": a bell that never rang, crossed out */}
+      {win(f, w[28] - 2, w[33] - 4) && (() => {
+        const p = lerp(f, w[28], w[28] + 10, 0, 1), q = lerp(f, w[29], w[29] + 8, 0, 1);
+        return (
+          <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: fadeOut(f, w[33] - 12, w[33] - 4) }}>
+            <g transform={`translate(${W - 230} 1610) scale(${0.8 + 0.2 * backOut(p)})`} fill="none" stroke="white" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" opacity={0.9}>
+              <path d="M -70 40 C -70 -40 -50 -90 0 -90 C 50 -90 70 -40 70 40 L 90 70 L -90 70 Z" strokeDasharray={`${700 * p} 900`} />
+              <path d="M -22 95 Q 0 120 22 95" strokeDasharray={`${80 * p} 100`} />
+              <line x1={-110} y1={-110} x2={110} y2={110} stroke={C.yellow} strokeWidth={18} strokeDasharray={`${320 * q} 400`} />
+            </g>
+          </svg>
+        );
+      })()}
       {/* the narrator's lines on screen */}
       <AbsoluteFill style={{ textShadow: SHADOW }}>
         {win(f, 0, w[10] - 6) && <Center top={130}><Typed f={f} at={w[0]} text="you open a book." style={mono(52, "white")} /></Center>}
@@ -188,6 +214,19 @@ export const Reflex: React.FC = () => {
           </Center>
         )}
       </AbsoluteFill>
+
+      {/* finally reading: warm light, dust in it */}
+      {win(f, w[44], w[63] + 10) && (
+        <AbsoluteFill style={{ pointerEvents: "none", opacity: lerp(f, w[44], w[45] + 10, 0, 1) * fadeOut(f, w[63], w[63] + 10) }}>
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 45% at 30% 20%, rgba(255,214,140,0.28), rgba(255,214,140,0) 70%)", mixBlendMode: "screen" }} />
+          <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+            {Array.from({ length: 40 }, (_, i) => {
+              const x = rnd(i) * W, y = (rnd(i + 40) * 1920 - f * (0.3 + rnd(i + 9) * 0.6) + 4000) % 1920;
+              return <circle key={i} cx={x + Math.sin(f / 30 + i) * 14} cy={y} r={1.5 + rnd(i + 2) * 3} fill="#FFE7B0" opacity={0.2 + 0.4 * rnd(i + 5)} />;
+            })}
+          </svg>
+        </AbsoluteFill>
+      )}
 
       {/* 30 minutes: the pages turn */}
       {flipping && f < T.end + 10 && (() => {

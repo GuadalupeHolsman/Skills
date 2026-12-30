@@ -1,9 +1,9 @@
-"""One continuous acted take per video (eleven_v3, Liam), sped up with pitch kept, plus its word timings.
+"""One continuous acted take per video (eleven_v3, Matt, expressive, natural speed), plus its word timings.
 python3 audio/voice.py <video> ...  ->  audio/<video>/take.mp3 + words.json  [{w, s, e}] in seconds of take.mp3"""
 import base64, json, os, re, subprocess, sys, urllib.request
 here = os.path.dirname(os.path.abspath(__file__))
-VOICE = os.environ.get("VOICE_ID", "TX3LPaxmHKxFdv7VOQHJ")  # Liam
-TEMPO = float(os.environ.get("TEMPO", "1.18"))
+VOICE = os.environ.get("VOICE_ID", "PWJZIB053RxeJa0GQo0W")  # Matt (natural, warm)
+TEMPO = float(os.environ.get("TEMPO", "1.0"))  # no time-stretch: it made the voice sound robotic
 
 def words_of(al):
     out, cur, intag = [], None, False
@@ -23,14 +23,14 @@ def words_of(al):
 for name in sys.argv[1:]:
     d = os.path.join(here, name)
     text = open(os.path.join(d, "script.txt")).read().strip()
-    body = {"text": text, "model_id": "eleven_v3", "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "speed": 1.15}}
+    body = {"text": text, "model_id": "eleven_v3", "voice_settings": {"stability": float(os.environ.get("STAB", "0.0")), "similarity_boost": 0.75}}
     req = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_128",
                                  data=json.dumps(body).encode(), headers={"xi-api-key": "dummy", "Content-Type": "application/json"})
     r = json.load(urllib.request.urlopen(req))
     raw = os.path.join(d, "raw.mp3")
     open(raw, "wb").write(base64.b64decode(r["audio_base64"]))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"rubberband=tempo={TEMPO}:transients=crisp",
-                    "-ar", "48000", os.path.join(d, "take.wav")], check=True)
+    af = ["-af", f"rubberband=tempo={TEMPO}:transients=crisp"] if TEMPO != 1.0 else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, *af, "-ar", "48000", os.path.join(d, "take.wav")], check=True)
     ws = words_of(r["alignment"])
     for w in ws:
         w["s"] = round(w["s"] / TEMPO, 3); w["e"] = round(w["e"] / TEMPO, 3)

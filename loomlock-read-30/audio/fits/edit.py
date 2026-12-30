@@ -32,4 +32,4 @@ e.sfx(chime(1318.5, 1.2), w[32], 0.2)            # "did." the end
 for i in range(7):                               # a week, day by day
     e.sfx(tick(2000 + 150 * i), w[35] + i * 0.12, 0.12)
 e.sfx(filt(whoosh(0.5, 500, 6000, peak=0.5), "highpass", 400), END - 0.3, 0.16)
-e.master(voice_gain=1.6, duck=0.55, gain=float(os.environ.get("GAIN", "0.9")))
+e.master(voice_gain=1.6, duck=0.55, gain=float(os.environ.get("GAIN", "0.72")))

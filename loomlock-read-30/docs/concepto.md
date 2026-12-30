@@ -1,8 +1,11 @@
 # loomlock · serie de lectura (#DoYour30 · read)
 
-Cuatro videos 9:16 sobre leer 30 minutos. Todo dibujado en código (Remotion 4), sin stock: el mismo libro
-(*the long summer*) aparece en "Page 12", "The reflex" y "What fits". Voz: Liam (ElevenLabs eleven_v3), una sola toma
-actuada por video, acelerada 18 % sin cambiar el tono y comprimida. Música hecha con ElevenLabs Music, una por video.
+Cuatro videos 9:16 sobre leer 30 minutos. "Page 12" está hecho con fotos realistas (generadas con ElevenLabs,
+modelo gemini-3-pro-image) del mismo cuarto y el mismo libro; los otros tres están dibujados en código (Remotion 4).
+El mismo libro (*the long summer*) aparece en los cuatro. Voz: Matt (ElevenLabs eleven_v3, modo expresivo), una sola
+toma actuada por video, a velocidad natural: sin acelerar (el acelerado la hacía sonar robótica). El cierre
+("Do your thirty. Scan a key. Live now, post later.") es la misma lectura en los cuatro. Música hecha con ElevenLabs
+Music, una por video.
 Cierre de los cuatro: tarjeta amarilla "Do your 30. / Scan a key. / Live now, post later.".
 
 | Video | Archivo | Duración | Música |
@@ -12,7 +15,11 @@ Cierre de los cuatro: tarjeta amarilla "Do your 30. / Scan a key. / Live now, po
 | One chapter (reto) | `out/loomlock_read-chapter.mp4` | 24.3 s | afro house 124 BPM, drop en "Go." |
 | What fits | `out/loomlock_read-fits.mp4` | 20.6 s | indie pop |
 
-## 1. Page 12 (el señalador)
+## 1. Page 12 (el señalador, con fotos)
+Fotos en `public/photos/`: `night.png` (la mesita de noche, vertical), `reading.png` (alguien leyendo en la cama,
+celular boca arriba con la pantalla apagada) y `p41.png` (el señalador en 41). La mañana, los post-its, la telaraña,
+el polvo y el contador de días se agregan en código sobre la foto real; la llave es el arte real `locky-key.svg`.
+
 "This is my book. I'm on page twelve. I've been on page twelve... for a while." Mesita de luz ilustrada, el libro
 parado con el señalador "12". Pasan los días (contador "day 1 → 47", noche/día en la ventana, se juntan tazas y
 post-its "tonight!", crece una telaraña) y el señalador no se mueve. "So tonight, I scan a key. My apps pause. Calls

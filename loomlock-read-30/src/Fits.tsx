@@ -174,6 +174,33 @@ const Week: React.FC<{ f: number }> = ({ f }) => (
 
 const PARTS = [Question, Chapter, Story, Poems, NewBook, TheEnd, Week];
 
+// the music's beat (measured): the backgrounds breathe on it
+const BEAT_S = 0.6966, BEAT0 = 1.068;
+const beatKick = (f: number) => { const t = f / 30 - BEAT0; if (t < 0) return 0; const ph = (t % BEAT_S) * 30; return Math.exp(-ph / 4); };
+
+// one part on screen: arrives in 3-D with motion blur, then the camera keeps creeping in
+const Shot: React.FC<{ f: number; i: number; x: number; children: React.ReactNode }> = ({ f, i, x, children }) => {
+  const a = CUTS[i], b = CUTS[i + 1] ?? a + 90;
+  const push = Math.pow(1.07, lerp(f, a, b, 0, 1, (q) => q));
+  const speed = Math.abs(x) / W;                                // 0..1 while sliding
+  const ry = (x / W) * -28;
+  const bk = beatKick(f);
+  return (
+    <AbsoluteFill style={{ background: BG[i], transform: `translateX(${x}px)`, overflow: "hidden" }}>
+      {/* a big faint ring that breathes on the beat */}
+      <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <circle cx={W / 2} cy={1150} r={620 + 30 * bk} fill="none" stroke={BG[i] === C.yellow ? "rgba(22,22,28,0.08)" : "rgba(255,255,255,0.05)"} strokeWidth={90} />
+        <circle cx={W / 2} cy={1150} r={420 + 18 * bk} fill="none" stroke={BG[i] === C.yellow ? "rgba(22,22,28,0.06)" : "rgba(252,206,33,0.06)"} strokeWidth={24} />
+      </svg>
+      <AbsoluteFill style={{ perspective: 2200 }}>
+        <AbsoluteFill style={{ transform: `rotateY(${ry}deg) scale(${push * (1 - 0.08 * speed)})`, transformOrigin: "50% 55%", filter: speed > 0.03 ? `blur(${speed * 10}px)` : undefined }}>
+          {children}
+        </AbsoluteFill>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
 export const Fits: React.FC = () => {
   const f = useCurrentFrame();
   const i = part(f);
@@ -183,10 +210,8 @@ export const Fits: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.screen, overflow: "hidden" }}>
       <Audio src={staticFile("fits/mix.wav")} />
-      {Prev && x > 0 && (
-        <AbsoluteFill style={{ background: BG[i - 1], transform: `translateX(${x - W}px)` }}><Prev f={f} /></AbsoluteFill>
-      )}
-      <AbsoluteFill style={{ background: BG[i], transform: `translateX(${x}px)` }}><Cur f={f} /></AbsoluteFill>
+      {Prev && x > 0 && <Shot f={f} i={i - 1} x={x - W}><Prev f={f} /></Shot>}
+      <Shot f={f} i={i} x={x}><Cur f={f} /></Shot>
       <EndCard f={f} at={T.end} t30={w[39]} scan={w[40]} live={w[43]} />
       <Grain />
     </AbsoluteFill>

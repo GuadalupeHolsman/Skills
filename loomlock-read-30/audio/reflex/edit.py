@@ -10,27 +10,31 @@ from core import *  # noqa
 
 e = Edit("reflex", 50.0)
 t = e.seg(0, 3, 0.3)                    # You open a book.
-t = e.seg(4, 9, t + 0.5)                # The tide pulled back slowly, and—
+t = e.seg(4, 9, t + 0.4)                # The tide pulled back slowly, and—
 F1 = t + 0.02
 t = e.seg(10, 11, F1 + 0.08)            # just checking.
-F1e = t + 0.9
+F1e = t + 0.75
 t = e.seg(12, 15, F1e + 0.1)            # Wait, where was I?
 t = e.seg(16, 19, t + 0.35)             # The tide pulled back—
 F2 = t + 0.02
 t = e.seg(20, 21, F2 + 0.08)            # one sec.
-F2e = t + 1.25
+F2e = t + 1.05
 t = e.seg(22, 23, F2e + 0.15)           # The tide—
 F3 = t + 0.02
 t = e.seg(24, 25, F3 + 0.08)            # real quick.
-F3e = t + 1.6                           # the feed runs on, then freezes
-t = e.seg(26, 32, F3e - 0.6)            # Nothing buzzed. No notification. Just the reflex.
-t = e.seg(33, 36, t + 0.45)             # So: scan a key.
+F3e = t + 1.45                          # the feed runs on, then freezes
+t = e.seg(26, 27, F3e - 0.6)            # Nothing buzzed.
+t = e.seg(28, 29, t + 0.3)              # No notification.
+t = e.seg(30, 32, t + 0.35)             # Just the reflex.
+t = e.seg(33, 33, t + 0.4)              # So:
+t = e.seg(34, 36, t + 0.2)             # So: scan a key.
 t = e.seg(37, 39, t + 0.25)             # The feed pauses...
 t = e.seg(40, 44, t + 0.2)              # and the reflex lets go.
-READ = t + 0.55
+READ = t + 0.45
 t = e.seg(45, 62, READ)                 # the whole sentence
-t = e.seg(63, 69, t + 0.55)             # Thirty minutes. Just you and the page.
-END = t + 0.5
+t = e.seg(63, 64, t + 0.5)              # Thirty minutes.
+t = e.seg(65, 69, t + 0.25)             # Just you and the page.
+END = t + 0.4
 e.seg(70, 79, END + 0.35)
 e.total = e.end[79] + 1.3
 e.marks.update(f1=F1, f1e=F1e, f2=F2, f2e=F2e, f3=F3, f3e=F3e, read=READ, end=END)
@@ -58,4 +62,4 @@ e.sfx(page_flip(0.32, 1.0, 9), e.at[63] + 0.1, 0.4)
 e.sfx(page_flip(0.32, 1.0, 10), e.at[65], 0.4)
 e.sfx(page_flip(0.32, 1.0, 11), e.at[68], 0.35)
 e.sfx(filt(whoosh(0.5, 500, 6000, peak=0.5), "highpass", 400), END - 0.3, 0.16)
-e.master(voice_gain=1.6, duck=0.45, gain=float(os.environ.get("GAIN", "0.9")))
+e.master(voice_gain=1.6, duck=0.45, gain=float(os.environ.get("GAIN", "0.8")))

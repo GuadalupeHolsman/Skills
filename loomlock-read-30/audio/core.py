@@ -18,18 +18,50 @@ def load(path, mono=True):
     return y
 
 
+SLOGAN_FROM = "bookmark"
+
+
 class Edit:
     def __init__(self, video, total):
         self.video, self.total = video, total
         self.n = int((total + 0.2) * SR)
         self.words = json.load(open(os.path.join(HERE, video, "words.json")))
         self.take = load(os.path.join(HERE, video, "take.wav"))
+        if video != SLOGAN_FROM:
+            self._swap_slogan()
+        self._true_ends()
         self.voice = np.zeros(self.n)
         self.at = [None] * len(self.words)      # placed start time of each word
         self.end = [None] * len(self.words)
         self.music = np.zeros((2, self.n))
         self.B = Bus(total + 0.2, 120)
         self.marks = {}
+
+    def _true_ends(self):
+        """A word's end time from the aligner includes the silence after it; move it to where the sound stops
+        (last 10 ms frame within 32 dB of the take's loud level), so gaps in the edit are real pauses."""
+        hop = int(0.01 * SR)
+        x = self.take[: len(self.take) // hop * hop].reshape(-1, hop)
+        db = 20 * np.log10(np.sqrt((x ** 2).mean(1)) + 1e-9)
+        floor = np.percentile(db, 95) - 32
+        for wd in self.words:
+            a, b = int(wd["s"] / 0.01), min(len(db), int(wd["e"] / 0.01) + 1)
+            loud = np.nonzero(db[a:b] > floor)[0]
+            if len(loud):
+                wd["e"] = round(max(wd["s"] + 0.08, (a + loud[-1] + 1) * 0.01), 3)
+
+    def _swap_slogan(self):
+        """Every video closes on the same ten words ("Do your thirty. Scan a key. Live now, post later.").
+        Use the reading from SLOGAN_FROM's take in all of them, so the brand line sounds the same everywhere."""
+        src_w = json.load(open(os.path.join(HERE, SLOGAN_FROM, "words.json")))
+        src = load(os.path.join(HERE, SLOGAN_FROM, "take.wav"))
+        a, k = len(self.words) - 10, len(src_w) - 10
+        cut = int(max(0.0, self.words[a]["s"] - LEAD) * SR)
+        s0 = max(0.0, src_w[k]["s"] - LEAD)
+        piece = src[int(s0 * SR):]
+        self.take = np.concatenate([self.take[:cut], piece])
+        off = cut / SR - s0
+        self.words = self.words[:a] + [{"w": w["w"], "s": round(w["s"] + off, 3), "e": round(w["e"] + off, 3)} for w in src_w[k:]]
 
     def seg(self, a, b, at, tail=0.25):
         """Place words a..b (inclusive) so word a starts at `at` seconds."""

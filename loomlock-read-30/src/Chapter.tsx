@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { C, Center, EndCard, Grain, Kinetic, KeyScan, OpenBook, SHADOW, Typed, W, big, clamp, fadeOut, inOut, kick, lerp, mono, out, win, backOut } from "./lib";
+import { C, Center, EndCard, Grain, Kinetic, KeyScan, OpenBook, SHADOW, Typed, W, big, clamp, fadeOut, inOut, kick, lerp, mono, out, rnd, win, backOut } from "./lib";
 import T from "./timing/chapter.json";
 
 // "I bet you can't read one chapter in 30 minutes." The dare over the build, the rules, the key; "Go." on the drop,
@@ -93,14 +93,36 @@ const Montage: React.FC<{ f: number }> = ({ f }) => {
   const done = f >= T.done;
   const flash = 1 - interpolate(f, [T.drop, T.drop + 5], [0, 1], clamp);
   const bg = done ? C.screen : step % 4 < 2 ? C.screen : "#121640";
+  // a new camera angle on every beat: wide, close on the page, dutch, top of the spread...
+  const SHOTS = [[1, 0, 0, 0], [1.7, -170, -190, -5], [1.25, 140, 40, 4], [2.2, 80, -300, 0], [1.05, 0, 60, -3], [1.9, -260, -120, 6], [1.4, 220, -80, -2], [2.5, -60, -340, 3]];
+  const sh = SHOTS[Math.min(step, N) % SHOTS.length];
+  const arrive = out(Math.min(1, (k - step) * 4));
+  const cam = done ? { s: lerp(f, T.done, T.done + 12, sh[0], 1, inOut), x: 0, y: 0, r: 0 }
+    : { s: sh[0] * (0.92 + 0.08 * arrive) * (1 + 0.03 * (k - step)), x: sh[1], y: sh[2], r: sh[3] * arrive };
+  const shake = f < T.drop + 8 ? Math.sin(f * 3.1) * 14 * (1 - (f - T.drop) / 8) : done ? Math.sin(f * 2.7) * 10 * Math.max(0, 1 - (f - T.done) / 10) : 0;
   return (
     <AbsoluteFill style={{ background: bg }}>
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + pulse})` }}>
+      {/* speed lines that pulse on every kick */}
+      {!done && (
+        <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0, opacity: 0.25 + 3 * kick(f, beat(Math.min(step, N)), 0.25) }}>
+          {Array.from({ length: 36 }, (_, i) => {
+            const a = (i / 36) * Math.PI * 2 + rnd(i) * 0.1, r0 = 380 + rnd(i + 4) * 200, r1 = r0 + 300 + rnd(i + 8) * 500;
+            return <line key={i} x1={W / 2 + Math.cos(a) * r0} y1={1150 + Math.sin(a) * r0} x2={W / 2 + Math.cos(a) * r1} y2={1150 + Math.sin(a) * r1} stroke={i % 3 ? "#2A2F7A" : C.yellow} strokeWidth={i % 3 ? 6 : 4} strokeLinecap="round" />;
+          })}
+        </svg>
+      )}
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${cam.x + shake}px, ${cam.y}px) scale(${cam.s * (1 + pulse)}) rotate(${cam.r}deg)`, transformOrigin: "50% 62%" }}>
         <div style={{ position: "absolute", inset: 0, filter: done ? `brightness(${1 - 0.55 * lerp(f, T.done, T.done + 6, 0, 1)})` : undefined }}><OpenBook x={W / 2} y={1260} w={1000} page={page} flip={flip} tilt={done ? 0 : Math.sin(step * 1.7) * 2} ribbon /></div>
       </div>
       {/* clock + chapter bar */}
       <Center top={170}>
-        <div style={{ ...mono(done ? 200 : 210, done ? C.yellow : "white"), letterSpacing: -6, textShadow: SHADOW, transform: `scale(${1 + kick(f, T.done, 0.15)})` }}>{fmt(clockAt(f))}</div>
+        <div style={{ position: "relative", transform: `scale(${1 + kick(f, T.done, 0.15) + (done ? 0 : kick(f, beat(Math.min(step, N)), 0.05))})` }}>
+          {!done && [3, 2, 1].map((g) => {
+            const moving = Math.min(1, Math.abs(clockAt(f) - clockAt(f - 2)) / 30);   // only while the time rolls
+            return moving > 0.01 ? <div key={g} style={{ position: "absolute", left: 0, top: -g * 22, ...mono(210, C.yellow), letterSpacing: -6, opacity: 0.14 * (4 - g) * moving, filter: `blur(${g * 2}px)` }}>{fmt(clockAt(f - g * 2))}</div> : null;
+          })}
+          <div style={{ position: "relative", ...mono(done ? 200 : 210, done ? C.yellow : "white"), letterSpacing: -6, textShadow: SHADOW }}>{fmt(clockAt(f))}</div>
+        </div>
         <div style={{ width: 760, marginTop: 20, display: "flex", alignItems: "center", gap: 24 }}>
           <div style={mono(36, "white")}>chapter 7</div>
           <div style={{ flex: 1, height: 26, borderRadius: 13, background: "#24242f", overflow: "hidden" }}>
@@ -129,6 +151,13 @@ const Montage: React.FC<{ f: number }> = ({ f }) => {
       {/* done */}
       {done && (
         <>
+          {Array.from({ length: 22 }, (_, i) => {
+            const t = (f - T.done) / 30, a = -Math.PI / 2 + (rnd(i) - 0.5) * 2.6, v = 900 + rnd(i + 3) * 900;
+            const x = W / 2 + Math.cos(a) * v * t, y = 1200 + Math.sin(a) * v * t + 900 * t * t;
+            if (t > 1.6 || y > 2100) return null;
+            return <div key={i} style={{ position: "absolute", left: x - 60, top: y - 80, width: 120, height: 160, background: i % 4 ? C.paper : C.yellow, borderRadius: 4,
+              boxShadow: "0 10px 30px rgba(0,0,0,0.4)", transform: `rotate(${(rnd(i + 9) - 0.5) * 900 * t}deg) rotateX(${t * 300 * rnd(i + 2)}deg)`, opacity: Math.min(1, 3 * (1.6 - t)) }} />;
+          })}
           <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
             {[0, 5, 10].map((d, i) => { const p = interpolate(f - T.done - d, [0, 24], [0, 1], clamp); return p > 0 && p < 1 ? <circle key={i} cx={W / 2} cy={1000} r={120 + 560 * out(p)} fill="none" stroke={C.yellow} strokeWidth={14 * (1 - p)} opacity={1 - p} /> : null; })}
           </svg>
@@ -152,8 +181,19 @@ export const Chapter: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: C.screen }}>
       <Audio src={staticFile("chapter/mix.wav")} />
-      {f < T.drop && <Ring f={f} />}
-      <Dare f={f} />
+      {f < T.drop && (() => {
+        // the dare: a slow push, a jolt on "can't", and the frame closing in on "ready?" (tension before the drop)
+        const push = Math.pow(1.08, f / T.drop) + kick(f, w[3], 0.05);
+        const jolt = f >= w[3] ? Math.sin((f - w[3]) * 3.3) * 18 * Math.exp(-(f - w[3]) / 4) : 0;
+        const tense = lerp(f, w[22], T.drop, 0, 1, (x) => x);
+        return (
+          <AbsoluteFill style={{ transform: `translateX(${jolt}px) scale(${push * (1 + 0.12 * tense * tense)})` }}>
+            <Ring f={f} />
+            <Dare f={f} />
+            <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 48%, rgba(0,0,0,0) ${62 - 30 * tense}%, rgba(0,0,0,${0.85 * tense}) ${92 - 30 * tense}%)` }} />
+          </AbsoluteFill>
+        );
+      })()}
       <Montage f={f} />
       <EndCard f={f} at={T.end} t30={w[33]} scan={w[34]} live={w[37]} />
       <Grain />
