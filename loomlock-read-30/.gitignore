@@ -2,3 +2,4 @@ node_modules/
 out/s*/
 out/raw_*
 audio/*/raw.mp3
+__pycache__/
